@@ -334,16 +334,16 @@ per_arm_needed = ['(?i)book (\d+) distinct', '(?i)takes (\d+) unique', '(?i)(\d+
 per_arm_per_day = ['(?i)(\d+) assigned per arm per day', '(?i)assign (\d+) per arm each day', '(?i)(\d+) per arm (?:each|per) day']
 review_days = ['(?i)allow (\w+) days? after delivery']
 test_start = ['(?i)test slot is (\w+ \d{1,2})', '(?i)begins (\d{4}-\d{2}-\d{2})', '(?i)test (?:starts|begins) (?:on )?(\w+ \d{1,2}|\d{4}-\d{2}-\d{2})']
-result_deadline = ['(?i)report by (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})', '(?i)results? (?:by|before) (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})', '(?i)settle by (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})']
+result_deadline = ['(?i)report by (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})', '(?i)\bby the (\w+ \d{1,2}|\d{4}-\d{2}-\d{2}) readout', '(?i)results? (?:by|before) (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})', '(?i)settle by (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})']
 # Question words that ask for a creative recommendation / a test.
-creative_trigger = ["(?i)creative", "(?i)\\bcopy\\b", "(?i)message", "(?i)wording", "(?i)opening", "(?i)timestamp", "(?i)\\bcut\\b", "(?i)headline", "(?i)\\bline\\b", "(?i)still", "(?i)image", "(?i)video", "(?i)\\bedit\\b", "(?i)brief"]
+creative_trigger = ["(?i)creative", "(?i)\\bcopy\\b", "(?i)message", "(?i)wording", "(?i)opening", "(?i)timestamp", "(?i)\\bcut\\b", "(?i)headline", "(?i)\\bline\\b", "(?i)still", "(?i)image", "(?i)video", "(?i)\\bedit\\b", "(?i)brief", "(?i)\\bvisual cue", "(?i)\\bproduct crop\\b"]
 # Question words that ask for a NEW creative (a brief is produced); scene words pick image vs video.
 new_creative_trigger = ["(?i)\\bbrief for (?:one |a )?new\\b", "(?i)\\bcreates? a new (?:still|image|video|ad)\\b", "(?i)\\brevise the next creative\\b"]
 # Question words that ask for a peer benchmark (peer results are cited, never used to allocate).
 benchmark_trigger = ["(?i)\\bbenchmark", "(?i)\\bpeers?\\b", "(?i)\\bcan we use [^?.]{1,40}? to set\\b"]
 brief_image_words = ["(?i)\\bstill\\b", "(?i)\\bimage\\b", "(?i)\\bphoto\\b"]
 brief_video_words = ["(?i)\\bvideo\\b", "(?i)\\bcut\\b", "(?i)\\breel\\b"]
-test_trigger = ["(?i)\\btest\\b", "(?i)experiment", "(?i)follow-up", "(?i)\\barms?\\b", "(?i)isolate"]
+test_trigger = ["(?i)\\bclean comparison\\b", "(?i)\\btest\\b", "(?i)experiment", "(?i)follow-up", "(?i)\\barms?\\b", "(?i)isolate"]
 # Comparison prose parsing.
 changed_from = ['(?i)the ([a-z][^.]*? changed from [^.]+)']
 held_fixed_list = ['(?i)shared ([^.]+)']
