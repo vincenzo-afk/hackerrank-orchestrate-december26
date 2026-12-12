@@ -406,6 +406,11 @@ max_tokens = 600
 
 # ---------------------------------------------------------------- policies
 [policy]
+version = "2026-12-13.1"        # bump on any policy change; written to every trace
+# Order in which the engine applies rules (agent/policy.py RULES). Declared so a different
+# expectation fails loudly; the engine does not support reordering.
+priority = ["eligibility", "ownership", "evidence_status", "secondary_limit", "min_outcomes", "min_net_value",
+            "caps", "allocation_constraints", "hold", "test_constraints"]
 # false: budget may be held without a proposed test when no test would change the decision
 # (docs/DECISIONS.md). true: every held budget must come with a proposed test.
 hold_requires_test = false

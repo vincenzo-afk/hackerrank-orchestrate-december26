@@ -366,6 +366,9 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
         if "unit" in c and c["unit"] not in schema.unit_factors("money"):
             errs.append(f"constraints[{i}].unit: unknown money unit {c['unit']!r}")
         constraints.append(dict(c))
+    if isinstance(raw.get("policy"), dict):
+        from .policy import check_config  # local import: policy -> reason -> context -> config
+        errs += check_config(raw["policy"], constraints)
     comparisons = dict(raw.get("comparisons", {}))
     if "min_significance" in comparisons:
         ms = comparisons["min_significance"]

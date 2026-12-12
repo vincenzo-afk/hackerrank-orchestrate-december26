@@ -1,0 +1,73 @@
+"""Phase 7: policy catalog, version, declared priority and constraint lint."""
+from __future__ import annotations
+
+import tomllib
+
+import pytest
+
+from agent import policy
+from agent.config import ConfigError, load_config
+from tools import tomlw
+
+ORDER = policy.ENGINE_ORDER
+GOOD = {"version": "v1", "priority": ORDER}
+
+
+def test_catalog_lists_every_rule_in_engine_order_with_source():
+    cat = policy.catalog(GOOD)
+    assert [c["rule"] for c in cat[:-1]] == ORDER and cat[-1]["effect"] == "v1"
+    assert all(c["source"] for c in cat)
+
+
+def test_version_and_priority_are_checked():
+    assert policy.check_config(GOOD, []) == []
+    assert any("policy.version" in e for e in policy.check_config({"priority": ORDER}, []))
+    swapped = ORDER[:]
+    swapped[0], swapped[1] = swapped[1], swapped[0]
+    assert any("reordering is not supported" in e for e in policy.check_config({"version": "v", "priority": swapped}, []))
+
+
+@pytest.mark.parametrize("cons,msg", [
+    ([{"kind": "min_spend", "amount": 0}], "amount must be > 0"),
+    ([{"kind": "min_outcomes", "n": 0}], "n must be >= 1"),
+    ([{"kind": "exclusive", "members": ["a", "a"]}], "at least 2 distinct members"),
+    ([{"kind": "requires", "ad": "a", "needs": ["a"]}], "cannot need itself"),
+    ([{"kind": "exclusive", "members": ["a", "b"]}, {"kind": "exclusive", "members": ["a", "b"]}], "duplicates"),
+    ([{"kind": "requires", "ad": "a", "needs": ["b"]}, {"kind": "exclusive", "members": ["a", "b"]}],
+     "can never be funded"),
+    ([{"kind": "min_outcomes", "n": 2, "ad": "a"}, {"kind": "min_outcomes", "n": 3, "ad": "a"}], "different n"),
+])
+def test_lint_finds_invalid_and_conflicting_constraints(cons, msg):
+    assert any(msg in e for e in policy.lint(cons))
+
+
+def test_lint_accepts_consistent_constraints():
+    cons = [{"kind": "requires", "ad": "a", "needs": ["b"]}, {"kind": "exclusive", "members": ["a", "c"]},
+            {"kind": "requires", "ad": "x", "needs": ["y"], "request": "r1"},
+            {"kind": "exclusive", "members": ["x", "y"], "request": "r2"},  # other request: no conflict
+            {"kind": "min_spend", "amount": 50}, {"kind": "min_outcomes", "n": 2}]
+    assert policy.lint(cons) == []
+
+
+def test_constraints_naming_unknown_ids_are_reported(store):
+    ad = next(iter(store.ads))
+    assert policy.lint_against_store([{"kind": "requires", "ad": ad, "needs": [ad]}], store) == []
+    errs = policy.lint_against_store([{"kind": "min_outcomes", "n": 1, "request": "nope", "ad": "ghost"}], store)
+    assert len(errs) == 2 and "'nope'" in errs[0] and "'ghost'" in errs[1]
+
+
+def test_config_load_rejects_policy_problems(synth_cfg_path, tmp_path):
+    raw = tomllib.loads(synth_cfg_path.read_text(encoding="utf-8"))
+    raw["policy"]["priority"] = list(reversed(ORDER))
+    p = tmp_path / "c.toml"
+    p.write_text(tomlw.dumps(raw).replace('data_root = "."', f'data_root = "{synth_cfg_path.parent.as_posix()}"'),
+                 encoding="utf-8")
+    with pytest.raises(ConfigError, match="reordering is not supported"):
+        load_config(p)
+
+
+def test_trace_carries_policy_version(store, ctx, request0):
+    from agent.reason import TemplateNarrator, plan_request
+    from agent.retrieve import evidence_for
+    plan = plan_request(evidence_for(store, request0), ctx, TemplateNarrator())
+    assert plan.trace["policy_version"] == ctx.policy["version"]

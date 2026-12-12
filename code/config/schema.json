@@ -1401,6 +1401,14 @@
    "type": "int >= 1: an arm with fewer trials (denominator) is insufficient evidence",
    "required": true
   },
+  "policy.version": {
+   "type": "non-empty string, written to every trace as policy_version",
+   "required": true
+  },
+  "policy.priority": {
+   "type": "list of rule ids; must equal agent/policy.ENGINE_ORDER (the engine's fixed order)",
+   "required": true
+  },
   "semantics": {
    "type": "table per entity {grain, aggregation = {field = op}}; must equal what the decision engine implements (agent/metric_engine.ENGINE)",
    "required": true

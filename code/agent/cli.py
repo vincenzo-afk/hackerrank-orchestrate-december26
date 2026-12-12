@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from . import integrity, schema
+from . import integrity, policy, schema
 from .config import Config, ConfigError, _resolve, load_config
 from .context import RunContext
 from .contract import ContractError, build_store
@@ -80,6 +80,9 @@ def run_agent(cfg: Config, narration: bool | None = None, narrator: object | Non
     """
     store = build_store(cfg)
     check_memory(cfg, store)
+    bad = policy.lint_against_store(list(cfg.constraints), store)
+    if bad:
+        raise ConfigError("policy: " + "; ".join(bad))
     integrity.enforce(integrity.profile(store, cfg))
     ctx = RunContext.from_config(cfg)
     usage = Usage()

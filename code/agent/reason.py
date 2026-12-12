@@ -505,6 +505,7 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
                           "rule": "vision describes media only; low confidence or unavailable never grounds a claim"})
     trace = {
         "request_id": req.id,
+        "policy_version": ctx.policy.get("version"),
         "decisions": decisions,
         "brief_found": ev.brief_found,
         "scopes": [s.id for s in ev.scopes],
