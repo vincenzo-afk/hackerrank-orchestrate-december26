@@ -444,7 +444,9 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
         errs.append("missing config: output.unit_words.ratio (a ratio metric is configured)")
 
     if errs:
-        raise ConfigError(f"{cfg_path.name}: {len(errs)} config problem(s):\n  - " + "\n  - ".join(errs))
+        err = ConfigError(f"{cfg_path.name}: {len(errs)} config problem(s):\n  - " + "\n  - ".join(errs))
+        err.problems = list(errs)
+        raise err
 
     run = raw["run"]
     numbers = raw["numbers"]

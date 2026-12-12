@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from . import integrity, manifest, schema
+from . import diagnostics, integrity, manifest, schema
 from .config import Config, ConfigError, _resolve, load_config
 from .context import RunContext
 from .contract import ContractError, build_store
@@ -128,6 +128,12 @@ def overrides_from(args: argparse.Namespace) -> dict[str, str]:
     return {k: v for k, v in pairs.items() if v}
 
 
+def _write_diagnostics(path: str | None, exc: BaseException) -> None:
+    """Structured form of a refusal (agent/diagnostics.py); the stderr text is unchanged."""
+    if path:
+        Path(path).write_bytes(diagnostics.dumps(diagnostics.from_exception(exc)).encode("utf-8"))
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Entry point. Exit codes: 0 ok, 2 config/contract error, 3 plan violation."""
     ap = argparse.ArgumentParser(prog="campaign-agent")
@@ -142,6 +148,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--vision", choices=["on", "off"], help="override config vision.enabled")
     ap.add_argument("--report-all", action="store_true",
                     help="on a plan violation, list every violation of every case (nothing is written either way)")
+    ap.add_argument("--diagnostics-json", help="on refusal, also write structured diagnostics (codes, sources) here")
     ap.add_argument("--no-log", action="store_true", help="do not append a run entry to log.txt")
     a = ap.parse_args(argv)
     narration = None if a.narration is None else a.narration == "on"
@@ -166,9 +173,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         write_outputs(cfg, plans, usage, text, store)
     except (ConfigError, SourceError, ContractError, OutputContractError, MemoryLimitError, VisionError, integrity.IntegrityError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
+        _write_diagnostics(a.diagnostics_json, exc)
         return 2
     except PlanViolation as exc:
         print(f"PLAN VIOLATION (nothing written): {exc}", file=sys.stderr)
+        _write_diagnostics(a.diagnostics_json, exc)
         return 3
     funded = sum(bool(p.allocations) for p in plans)
     msg = f"wrote {len(plans)} plans to {cfg.output_path} ({funded} with allocations)"
