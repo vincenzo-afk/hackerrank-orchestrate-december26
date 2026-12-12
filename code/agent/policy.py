@@ -39,13 +39,22 @@ RULES: tuple[tuple[str, str, str, str], ...] = (
 ENGINE_ORDER = [r[0] for r in RULES]
 
 
+TIE_BREAKS = ("file_order", "id_order")
+"""file_order: ad position, then scope position, in their source files. id_order: ad id, then scope id."""
+
+
 def check_config(policy: dict[str, Any], constraints: list[dict[str, Any]]) -> list[str]:
     """Static checks: version present, priority equals the engine order, constraints consistent."""
     errs: list[str] = []
     if not isinstance(policy.get("version"), str) or not policy.get("version"):
         errs.append("policy.version must be a non-empty string (it is written to every trace)")
-    if policy.get("tie_break") not in ("source_order", "id_order"):
-        errs.append(f"policy.tie_break: {policy.get('tie_break')!r} must be source_order or id_order")
+    tb = policy.get("tie_break")
+    if tb == "source_order":
+        errs.append("policy.tie_break: 'source_order' was renamed 'file_order' (same behaviour); "
+                    "declare file_order or id_order")
+    elif tb not in TIE_BREAKS:
+        errs.append(f"policy.tie_break: {tb!r} must be declared explicitly as one of {list(TIE_BREAKS)} "
+                    f"(no default: ties change allocations, so the dataset owner chooses)")
     pr = policy.get("priority")
     if pr is not None and list(pr) != ENGINE_ORDER:
         errs.append(f"policy.priority {list(pr)} differs from the order the engine applies rules {ENGINE_ORDER}; "

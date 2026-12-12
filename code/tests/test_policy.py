@@ -10,7 +10,7 @@ from agent.config import ConfigError, load_config
 from tools import tomlw
 
 ORDER = policy.ENGINE_ORDER
-GOOD = {"version": "v1", "priority": ORDER, "tie_break": "source_order"}
+GOOD = {"version": "v1", "priority": ORDER, "tie_break": "file_order"}
 
 
 def test_catalog_lists_every_rule_in_engine_order_with_source():
@@ -108,6 +108,15 @@ def test_ties_are_traced_with_rule_and_winner(store, ctx):
         t = plan_request(evidence_for(store, store.requests[rid]), ctx, TemplateNarrator()).trace
         for d in t["decisions"]:
             if d["decision"] == "tie":
-                assert len(d["members"]) > 1 and "policy.tie_break = source_order" in d["rule"]
+                assert len(d["members"]) > 1 and "policy.tie_break = file_order" in d["rule"]
                 return
     pytest.skip("synthetic data has no exact tie")
+
+
+def test_tie_break_must_be_declared_explicitly():
+    from agent.policy import check_config
+    missing = {k: v for k, v in GOOD.items() if k != "tie_break"}
+    assert any("declared explicitly" in e for e in check_config(missing, []))
+    assert any("renamed 'file_order'" in e for e in check_config(GOOD | {"tie_break": "source_order"}, []))
+    assert any("declared explicitly" in e for e in check_config(GOOD | {"tie_break": "random"}, []))
+    assert not check_config(GOOD | {"tie_break": "id_order"}, [])

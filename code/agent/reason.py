@@ -163,7 +163,7 @@ def build_candidates(ev: Evidence, terms: Terms, ctx: RunContext) -> list[Candid
 def tie_key(c: Candidate, ctx: RunContext | None) -> tuple[Any, ...]:
     """Deterministic order among candidates with an equal rank score (declared policy.tie_break).
 
-    source_order: the ad's, then the scope's position in its source file (default);
+    file_order: the ad's, then the scope's position in its source file;
     id_order: the ad id, then the scope id (independent of file order).
     """
     if ctx is not None and ctx.policy.get("tie_break") == "id_order":
@@ -491,7 +491,7 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
         decisions.append({"decision": "tie", "rank_score": g[0].rank,
                           "members": [{"ad": c.ad.id, "scope": c.scope.id,
                                        "funded": (c.scope.id, c.ad.id) in funded_amt} for c in g],
-                          "rule": f"equal rank score; policy.tie_break = {ctx.policy.get('tie_break', 'source_order')} "
+                          "rule": f"equal rank score; policy.tie_break = {ctx.policy['tie_break']} "
                                   f"orders them as listed",
                           "evidence": [c.ad.id for c in g]})
     for c in ordered:

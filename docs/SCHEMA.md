@@ -363,7 +363,7 @@ Declared per entity under `[entities.<entity>]`. An unknown option stops at conf
 | `experiments.min_practical_difference_pp` | number >= 0: smallest secondary-rate difference (percentage points) that matters to the business | True |  |
 | `experiments.min_trials` | int >= 1: an arm with fewer trials (denominator) is insufficient evidence | True |  |
 | `policy.version` | non-empty string, written to every trace as policy_version | True |  |
-| `policy.tie_break` | source_order | id_order: order among candidates with exactly equal rank scores | True |  |
+| `policy.tie_break` | file_order | id_order (no default; must be declared): order among candidates with exactly equal rank scores. file_order = ad then scope position in their source files; id_order = ad id then scope id. Every tie is written to the trace as a 'tie' decision. | True |  |
 | `policy.priority` | list of rule ids; must equal agent/policy.ENGINE_ORDER (the engine's fixed order) | True |  |
 | `semantics` | table per entity {grain, aggregation = {field = op}}; must equal what the decision engine implements (agent/metric_engine.ENGINE) | True |  |
 | `vision.media_separator` | string separating the files of a multi-card (carousel) ad | True |  |

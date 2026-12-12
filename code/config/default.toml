@@ -409,10 +409,10 @@ max_tokens = 600
 version = "2026-12-13.1"        # bump on any policy change; written to every trace
 # Order in which the engine applies rules (agent/policy.py RULES). Declared so a different
 # expectation fails loudly; the engine does not support reordering.
-# Order among candidates with exactly equal rank scores: source_order (position of the ad, then the
+# Order among candidates with exactly equal rank scores: file_order (position of the ad, then the
 # scope, in its file) or id_order (ad id, then scope id; independent of file order). In the reference
 # data 31 requests contain such a tie; every tie is listed in the trace as a "tie" decision.
-tie_break = "source_order"
+tie_break = "file_order"
 priority = ["eligibility", "ownership", "evidence_status", "secondary_limit", "min_outcomes", "min_net_value",
             "caps", "allocation_constraints", "hold", "test_constraints"]
 # false: budget may be held without a proposed test when no test would change the decision

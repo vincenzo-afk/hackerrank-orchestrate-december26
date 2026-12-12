@@ -1415,7 +1415,7 @@
    "required": true
   },
   "policy.tie_break": {
-   "type": "source_order | id_order: order among candidates with exactly equal rank scores",
+   "type": "file_order | id_order (no default; must be declared): order among candidates with exactly equal rank scores. file_order = ad then scope position in their source files; id_order = ad id then scope id. Every tie is written to the trace as a 'tie' decision.",
    "required": true
   },
   "policy.priority": {
