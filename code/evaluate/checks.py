@@ -127,6 +127,41 @@ def record_date(store: Store, sid: str):
     return None
 
 
+def _unheld_dims(held: list[str], raw: list[str | None], patterns: dict[str, Any]) -> list[str]:
+    """Isolation dimensions not stated as held (evaluator's own reading of patterns.isolation_required)."""
+    import re as _re
+    req = patterns.get("isolation_required", {})
+    dims = req if isinstance(req, dict) else {w: [w] for w in req}
+    negs = [_re.compile(p) for p in patterns.get("isolation_negations", [])]
+    kept = []
+    for t in raw:
+        for sent in _re.split(r"(?<=[.;])\s+", t or ""):
+            if not any(n.search(sent) for n in negs):
+                kept.append(sent)
+    text = " ".join(list(held) + kept).lower()
+    return [d for d, ws in dims.items() if not any(_re.search(r"(?<![a-z])" + _re.escape(w.lower()) + r"(?![a-z])", text)
+                                                   for w in ws)]
+
+
+def _language_credit_problems(arms: list[Any], store: Store, cfg: Config) -> str:
+    """If the comparison varies language, every arm's copy script must match its audience language."""
+    import re as _re
+    import unicodedata as _ud
+    lang = cfg.language
+    if not any(_re.search(p, a.changed or "") for p in lang.get("element_patterns", []) for a in arms):
+        return ""
+    for a in arms:
+        d = store.deliveries.get(a.delivery)
+        scope = store.scopes.get(d.scope) if d else None
+        tag = scope.attr(str(lang["scope_attribute"])) if scope else None
+        want = lang.get("scripts", {}).get((tag or "").split("-")[0].lower(), [])
+        letters = [_ud.name(ch, "?").split()[0] for ch in (store.ads[d.ad].copy if d else "") or "" if ch.isalpha()]
+        top = max(set(letters), key=lambda k: (letters.count(k), k)) if letters else None
+        if not top or not any(top.startswith(w) for w in want):
+            return f"{a.delivery} copy script {top} does not match audience language {tag!r}"
+    return ""
+
+
 def check_case(row: dict[str, str], cfg: Config, store: Store, trace: dict[str, Any] | None) -> CaseResult:
     """Run every check for one output row (decoded from the configured output form)."""
     roles = dict(cfg.output_columns)
@@ -283,9 +318,12 @@ def check_case(row: dict[str, str], cfg: Config, store: Store, trace: dict[str, 
             if not c.get("finding"):
                 res.reasoning.append(f"{cid}: analyzed without a finding")
             if c.get("isolates_element"):
-                held = " ".join(c.get("held_fixed", [])).lower()
-                if not all(w in held for w in patterns.get("isolation_required", [])):
-                    res.reasoning.append(f"{cid}: credits an element without holding audience/placement/offer fixed")
+                missing = _unheld_dims(c.get("held_fixed", []), [a.held_fixed for a in arms], patterns)
+                if missing:
+                    res.reasoning.append(f"{cid}: credits an element without holding {', '.join(missing)} fixed")
+                lang_bad = _language_credit_problems(arms, store, cfg)
+                if lang_bad:
+                    res.reasoning.append(f"{cid}: credits a language change but {lang_bad}")
         elif c.get("status") == "proposed":
             if c.get("comparison_id") is not None or not c.get("decision_rule"):
                 res.reasoning.append("proposed test needs a null comparison_id and a decision_rule")
@@ -308,8 +346,8 @@ def check_case(row: dict[str, str], cfg: Config, store: Store, trace: dict[str, 
             res.reasoning.append(f"creative recommendation cites {src} without an evidence ref")
         if not cr.get("element") or not cr.get("proposed_change"):
             res.reasoning.append("creative recommendation missing element or proposed_change")
-    if not allocs and req.budget > 0 and not proposed:
-        res.decision.append("budget held without a proposed test")
+    if cfg.policy.get("hold_requires_test") and not allocs and req.budget > 0 and not proposed:
+        res.decision.append("budget held without a proposed test (policy.hold_requires_test = true)")
     if not data["evidence_refs"] and not proposed:
         res.evidence.append("no evidence cited and no proposed test")
     if cfg.output_opts["rationale"] == "required" and not str(decoded.get("rationale") or "").strip():
