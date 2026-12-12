@@ -24,6 +24,7 @@ class RunContext:
     policy: dict[str, Any] = field(default_factory=dict)
     benchmarks: dict[str, Any] = field(default_factory=dict)
     language: dict[str, Any] = field(default_factory=dict)
+    experiments: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
     def from_config(cls, cfg: Config) -> "RunContext":
@@ -34,7 +35,9 @@ class RunContext:
                      for c in cfg.constraints)
         return cls(cfg.patterns, cfg.status_rule, cfg.output.operator_words, cfg.allocation_step,
                    cfg.metric_specs, cons, cfg.comparisons.get("min_significance"),
-                   cfg.vision, cfg.brief, cfg.policy, cfg.benchmarks, cfg.language)
+                   cfg.vision, cfg.brief, cfg.policy, cfg.benchmarks, cfg.language,
+                   {**cfg.raw.get("experiments", {}),
+                    "min_practical_difference": float(cfg.raw.get("experiments", {}).get("min_practical_difference_pp", 0)) / 100})
 
     def metric_spec(self, name: str) -> dict[str, Any]:
         """Config spec of a metric (kind, and for ratios direction/num/den)."""

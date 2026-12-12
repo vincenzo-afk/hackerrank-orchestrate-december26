@@ -8,6 +8,7 @@ from enum import Enum
 from typing import Any, Protocol
 
 from .benchmark import benchmark_ref, peer_benchmarks
+from . import experiment_stats
 from .compare import analyze_comparisons, find_segment_idea, propose_test
 from .creative import brief_entry, gather, make_brief, recommend
 from .vision import VisionClient, usable
@@ -348,7 +349,8 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
     for c in ordered:
         refs.extend(_refs_for(c, ev))
 
-    comps, comp_refs = analyze_comparisons(ev, ctx)
+    stat_inputs: list[dict[str, Any]] = []
+    comps, comp_refs = analyze_comparisons(ev, ctx, stat_inputs)
     refs.extend(comp_refs)
 
     funded_ads = [c.ad.id for c, _ in picks]
@@ -477,6 +479,12 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
                           "rule": "completed comparisons are recomputed from pooled evidence" if x["status"] == "analyzed"
                           else "a test is proposed when asked or when a segment idea exists"
                           + (", or when all spend is held (policy.hold_requires_test)" if ctx.policy.get("hold_requires_test") else "")})
+    for si in stat_inputs:
+        decisions.append({"decision": "experiment_stats", "comparison_id": si["comparison_id"],
+                          "evidence": [si["comparison_id"]],
+                          "stats": experiment_stats.analyze(si["arms"], ctx.experiments),
+                          "rule": "pairwise two-proportion tests on the secondary metric with Holm correction; "
+                                  "reported for review only, never used to allocate"})
     if brief_trace is not None:
         decisions.append({"decision": "brief", "source": brief_trace["source"],
                           "evidence": [e for e in brief_trace["brief"]["evidence_ids"]] or [req.id],

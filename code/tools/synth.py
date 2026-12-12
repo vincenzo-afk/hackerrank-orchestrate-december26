@@ -243,7 +243,7 @@ def _write(out_dir: Path, kind: str, fname: str, table: str | None, cols: list[s
 
 DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "config" / "default.toml"
 SHARED_SECTIONS = ("dates", "numbers", "vocab", "status_rule", "caps", "narration", "output", "vision", "brief", "policy",
-                   "benchmarks", "language", "quality", "semantics")
+                   "benchmarks", "language", "quality", "semantics", "experiments")
 UNITS = {"request": {"budget": "USD", "outcome_value": "USD", "incentive_cost": "USD", "secondary_limit": "percent"},
          "scope": {"max_spend": "USD"}, "delivery": {"spend": "USD"}, "secondary": {"window": "days"},
          "ad_limit": {"max_spend": "USD"}, "segment": {"start_ms": "ms", "end_ms": "ms"}}
@@ -305,7 +305,7 @@ def config_dict(spec: SynthSpec) -> dict[str, Any]:
             **{k: cfg[k] for k in ("dates", "numbers", "vocab", "status_rule", "caps")},
             "metrics": metrics, "entities": entities, "patterns": cfg["patterns"],
             "narration": cfg["narration"], "output": cfg["output"],
-            **{k: cfg[k] for k in ("brief", "policy", "language", "quality", "semantics")},
+            **{k: cfg[k] for k in ("brief", "policy", "language", "quality", "semantics", "experiments")},
             "vision": cfg["vision"] | {"enabled": False},  # synthetic media paths point at no real files
             # synthetic scopes declare no attribute columns, so no peer benchmark can match
             "benchmarks": {"enabled": False, "match_attributes": []}}

@@ -1381,6 +1381,26 @@
    "type": "table: every check in agent/integrity.CHECKS -> error | warning | info (error stops the run)",
    "required": true
   },
+  "experiments.alpha": {
+   "type": "number in (0, 1): family-wise significance level after Holm correction (trace statistics only)",
+   "required": true
+  },
+  "experiments.confidence": {
+   "type": "number in (0, 1): confidence level of the arm and difference intervals",
+   "required": true
+  },
+  "experiments.power": {
+   "type": "number in (0, 1): target power for the minimum detectable effect",
+   "required": true
+  },
+  "experiments.min_practical_difference_pp": {
+   "type": "number >= 0: smallest secondary-rate difference (percentage points) that matters to the business",
+   "required": true
+  },
+  "experiments.min_trials": {
+   "type": "int >= 1: an arm with fewer trials (denominator) is insufficient evidence",
+   "required": true
+  },
   "semantics": {
    "type": "table per entity {grain, aggregation = {field = op}}; must equal what the decision engine implements (agent/metric_engine.ENGINE)",
    "required": true

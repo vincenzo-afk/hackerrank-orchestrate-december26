@@ -579,3 +579,11 @@ aggregation = { count = "latest_then_sum" }
 [semantics.secondary]
 grain = "snapshot"
 aggregation = { rate = "ratio_of_sums" }
+
+# ---------------------------------------------------------------- experiment statistics (trace only; agent/experiment_stats.py)
+[experiments]
+alpha = 0.05                        # family-wise level after Holm correction over all arm pairs
+confidence = 0.95
+power = 0.8
+min_practical_difference_pp = 1.0   # business threshold: smaller secondary-rate differences are not practical
+min_trials = 100                    # arms with a smaller denominator are insufficient evidence

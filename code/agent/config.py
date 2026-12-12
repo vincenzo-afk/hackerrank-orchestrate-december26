@@ -483,4 +483,13 @@ def _check_model_sections(raw: dict[str, Any], entities: dict[str, Any]) -> list
         errs.append("quality.stale_after_days must be a non-negative integer")
     if isinstance(raw.get("semantics"), dict):
         errs += check_semantics(raw["semantics"])
+    ex = raw.get("experiments", {})
+    for k in ("alpha", "confidence", "power"):
+        if k in ex and not (isinstance(ex[k], (int, float)) and 0 < ex[k] < 1):
+            errs.append(f"experiments.{k} must be a number strictly between 0 and 1")
+    if "min_practical_difference_pp" in ex and not (isinstance(ex["min_practical_difference_pp"], (int, float))
+                                                     and ex["min_practical_difference_pp"] >= 0):
+        errs.append("experiments.min_practical_difference_pp must be a number >= 0")
+    if "min_trials" in ex and not (isinstance(ex["min_trials"], int) and ex["min_trials"] >= 1):
+        errs.append("experiments.min_trials must be an integer >= 1")
     return errs

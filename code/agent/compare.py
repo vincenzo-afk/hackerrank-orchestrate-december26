@@ -79,10 +79,13 @@ def parse_design(changed: Sequence[str | None], held: Sequence[str | None],
     return varied or ["full ad (arms differ in more than one element)"], fixed
 
 
-def analyze_comparisons(ev: Evidence, ctx: RunContext) -> tuple[list[dict], list[dict]]:
+def analyze_comparisons(ev: Evidence, ctx: RunContext, stats_out: list[dict] | None = None
+                        ) -> tuple[list[dict], list[dict]]:
     """Analyze completed comparisons touching this request's deliveries.
 
-    Returns (comparison entries, evidence refs). Arms are listed in source order.
+    Returns (comparison entries, evidence refs). Arms are listed in source order. With ``stats_out``,
+    one ``{comparison_id, arms: [...counts...]}`` record per comparison is appended for
+    ``experiment_stats.analyze`` (trace only; the entries are unchanged).
     """
     req, store, patterns = ev.request, ev.store, ctx.patterns
     own = [d.id for ds in ev.deliveries.values() for d in ds]
@@ -91,7 +94,7 @@ def analyze_comparisons(ev: Evidence, ctx: RunContext) -> tuple[list[dict], list
         by_arm: dict[str, list] = {}
         for a in by_order(rows):
             by_arm.setdefault(a.arm, []).append(a)
-        arm_results, parts = [], []
+        arm_results, parts, arm_counts = [], [], []
         for arm_id in by_arm:
             dels: list[Delivery] = [store.deliveries[a.delivery] for a in by_arm[arm_id]]
             p = pool(store, req, dels, ctx.exclude, ctx.rules)
@@ -99,6 +102,10 @@ def analyze_comparisons(ev: Evidence, ctx: RunContext) -> tuple[list[dict], list
             uv = req.outcome_value if req.objective_kind in (MetricKind.VALUE, MetricKind.RATIO) else None
             pv, _ = primary_value(req.objective_kind, p, uv, req.incentive_cost, ctx.metric_spec(req.objective))
             ok = meets_limit(p.rate, req.secondary_op, req.secondary_limit)
+            confirmed = p.sec_status == "confirmed" and bool(p.sec_den)
+            arm_counts.append({"arm_id": arm_id, "successes": p.sec_num if confirmed else None,
+                               "trials": p.sec_den if confirmed else None, "delivery_ids": list(p.delivery_ids),
+                               "scope_ids": list(dict.fromkeys(d.scope for d in dels))})
             arm_results.append({
                 "arm_id": arm_id, "ad_variant_ids": ad_ids, "delivery_ids": p.delivery_ids,
                 "spend_usd": p.spend, "qualifying_outcomes": p.outcomes,
@@ -152,6 +159,8 @@ def analyze_comparisons(ev: Evidence, ctx: RunContext) -> tuple[list[dict], list
             "finding": " ".join(["; ".join(parts) + ".", verdict, credit]),
             "arm_results": arm_results, "isolates_element": isolates,
         })
+        if stats_out is not None:
+            stats_out.append({"comparison_id": cid, "arms": arm_counts})
         stated = next((a.finding for a in rows if a.finding), None)
         refs.insert(0, {"source_id": cid, "detail": f"Completed comparison: {', '.join(varied)}"
                         + (f"; stated finding (cited, recomputed above): {stated[:90]}" if stated else "")})

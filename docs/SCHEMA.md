@@ -355,6 +355,11 @@ Declared per entity under `[entities.<entity>]`. An unknown option stops at conf
 | `policy.exhaustive_max_candidates` | int (0 disables the exhaustive search) | True |  |
 | `quality.stale_after_days` | int days (0 = off): age of the latest visible outcome snapshot reported as stale_evidence | True |  |
 | `quality.severity` | table: every check in agent/integrity.CHECKS -> error | warning | info (error stops the run) | True |  |
+| `experiments.alpha` | number in (0, 1): family-wise significance level after Holm correction (trace statistics only) | True |  |
+| `experiments.confidence` | number in (0, 1): confidence level of the arm and difference intervals | True |  |
+| `experiments.power` | number in (0, 1): target power for the minimum detectable effect | True |  |
+| `experiments.min_practical_difference_pp` | number >= 0: smallest secondary-rate difference (percentage points) that matters to the business | True |  |
+| `experiments.min_trials` | int >= 1: an arm with fewer trials (denominator) is insufficient evidence | True |  |
 | `semantics` | table per entity {grain, aggregation = {field = op}}; must equal what the decision engine implements (agent/metric_engine.ENGINE) | True |  |
 | `vision.media_separator` | string separating the files of a multi-card (carousel) ad | True |  |
 
