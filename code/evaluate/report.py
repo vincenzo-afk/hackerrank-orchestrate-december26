@@ -57,45 +57,62 @@ def evaluation_markdown(results: Sequence[CaseResult], run: dict[str, Any]) -> s
 
 
 def usage_markdown(usage: dict[str, Any], pricing: dict[str, float],
-                   prior: Sequence[dict[str, Any]] = ()) -> str:
-    """Render the token and cost report for the run that produced output.csv."""
+                   prior: Sequence[dict[str, Any]] = (), vision_pricing: dict[str, float] | None = None,
+                   offline: Sequence[dict[str, Any]] = ()) -> str:
+    """Token and cost report for the run that produced output.csv, then clearly separate history sections."""
     n = max(int(usage.get("requests", 0)), 1)
-    tin, tout = int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0))
-    total = tin + tout
-    cin, cout = pricing.get("input_usd_per_mtok", 0.0), pricing.get("output_usd_per_mtok", 0.0)
-    cost = tin / 1e6 * cin + tout / 1e6 * cout
-    provider = usage.get("provider", "none")
-    model = usage.get("model") or "none"
-    lines = [
-        "# Token usage and cost", "",
-        f"Run: the final full-dataset run that produced the submitted `output.csv` ({n} requests).", "",
-        "| Provider | Model | Model calls | Cache hits | Input tokens | Output tokens | Total tokens | Est. cost (USD) |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- |",
-        f"| {provider} | {model} | {usage.get('calls', 0)} | {usage.get('cache_hits', 0)} | {tin} | {tout} | {total} | {cost:.4f} |",
-        f"| **Total** | | **{usage.get('calls', 0)}** | {usage.get('cache_hits', 0)} | **{tin}** | **{tout}** | **{total}** | **{cost:.4f}** |",
-        "",
-        f"- Average tokens per request: **{total / n:.1f}** (input {tin / n:.1f}, output {tout / n:.1f})",
-        f"- Estimated cost per request: **${cost / n:.6f}**",
-        f"- Pricing assumption: ${cin}/M input tokens, ${cout}/M output tokens (configured estimate; check the "
-        "provider's current price list).",
-        f"- Narrator rewrites rejected for changing a number: {usage.get('rejected', 0)}; failed calls that fell back "
-        f"to the factual draft: {usage.get('failed', 0)}; rate-limit retries: {usage.get('retries', 0)}.",
-        "",
-        "Scope of model use: the model only rewrites the `rationale` prose. Allocations, metrics, comparisons, "
-        "citations and validation are deterministic code. Cached responses (by prompt hash) make reruns issue zero "
-        "calls and reproduce the same bytes; tokens counted above are those of calls actually made in this run.",
-    ]
+    vp = vision_pricing or {}
+    rows = []
+
+    def row(provider, model, u, pr):  # noqa: ANN001, ANN202
+        tin, tout = int(u.get("input_tokens", 0)), int(u.get("output_tokens", 0))
+        cost = tin / 1e6 * pr.get("input_usd_per_mtok", 0.0) + tout / 1e6 * pr.get("output_usd_per_mtok", 0.0)
+        rows.append((provider, model, int(u.get("calls", 0)), int(u.get("cache_hits", 0)), tin, tout, cost))
+    row(usage.get("provider", "none"), usage.get("model") or "none", usage, pricing)
+    v = usage.get("vision") or {}
+    if v:
+        row(v.get("provider", "none"), v.get("model") or "none", v, vp)
+    lines = ["# Token usage and cost", "",
+             f"## This run (the full-dataset run that produced the submitted `output.csv`, {n} requests)", "",
+             "| Provider | Model | Use | Live calls | Cache hits | Input tokens | Output tokens | Est. cost (USD) |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    use = {0: "rationale rewrite + new-creative brief text", 1: "media descriptions (images, video frames)"}
+    for i, (prov, model, calls, hits, tin, tout, cost) in enumerate(rows):
+        lines.append(f"| {prov} | {model} | {use.get(i, '')} | {calls} | {hits} | {tin} | {tout} | {cost:.4f} |")
+    t_in, t_out = sum(r[4] for r in rows), sum(r[5] for r in rows)
+    t_cost = sum(r[6] for r in rows)
+    lines += [f"| **Total** | | | **{sum(r[2] for r in rows)}** | {sum(r[3] for r in rows)} | **{t_in}** | **{t_out}** | "
+              f"**{t_cost:.4f}** |", "",
+              f"- Per request: {(t_in + t_out) / n:.1f} tokens from live calls (input {t_in / n:.1f}, output "
+              f"{t_out / n:.1f}); estimated ${t_cost / n:.6f}.",
+              f"- Price assumptions: Groq ${pricing.get('input_usd_per_mtok', 0)}/M input and "
+              f"${pricing.get('output_usd_per_mtok', 0)}/M output (free tier: price assumed 0); vision "
+              f"${vp.get('input_usd_per_mtok', 0)}/M input and ${vp.get('output_usd_per_mtok', 0)}/M output "
+              "(descriptions produced offline in the development session: price assumed 0).",
+              "- Live calls are requests sent during this run; cache hits are answers replayed from `code/cache/` "
+              "(`groq_narration.json`, `vision_cache.json`), which is why a rerun makes zero calls.",
+              f"- Narration rewrites rejected (new number or new causal claim): {usage.get('rejected', 0)}; failed "
+              f"calls that fell back to the factual draft: {usage.get('failed', 0)}; rate-limit retries: "
+              f"{usage.get('retries', 0)}."
+              + (f" Vision descriptions unavailable: {v.get('unavailable', 0)}; invalid answers: "
+                 f"{v.get('invalid', 0)}." if v else ""),
+              "", "Scope of model use: models describe media and word the rationale and briefs only. Allocations, "
+              "metrics, eligibility, comparisons, citations and validation are deterministic code."]
+    if offline:
+        lines += ["", "## Offline vision work behind `vision_cache.json` (not part of this run's calls)", "",
+                  "| Step | Provider | Model | Descriptions | Tokens (reported) | Est. cost (USD) |",
+                  "| --- | --- | --- | --- | --- | --- |"]
+        for o in offline:
+            lines.append(f"| {o['label']} | {o['provider']} | {o['model']} | {o['descriptions']} | "
+                         f"{o.get('tokens', 'not reported')} | {o.get('cost_usd', 0):.4f} |")
     if prior:
-        lines += ["", "## Earlier calls whose cached responses this output reuses", "",
-                  "| Run | Provider | Model | Model calls | Input tokens | Output tokens | Est. cost (USD) |",
+        cin, cout = pricing.get("input_usd_per_mtok", 0.0), pricing.get("output_usd_per_mtok", 0.0)
+        lines += ["", "## Cumulative history (earlier runs whose cached answers this output may reuse)", "",
+                  "Kept separate so totals are not confused with this run.", "",
+                  "| Run | Provider | Model | Calls | Input tokens | Output tokens | Est. cost (USD) |",
                   "| --- | --- | --- | --- | --- | --- | --- |"]
-        all_in, all_out, all_calls = tin, tout, int(usage.get("calls", 0))
         for p in prior:
             pin, pout = int(p["input_tokens"]), int(p["output_tokens"])
-            all_in, all_out, all_calls = all_in + pin, all_out + pout, all_calls + int(p["calls"])
             lines.append(f"| {p['label']} | {p['provider']} | {p['model']} | {p['calls']} | {pin} | {pout} | "
                          f"{pin / 1e6 * cin + pout / 1e6 * cout:.4f} |")
-        all_cost = all_in / 1e6 * cin + all_out / 1e6 * cout
-        lines += [f"| **Cumulative model use behind the submitted rationales** | | | **{all_calls}** | **{all_in}** | "
-                  f"**{all_out}** | **{all_cost:.4f}** |"]
     return "\n".join(lines) + "\n"

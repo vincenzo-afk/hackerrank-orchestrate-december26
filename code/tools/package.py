@@ -17,10 +17,13 @@ ROOT = Path(__file__).resolve().parents[2]
 CODE = ROOT / "code"
 STAGE = ROOT / "submission-stage"
 EXCLUDE_DIRS = {"__pycache__", ".venv", "venv", "node_modules", ".pytest_cache", ".mypy_cache", ".idea", ".vscode"}
-EXCLUDE_SUFFIX = {".pyc", ".pyo", ".tmp", ".zip"}
-SECRET_RE = re.compile(r"gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|BEGIN [A-Z ]*PRIVATE KEY")
+EXCLUDE_SUFFIX = {".pyc", ".pyo", ".tmp", ".zip", ".swp", ".swo", ".bak", ".orig"}
+EXCLUDE_NAMES = {".DS_Store", "Thumbs.db", "desktop.ini"}
+SECRET_RE = re.compile(r"gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|BEGIN [A-Z ]*PRIVATE KEY"
+                       r"|(?:GROQ|MISTRAL|UNOROUTER)_API_KEY\s*=\s*['\"]?[A-Za-z0-9_-]{12,}")
 REQUIRED = ["README.md", "main.py", "requirements.txt", "config/default.toml", "config/schema.json", "evaluation/evaluation.md",
-            "evaluation/usage_report.md", "evaluation/main.py", "agent/cli.py", "evaluate/main.py"]
+            "evaluation/usage_report.md", "evaluation/main.py", "agent/cli.py", "evaluate/main.py",
+            "cache/groq_narration.json", "cache/vision_cache.json"]
 
 
 def stage() -> list[Path]:
@@ -30,7 +33,8 @@ def stage() -> list[Path]:
     files = []
     for p in sorted(CODE.rglob("*")):
         rel = p.relative_to(CODE)
-        if p.is_dir() or set(rel.parts) & EXCLUDE_DIRS or p.suffix in EXCLUDE_SUFFIX or p.name == ".env":
+        if p.is_dir() or set(rel.parts) & EXCLUDE_DIRS or p.suffix in EXCLUDE_SUFFIX or p.name == ".env" \
+                or p.name in EXCLUDE_NAMES or p.name.endswith("~"):
             continue
         dst = STAGE / rel
         dst.parent.mkdir(parents=True, exist_ok=True)

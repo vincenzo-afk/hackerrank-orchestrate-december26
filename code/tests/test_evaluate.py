@@ -106,12 +106,18 @@ def test_evaluation_markdown_one_row_per_case():
 def test_usage_markdown():
     md = usage_markdown({"provider": "groq", "model": "m", "calls": 2, "input_tokens": 1000, "output_tokens": 500,
                          "requests": 2}, {"input_usd_per_mtok": 1.0, "output_usd_per_mtok": 2.0})
-    assert "| groq | m | 2 |" in md and "0.0020" in md and "750.0" in md
+    assert "| groq | m | rationale rewrite + new-creative brief text | 2 | 0 |" in md and "0.0020" in md
+    assert "750.0 tokens" in md
     md2 = usage_markdown({"calls": 1, "input_tokens": 0, "output_tokens": 0, "requests": 1},
                          {"input_usd_per_mtok": 1.0, "output_usd_per_mtok": 1.0},
                          [{"label": "old", "provider": "p", "model": "m", "calls": 3, "input_tokens": 10**6,
                            "output_tokens": 0}])
-    assert "| **Cumulative model use behind the submitted rationales** | | | **4** |" in md2 and "1.0000" in md2
+    assert "## Cumulative history" in md2 and "| old | p | m | 3 | 1000000 | 0 | 1.0000 |" in md2
+    md3 = usage_markdown({"provider": "groq", "model": "g", "requests": 1, "vision": {
+        "provider": "claude_code", "model": "h", "calls": 0, "cache_hits": 5}}, {}, (), {},
+        [{"label": "offline", "provider": "claude_code", "model": "h", "descriptions": 5, "tokens": 100}])
+    assert "| claude_code | h | media descriptions (images, video frames) | 0 | 5 |" in md3
+    assert "## Offline vision work" in md3
 
 
 def test_sha():

@@ -1,0 +1,10 @@
+[
+ {
+  "label": "Media descriptions for vision_cache.json: 4 Claude Haiku subagents of the Claude Code development session, each reading the exact images / ffmpeg frames listed by tools.vision_offline collect (38 images, 69 video frames); 2 checked by hand against the images",
+  "provider": "claude_code",
+  "model": "claude-haiku-5-5",
+  "descriptions": 107,
+  "tokens": "301533 total (input+output, as reported by the session; no split available)",
+  "cost_usd": 0.0
+ }
+]

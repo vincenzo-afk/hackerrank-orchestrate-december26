@@ -103,7 +103,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     pricing = dict(cfg.narration.get("pricing", {}))
     prior_file = cfg.evaluation_dir / "prior_runs.json"
     prior = json.loads(prior_file.read_text(encoding="utf-8")) if prior_file.is_file() else []
-    write_atomic(cfg.evaluation_dir / "usage_report.md", usage_markdown(usage, pricing, prior))
+    off_file = cfg.evaluation_dir / "vision_offline.json"
+    offline = json.loads(off_file.read_text(encoding="utf-8")) if off_file.is_file() else []
+    write_atomic(cfg.evaluation_dir / "usage_report.md",
+                 usage_markdown(usage, pricing, prior, dict(cfg.vision.get("pricing", {})), offline))
     passed = sum(r.verdict == "PASS" for r in results)
     print(f"evaluated {len(results)} cases: {passed} PASS, {len(results) - passed} FAIL; "
           f"header_ok={facts['header_ok']} coverage_ok={facts['coverage_ok']} deterministic={facts['deterministic']}")

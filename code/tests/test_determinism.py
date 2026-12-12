@@ -1,7 +1,8 @@
 """Unconditional determinism on the December dataset, through the real CLI in fresh processes.
 
 1. Two runs with narration off produce byte-identical output and traces.
-2. A different working directory, a fresh (empty) narration cache and no API key produce the same
+2. A different working directory, a fresh (empty) narration cache (vision cache copied) and no API key
+   produce the same
    output as narration off: the narrator can only ever fall back to the factual draft, never change
    a decision. With the shipped cache copied into a fresh directory, the shipped output.csv is
    reproduced byte for byte without any network access.
@@ -47,7 +48,12 @@ def test_fresh_cache_other_cwd_no_key_matches_narration_off(tmp_path):
     off = run(tmp_path, "off", "--narration", "off")
     elsewhere = tmp_path / "somewhere" / "else"
     elsewhere.mkdir(parents=True)
-    on = run(tmp_path, "on", "--narration", "on", "--cache-dir", str(tmp_path / "empty_cache"), cwd=elsewhere)
+    fresh = tmp_path / "empty_cache"
+    fresh.mkdir()
+    # media descriptions are evidence input (like the dataset), so the vision cache comes along;
+    # the narration cache starts empty
+    shutil.copy2(CODE / "cache" / "vision_cache.json", fresh / "vision_cache.json")
+    on = run(tmp_path, "on", "--narration", "on", "--cache-dir", str(fresh), cwd=elsewhere)
     assert (on / "output.csv").read_bytes() == (off / "output.csv").read_bytes()
 
 
