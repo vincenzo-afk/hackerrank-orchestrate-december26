@@ -1,0 +1,187 @@
+{
+ "caches": {
+  "groq_narration.json": "125368cce21367916477d5b6aa6ffbee99c97a7fd2539868734c4d0eeaa95f52",
+  "vision_cache.json": "2492b56205b45130bf3c13aba9ced35ab6d84e851a2cc646f2a9ad0d086d6541"
+ },
+ "code_sha256": "4881e80a9ae8e857eaecc20d9e67da90a13f0b0089c43aa88c82162a2d17a7cb",
+ "config": {
+  "file": "default.toml",
+  "sha256": "580406769b7e16cc0bca26c0cf1af0910611aa65f2644b1976707a8335202a92"
+ },
+ "inputs": {
+  "ab_tests.sqlite": {
+   "bytes": 221184,
+   "sha256": "b6710b43a4bdd51d917506df2896c56ee8331ae3c1e54def7d15923df96a1cb9"
+  },
+  "ad_limits.sqlite": {
+   "bytes": 184320,
+   "sha256": "eac1f09d82df866917ae7a4fd39e9e1f7ec14fd65e8f28cc3034b931868c15e2"
+  },
+  "ads.sqlite": {
+   "bytes": 81920,
+   "sha256": "1d643d1cacc879c695c28936f6e266aba109cc5faaf305ee978781b0387c9d1a"
+  },
+  "campaign_briefs/amazon.md": {
+   "bytes": 656,
+   "sha256": "05d360b3d8222b3f64a3e7872cc8d9cc795aa127b46879b36a8f96be2a585f0d"
+  },
+  "campaign_briefs/amul.md": {
+   "bytes": 657,
+   "sha256": "a14e05521cf02ed71c990100dfe157c08eb9fd5647345e155240bef1a3b04137"
+  },
+  "campaign_briefs/apple.md": {
+   "bytes": 722,
+   "sha256": "4d733b55cde6ac15203d850c657c82db3dca3629e0ed30b12bd791e70715afc2"
+  },
+  "campaign_briefs/att.md": {
+   "bytes": 1102,
+   "sha256": "d32de9be75bee0ac9acf9eed265d8c6121074b2ef7566b9370e6c3b8ffd7cc08"
+  },
+  "campaign_briefs/barnes-and-noble.md": {
+   "bytes": 829,
+   "sha256": "db02299a26da24526eeba7fb15d969383d66ab82be56e6bb683c295afb46d246"
+  },
+  "campaign_briefs/bose.md": {
+   "bytes": 726,
+   "sha256": "c268a0c4d1978ffa9ebcf8e33f9d88e19fdae0601a428f937d56fc3c2b598b0a"
+  },
+  "campaign_briefs/cadbury.md": {
+   "bytes": 1076,
+   "sha256": "b7681b236b0a682037d25ba2c83d27feb1e648e4a7f793b9596b7e8bbed5272a"
+  },
+  "campaign_briefs/chagee.md": {
+   "bytes": 696,
+   "sha256": "cff147af40148323da0c06a1954bfefcf1ac98a27e3cfa8b986abeab763ae475"
+  },
+  "campaign_briefs/cursor.md": {
+   "bytes": 718,
+   "sha256": "c911cf2dd4001220fe43ffecbd600f7a5dca293eeece80bb622ee646b01890bf"
+  },
+  "campaign_briefs/dailyobjects.md": {
+   "bytes": 702,
+   "sha256": "7c424f81060ed91a7ca5e4ac1d0bef0aab1842cca729ebb587ebc532df664de6"
+  },
+  "campaign_briefs/draftkings.md": {
+   "bytes": 688,
+   "sha256": "40323af72b8fd918343e18ba89cbe1fafbf59f20b064fbee0a47ecbf7bb6d455"
+  },
+  "campaign_briefs/fanout.md": {
+   "bytes": 722,
+   "sha256": "bbb886dc1ce0b21c5a6062c362e6e7ba1b02db9ea2d759c93c7f4026d11eccaa"
+  },
+  "campaign_briefs/flipkart.md": {
+   "bytes": 674,
+   "sha256": "7750970e019af676e4735e8989629e09dfc4967a3a5d38f0c405cfee8b32f9c6"
+  },
+  "campaign_briefs/github.md": {
+   "bytes": 773,
+   "sha256": "0fd1e3716e4b1989337e1fbffca585ba31b608dc6775e6e600b0285c1c778dd3"
+  },
+  "campaign_briefs/hersheys.md": {
+   "bytes": 713,
+   "sha256": "a68f5a0bda12cd1dfc7ba835b1c20ab6d93f409de2e837952ed48adaf42b037d"
+  },
+  "campaign_briefs/ikea.md": {
+   "bytes": 665,
+   "sha256": "e2c5bd7ba5a33c7a538599179248cf0805e7cce4ef5d6abad801d9b4560ed2e3"
+  },
+  "campaign_briefs/jbl.md": {
+   "bytes": 641,
+   "sha256": "cd588c3d4a38ebd998022ce65d18bb93ea9baf9849c6d62721d975ca63d7f32d"
+  },
+  "campaign_briefs/linkedin.md": {
+   "bytes": 699,
+   "sha256": "1eea082e911ecb13eba8a74d1355909589a4ea2d6ca3a25b19f44b47cc2abc5e"
+  },
+  "campaign_briefs/lovable.md": {
+   "bytes": 679,
+   "sha256": "bf6afd6dfbf23ca31140784b490afffb0e83e85cbe12ada9f36dcba70bbcd29b"
+  },
+  "campaign_briefs/nike.md": {
+   "bytes": 672,
+   "sha256": "44519453fdb6937cffaf9da4df907302c94db712bd446785a5ce50fd2b660793"
+  },
+  "campaign_briefs/nvidia.md": {
+   "bytes": 707,
+   "sha256": "664681f529e681b11c47ac71a03f8f229adf3bb1f90efefa843727319f8c3dda"
+  },
+  "campaign_briefs/postman.md": {
+   "bytes": 1028,
+   "sha256": "d9bc59f77fa6e5d60023fd1eb09c134e4eee8c547baf4610366ae65eaa40a881"
+  },
+  "campaign_briefs/puma.md": {
+   "bytes": 701,
+   "sha256": "b957ed2ae610bca250fae305fc1f454746d95960d5ce22836369b5dd979ea00f"
+  },
+  "campaign_briefs/ramp.md": {
+   "bytes": 752,
+   "sha256": "c4316051c36947a2a2cb77248c119d7abc247d22685fc4ce7cc5bd084a414226"
+  },
+  "campaign_briefs/red-bull.md": {
+   "bytes": 657,
+   "sha256": "cd44fb77d5c300debc9d13176ce7c57cc10dabd318fcd4e8dfaef169b1aa9e55"
+  },
+  "campaign_briefs/renault.md": {
+   "bytes": 680,
+   "sha256": "c0192bb7b23c7d35cec81d9aae1b6e37f293c35894edce875edf1231a89cf689"
+  },
+  "campaign_briefs/samsung.md": {
+   "bytes": 768,
+   "sha256": "7ccd10922c1f3bad7d4a50a8793603166fc379b2658eabd98be1f3a55f1e83f6"
+  },
+  "campaign_briefs/starbucks.md": {
+   "bytes": 1101,
+   "sha256": "3108d047b3f5196776d5e8185b3007d41d591e72b18d90da8377fc6d5a7cca71"
+  },
+  "campaign_briefs/stripe.md": {
+   "bytes": 711,
+   "sha256": "68367224fafeb26e19244b5144d7b38180779cd732b7b152284c2d63b9a646ff"
+  },
+  "campaign_briefs/target.md": {
+   "bytes": 925,
+   "sha256": "955131903398eb757b752dba613eeda372c37b9082ae1f652e347c9b2ebc5a60"
+  },
+  "case_scopes.sqlite": {
+   "bytes": 217088,
+   "sha256": "ccfd591d053aedc31ed8deac245f63cdc1ffe395ec6df1a5864c911c165167c2"
+  },
+  "delivery_report.sqlite": {
+   "bytes": 204800,
+   "sha256": "74f535b472627766b3ba6e24c1a17a5cf326e30935682937cc2584d9a31c78c1"
+  },
+  "marketing_requests.csv": {
+   "bytes": 264084,
+   "sha256": "bd60db76ca825e5ef6a67da01a16fa73d169baba00bd3cff5865db974f10e5a4"
+  },
+  "outcome_reports.sqlite": {
+   "bytes": 921600,
+   "sha256": "2fed5ee3fcdd6aaaf552dd4575508a0b2e94de55edee7746669274e71341bda0"
+  },
+  "secondary_reports.sqlite": {
+   "bytes": 417792,
+   "sha256": "da862c65115f33fcae075259ef8ed88999cb7489e0d83e9be8035fd1f4389465"
+  },
+  "video_segment_metrics.sqlite": {
+   "bytes": 106496,
+   "sha256": "3c71be2355289c034c7e5116a1d53a9e8c329f794718ecb0b58343cf759806b1"
+  }
+ },
+ "outputs": {
+  "output": {
+   "file": "output.csv",
+   "sha256": "813810af5c0802087b28e929c618366f2b8d775c6fc4486d9509e55b47038aff"
+  },
+  "traces": {
+   "count": 500,
+   "sha256": "ac9b81a5feca8e595e8b2f404e97ae4790ddaf239c44a4fc291f251153cf4ffb"
+  }
+ },
+ "run_id": "7a4c2cccf36b02b3",
+ "versions": {
+  "dependencies": "stdlib only",
+  "policy": "2026-12-13.1",
+  "python": "3.14.7",
+  "schema": 3,
+  "semantics_sha256": "ae9b1c5af4564e6ed7962a69c57d7c0a1a4e8aa8aafb93e03caad7d7ffeb6b39"
+ }
+}

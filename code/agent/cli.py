@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from . import integrity, schema
+from . import integrity, manifest, schema
 from .config import Config, ConfigError, _resolve, load_config
 from .context import RunContext
 from .contract import ContractError, build_store
@@ -115,6 +115,8 @@ def write_outputs(cfg: Config, plans: list[Plan], usage: Usage, text: str | byte
     write_traces(plans, cfg.traces_dir, cfg)
     usage_d = usage.to_dict() | {"requests": len(plans), "seed": SEED}
     write_atomic(cfg.evaluation_dir / "run_usage.json", json.dumps(usage_d, indent=1, sort_keys=True) + "\n")
+    out = text if isinstance(text, bytes) else text.encode(cfg.output_opts["encoding"])
+    write_atomic(cfg.evaluation_dir / "run_manifest.json", manifest.dumps(manifest.build(cfg, out, cfg.traces_dir)))
 
 
 def overrides_from(args: argparse.Namespace) -> dict[str, str]:
@@ -129,7 +131,7 @@ def overrides_from(args: argparse.Namespace) -> dict[str, str]:
 def main(argv: Sequence[str] | None = None) -> int:
     """Entry point. Exit codes: 0 ok, 2 config/contract error, 3 plan violation."""
     ap = argparse.ArgumentParser(prog="campaign-agent")
-    ap.add_argument("command", nargs="?", default="run", choices=["run", "check", "profile"])
+    ap.add_argument("command", nargs="?", default="run", choices=["run", "check", "profile", "verify"])
     ap.add_argument("--config", default=str(DEFAULT_CONFIG))
     ap.add_argument("--requests", help="override the request source path")
     ap.add_argument("--output", help="override the output CSV path")
@@ -151,6 +153,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"contract OK: {len(store.requests)} requests, {len(store.ads)} ads, {len(store.scopes)} scopes, "
                   f"{len(store.deliveries)} deliveries")
             return 0
+        if a.command == "verify":
+            def rerun() -> bytes:
+                _, _, _, t = run_agent(cfg, narration, vision_on=vision_on)
+                return t if isinstance(t, bytes) else t.encode(cfg.output_opts["encoding"])
+            return manifest.main_verify(cfg, cfg.evaluation_dir / "run_manifest.json", rerun)
         if a.command == "profile":
             prof = integrity.profile(build_store(cfg), cfg)
             print(integrity.report_markdown(prof), end="")
