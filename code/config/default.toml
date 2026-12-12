@@ -1,0 +1,452 @@
+# Contract between the December 2026 kickoff dataset and the agent.
+# Every field in config/schema.json is bound here explicitly (or listed as
+# absent). Anything not declared here is unsupported and stops the run.
+# Paths are relative to this file; entity paths are relative to data_root.
+
+schema_version = 3
+data_root = "../../dataset"
+
+[run]
+output_path = "../../output.csv"
+traces_dir = "../traces"
+evaluation_dir = "../evaluation"
+cache_dir = "../cache"
+log_path = "../../log.txt"      # "" disables log.txt entries
+allocation_step = 1             # whole dollars (internal USD)
+decimals = 2
+
+[dates]
+formats = ["iso8601"]
+
+[numbers]
+decimal_separator = "."
+thousands_separator = ","
+strip_symbols = ["$", "USD", "%"]
+
+# ---------------------------------------------------------------- entities
+[entities.request]
+kind = "csv"
+path = "marketing_requests.csv"
+delimiter = ","
+quotechar = '"'
+encoding = "utf-8"
+[entities.request.columns]
+id = "case_id"
+campaign = "campaign_id"
+question = "question"
+cutoff = "as_of"
+deadline = "decision_deadline"
+budget = "budget_usd"
+objective = "objective"
+success_event = "success_event"
+outcome_value = "outcome_value_usd"
+incentive_cost = "incentive_cost_usd"
+secondary_metric = "secondary_metric"
+secondary_operator = "secondary_operator"
+secondary_limit = "secondary_limit_pct"
+[entities.request.units]
+budget = "USD"
+outcome_value = "USD"
+incentive_cost = "USD"
+secondary_limit = "percent"
+
+[entities.brief]
+kind = "markdown_dir"
+path = "campaign_briefs"
+glob = "*.md"
+id_pattern = 'Campaign ID\*\*\s*`(?P<id>[^`]+)`'
+
+[entities.ad]
+kind = "sqlite"
+path = "ads.sqlite"
+table = "ads"
+[entities.ad.columns]
+id = "ad_id"
+campaign = "campaign_id"
+copy = "ad_copy"
+cta = "cta"
+media = "media_path"
+source = "ad_source"
+brand = "brand"
+
+[entities.scope]
+kind = "sqlite"
+path = "case_scopes.sqlite"
+table = "case_scopes"
+label_columns = ["region", "channel", "os"]
+[entities.scope.columns]
+id = "scope_id"
+request = "case_id"
+eligible = "eligible"
+max_spend = "max_spend_usd"
+[entities.scope.units]
+max_spend = "USD"
+
+[entities.delivery]
+kind = "sqlite"
+path = "delivery_report.sqlite"
+table = "delivery_report"
+[entities.delivery.columns]
+id = "delivery_id"
+scope = "scope_id"
+ad = "ad_id"
+date = "delivery_date"
+spend = "spend_usd"
+[entities.delivery.units]
+spend = "USD"
+
+[entities.outcome]
+kind = "sqlite"
+path = "outcome_reports.sqlite"
+table = "outcome_reports"
+absent = ["status"]
+[entities.outcome.columns]
+id = "report_id"
+delivery = "delivery_id"
+event = "event"
+stage = "stage"
+count = "count"
+reported_on = "reported_on"
+settles_on = "settles_on"
+definition = "measurement_definition"
+
+[entities.secondary]
+kind = "sqlite"
+path = "secondary_reports.sqlite"
+table = "secondary_reports"
+absent = ["status", "value"]
+[entities.secondary.columns]
+id = "report_id"
+delivery = "delivery_id"
+metric = "metric"
+numerator = "numerator"
+denominator = "denominator"
+window = "window_days"
+reported_on = "reported_on"
+settles_on = "settles_on"
+[entities.secondary.units]
+window = "days"
+
+[entities.ad_limit]
+kind = "sqlite"
+path = "ad_limits.sqlite"
+table = "ad_limits"
+[entities.ad_limit.columns]
+id = "limit_id"
+scope = "scope_id"
+ad = "ad_id"
+max_spend = "max_spend_usd"
+capacity = "remaining_capacity"
+effective_on = "effective_on"
+reported_on = "reported_on"
+reason = "reason"
+[entities.ad_limit.units]
+max_spend = "USD"
+
+[entities.comparison]
+kind = "sqlite"
+path = "ab_tests.sqlite"
+table = "ab_tests"
+absent = ["status", "p_value", "sample_size", "finding"]
+[entities.comparison.columns]
+comparison = "comparison_id"
+arm = "arm_id"
+delivery = "delivery_id"
+assignment = "assignment_method"
+changed = "changed_element"
+held_fixed = "held_fixed"
+reported_on = "reported_on"
+
+[entities.segment]
+kind = "sqlite"
+path = "video_segment_metrics.sqlite"
+table = "video_segment_metrics"
+[entities.segment.columns]
+id = "segment_report_id"
+delivery = "delivery_id"
+start_ms = "segment_start_ms"
+end_ms = "segment_end_ms"
+start_count = "playbacks_at_start"
+end_count = "playbacks_at_end"
+cta_clicks = "cta_clicks"
+reported_on = "reported_on"
+[entities.segment.units]
+start_ms = "ms"
+end_ms = "ms"
+
+# ---------------------------------------------------------------- vocabularies
+[vocab.boolean]
+true = ["1", "true", "yes", "y", "t", "eligible"]
+false = ["0", "false", "no", "n", "f", "ineligible"]
+
+[vocab.operators]
+le = ["<=", "≤", "=<", "less than or equal", "less than or equal to", "at most", "no more than", "not more than", "below"]
+ge = [">=", "≥", "=>", "greater than or equal", "greater than or equal to", "at least", "no less than", "not less than", "above"]
+lt = ["<", "strictly less than", "strictly below"]
+gt = [">", "strictly greater than", "strictly above"]
+
+[vocab.ad_source]
+client = ["campaign", "client", "own", "owned"]
+peer = ["peer", "competitor", "benchmark"]
+
+[vocab.stage]
+outcome = ["outcome", "qualifying", "conversion"]
+funnel = ["funnel", "intermediate"]
+
+[vocab.status]
+confirmed = ["confirmed", "settled", "final", "complete"]
+pending = ["pending", "provisional", "unsettled", "open"]
+unavailable = ["unavailable", "missing", "n/a"]
+
+# How evidence status is derived when no status column is bound.
+[status_rule]
+null_value = "pending"          # snapshot exists but its count/numerator is empty
+future_settle = "pending"       # settles_on is after the cutoff
+no_snapshot = "unavailable"     # nothing reported by the cutoff
+zero_denominator = "unavailable"
+excluded_only = "pending"       # every snapshot excluded by patterns.exclude_definition
+
+# ---------------------------------------------------------------- caps
+[caps.null_policy]
+scope = "uncapped"              # empty scope max_spend = no scope-level cap
+ad_limit = "error"              # an ad limit must state an amount
+
+# Text cap cells (numbers are handled directly). Matched with fullmatch, first wins.
+[[caps.text_patterns]]
+kind = "uncapped"
+pattern = '(?i)\s*(?:no cap|cap\s*=\s*none|none|uncapped|unlimited)\s*'
+[[caps.text_patterns]]
+kind = "zero"
+pattern = '(?i)\s*(?:do not fund|not fundable|blocked)\s*'
+[[caps.text_patterns]]
+kind = "indivisible"
+pattern = '(?i)\s*indivisible(?: booking)?(?: of)?\s*\$?\s*(?P<amount>[\d.,]+)(?: total)?\s*'
+[[caps.text_patterns]]
+kind = "amount"
+pattern = '(?i)\s*(?:cap\s*=\s*|capped at\s*|up to\s*|max(?:imum)?\s*)?\$?\s*(?P<amount>[\d.,]+)\s*(?:USD)?\s*'
+
+# Ad-limit reason text that changes how a limit's cap applies. Searched, first wins.
+[[caps.reason_patterns]]
+kind = "inactive"
+pattern = '(?i)not approved'
+[[caps.reason_patterns]]
+kind = "inactive"
+pattern = '(?i)supersedes it'
+[[caps.reason_patterns]]
+kind = "inactive"
+pattern = '(?i)^earlier provisional'
+[[caps.reason_patterns]]
+kind = "indivisible"
+unit = "USD"                    # the amount is written in dollars in the reason prose
+pattern = '(?i)indivisible booking[^$]*\$(?P<amount>\d+(?:\.\d+)?) total'
+
+[metrics]
+# Primary objectives (request.objective)
+cost_per_outcome = "cost"
+max_confirmed_outcomes = "count"
+net_value = "value"
+# Secondary guardrails (request.secondary_metric, secondary.metric)
+ai_factory_guide_delivery_success_rate = "rate"
+air_monarch_return_rate = "rate"
+approved_poster_share_of_qr_entries = "rate"
+coastal_collection_return_rate = "rate"
+compatible_case_return_rate = "rate"
+correct_practice_org_share_of_workflow_starts = "rate"
+dealer_no_show_rate = "rate"
+demo_error_rate = "rate"
+eligible_air_monarch_iv_return_rate = "rate"
+eligible_case_return_rate = "rate"
+eligible_fold8_return_rate = "rate"
+eligible_soundgear_clips_return_rate = "rate"
+failed_guide_delivery_rate = "rate"
+featured_bar_substitution_rate = "rate"
+first_attempt_assigned_test_link_share = "rate"
+first_delivery_failure_rate = "rate"
+first_exercise_test_failure_rate = "rate"
+first_order_delivery_failure_rate = "rate"
+first_sandbox_publish_failure_rate = "rate"
+first_session_eligibility_rejection_rate = "rate"
+fold8_switcher_return_rate = "rate"
+gift_claim_rejection_rate = "rate"
+guide_delivery_failure_rate = "rate"
+install_eligibility_rejection_rate = "rate"
+intended_audience_share_of_delivered_guides = "rate"
+invalid_campaign_code_rate = "rate"
+invalid_enquiry_rate = "rate"
+invalid_estimate_rate = "rate"
+kit_eligibility_rejection_rate = "rate"
+kit_request_rejection_rate = "rate"
+late_fulfillment_rate = "rate"
+late_gift_delivery_rate = "rate"
+late_gift_fulfillment_rate = "rate"
+live_mode_misrouting_rate = "rate"
+multipack_stock_cancellation_rate = "rate"
+number_transfer_failure_rate = "rate"
+order_cancellation_rate = "rate"
+paid_pickup_cancellation_rate = "rate"
+parlour_code_rejection_rate = "rate"
+payment_failure_rate = "rate"
+pickup_cancellation_rate = "rate"
+playset_return_rate = "rate"
+port_completion_failure_rate = "rate"
+post_publish_verification_failure_rate = "rate"
+published_workflow_verification_rate = "rate"
+qualified_demo_no_show_rate = "rate"
+rejected_eligible_area_claim_rate = "rate"
+return_rate = "rate"
+sandbox_publish_verification_rate = "rate"
+seven_day_uninstall_rate = "rate"
+soundgear_clips_return_rate = "rate"
+starter_review_test_failure_rate = "rate"
+stock_related_cancellation_rate = "rate"
+substitution_rate = "rate"
+target_company_share_of_booked_demos = "rate"
+test_checkout_misrouting_rate = "rate"
+test_drive_no_show_rate = "rate"
+trade_in_estimate_disqualification_rate = "rate"
+two_channel_publication_failure_rate = "rate"
+two_channel_publish_success_rate = "rate"
+workflow_verification_failure_rate = "rate"
+
+# ---------------------------------------------------------------- free-text patterns
+[patterns]
+# Outcome snapshots whose measurement definition matches any of these are not
+# the client's qualifying outcome and are excluded from ranking (cited instead).
+exclude_definition = [
+  "(?i)still open", "(?i)placeholder", "(?i)outbound clicks", "(?i)tracked starts",
+  "(?i)engaged sessions", "(?i)denominator", "(?i)numerator", "(?i)planning attribution",
+  "(?i)dashboard", "(?i)provisional", "(?i)pending", "(?i)counted interactions",
+  "(?i)installations\\.?$", "(?i)partial export", "(?i)request submissions",
+  "(?i)booking per business", "(?i)delivery attempts",
+]
+# Per-unit contribution in limit terms: named group 'value'.
+unit_value_terms = ['(?i)contribution is \$(?P<value>\d+(?:\.\d+)?) per qualifying']
+# Per-ad unit value in the question: named groups 'value' and 'ad'.
+# {ad_id} expands to the request's known ad IDs, so no ID shape is assumed.
+unit_value_question = ['\$(?P<value>\d+(?:\.\d+)?) (?:per qualifying unit )?for (?P<ad>{ad_id})']
+# Test pricing (question or limit terms): group 1 = the number.
+per_arm_cost = ['(?i)\$(\d+(?:\.\d+)?) (?:of media )?(?:for each|per|each) arm', '(?i)\$(\d+(?:\.\d+)?)-per-arm', '(?i)media floor is \$(\d+(?:\.\d+)?) for each arm', '(?i)media is \$(\d+(?:\.\d+)?) per arm']
+setup_fee = ['(?i)setup is \$(\d+(?:\.\d+)?)', '(?i)\$(\d+(?:\.\d+)?) (?:one-time |setup |readout )?fee', '(?i)fee of \$(\d+(?:\.\d+)?)']
+per_arm_needed = ['(?i)book (\d+) distinct', '(?i)takes (\d+) unique', '(?i)(\d+) (?:eligible )?(?:people|recipients|users) per arm']
+per_arm_per_day = ['(?i)(\d+) assigned per arm per day', '(?i)assign (\d+) per arm each day', '(?i)(\d+) per arm (?:each|per) day']
+review_days = ['(?i)allow (\w+) days? after delivery']
+test_start = ['(?i)test slot is (\w+ \d{1,2})', '(?i)begins (\d{4}-\d{2}-\d{2})', '(?i)test (?:starts|begins) (?:on )?(\w+ \d{1,2}|\d{4}-\d{2}-\d{2})']
+result_deadline = ['(?i)report by (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})', '(?i)results? (?:by|before) (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})', '(?i)settle by (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})']
+# Question words that ask for a creative recommendation / a test.
+creative_trigger = ["(?i)creative", "(?i)\\bcopy\\b", "(?i)message", "(?i)wording", "(?i)opening", "(?i)timestamp", "(?i)\\bcut\\b", "(?i)headline", "(?i)\\bline\\b", "(?i)still", "(?i)image", "(?i)video", "(?i)\\bedit\\b", "(?i)brief"]
+test_trigger = ["(?i)\\btest\\b", "(?i)experiment", "(?i)follow-up", "(?i)\\barms?\\b", "(?i)isolate"]
+# Comparison prose parsing.
+changed_from = ['(?i)the ([a-z][^.]*? changed from [^.]+)']
+held_fixed_list = ['(?i)shared ([^.]+)']
+isolation_required = ["audience", "placement", "offer"]
+# Small number words and month names that may appear in free text.
+number_words = { zero = 0, one = 1, two = 2, three = 3, four = 4, five = 5, six = 6, seven = 7, eight = 8, nine = 9, ten = 10 }
+month_names = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+# ---------------------------------------------------------------- narration
+[narration]
+enabled = true                  # false = deterministic template text; plan decisions are identical either way
+provider = "groq"               # "template" or "groq" (needs GROQ_API_KEY unless every prompt is cached)
+model = "openai/gpt-oss-120b"
+[narration.params]
+reasoning_effort = "low"
+max_tokens = 700
+[narration.pricing]             # estimate in USD per million tokens; verify against the provider price list
+input_usd_per_mtok = 0.15
+output_usd_per_mtok = 0.60
+
+# ---------------------------------------------------------------- output contract
+[output]
+money_unit = "USD"
+rate_unit = "percent"
+
+[[output.columns]]
+role = "request_id"
+name = "case_id"
+[[output.columns]]
+role = "allocations"
+name = "allocations_json"
+[[output.columns]]
+role = "unallocated"
+name = "unallocated_budget_usd"
+[[output.columns]]
+role = "decision_metrics"
+name = "decision_metrics_json"
+[[output.columns]]
+role = "creative_recommendations"
+name = "creative_recommendations_json"
+[[output.columns]]
+role = "comparisons"
+name = "comparisons_json"
+[[output.columns]]
+role = "evidence_refs"
+name = "evidence_refs_json"
+[[output.columns]]
+role = "rationale"
+name = "rationale"
+
+[output.status_words]
+confirmed = "confirmed"
+pending = "pending"
+unavailable = "unavailable"
+analyzed = "analyzed"
+proposed = "proposed"
+
+[output.operator_words]
+le = "<="
+ge = ">="
+lt = "<"
+gt = ">"
+
+[output.unit_words]
+money = "USD"
+rate = "percent"
+count = "count"
+
+[output.keys]
+ad_variant_id = "ad_variant_id"
+scope = "scope"
+scope_id = "scope_id"
+allocation_usd = "allocation_usd"
+primary = "primary"
+secondary = "secondary"
+name = "name"
+value = "value"
+unit = "unit"
+status = "status"
+operator = "operator"
+limit = "limit"
+meets_limit = "meets_limit"
+spend_usd = "spend_usd"
+qualifying_outcomes = "qualifying_outcomes"
+element = "element"
+proposed_change = "proposed_change"
+reference = "reference"
+reason = "reason"
+source_id = "source_id"
+comparison_id = "comparison_id"
+arms = "arms"
+varied = "varied"
+held_fixed = "held_fixed"
+finding = "finding"
+decision_rule = "decision_rule"
+arm_results = "arm_results"
+isolates_element = "isolates_element"
+estimated_cost_usd = "estimated_cost_usd"
+available_for_test_usd = "available_for_test_usd"
+fits_budget = "fits_budget"
+budget_gap_usd = "budget_gap_usd"
+sample_size_per_arm = "sample_size_per_arm"
+delivery_days = "delivery_days"
+review_days = "review_days"
+test_start = "test_start"
+estimated_result_date = "estimated_result_date"
+fits_deadline = "fits_deadline"
+detail = "detail"
+arm_id = "arm_id"
+ad_variant_ids = "ad_variant_ids"
+delivery_ids = "delivery_ids"
+primary_value = "primary_value"
+primary_status = "primary_status"
+secondary_value = "secondary_value"
+secondary_status = "secondary_status"

@@ -1,0 +1,1388 @@
+{
+ "schema_version": 3,
+ "description": "Single source of truth for every field the agent reads and every config section it requires. The startup contract check, the ingest normalizer and docs/SCHEMA.md are all driven by this file. If code and schema disagree, the schema wins.",
+ "field_types": {
+  "id": {
+   "description": "Opaque identifier. Compared only for equality; no meaning is read from its prefix or digits.",
+   "unit_type": null
+  },
+  "str": {
+   "description": "Short string, trimmed.",
+   "unit_type": null
+  },
+  "text": {
+   "description": "Free text, kept verbatim.",
+   "unit_type": null
+  },
+  "date": {
+   "description": "Calendar date; parsed with config [dates].formats; datetimes with an offset are converted to UTC first.",
+   "unit_type": null
+  },
+  "money": {
+   "description": "Monetary amount; converted at ingest to the internal unit.",
+   "unit_type": "money"
+  },
+  "rate": {
+   "description": "A rate or share; converted at ingest to the internal unit.",
+   "unit_type": "rate"
+  },
+  "count": {
+   "description": "Non-negative integer count.",
+   "unit_type": null
+  },
+  "duration_ms": {
+   "description": "Media timestamp; converted to milliseconds.",
+   "unit_type": "duration_ms"
+  },
+  "duration_days": {
+   "description": "Window length; converted to days.",
+   "unit_type": "duration_days"
+  },
+  "bool": {
+   "description": "Boolean; raw words mapped by config [vocab.boolean].",
+   "unit_type": null
+  },
+  "operator": {
+   "description": "Comparison operator; raw words mapped by config [vocab.operators] to le/ge/lt/gt.",
+   "unit_type": null
+  },
+  "vocab": {
+   "description": "Closed vocabulary; raw words mapped by the named config [vocab.<name>] table.",
+   "unit_type": null
+  },
+  "cap": {
+   "description": "Spend cap; numbers become amount/zero, text is matched against config [caps.text_patterns], empty follows config [caps.null_policy].",
+   "unit_type": "money"
+  },
+  "metric": {
+   "description": "Metric name; must be classified in config [metrics] with an allowed kind.",
+   "unit_type": null
+  },
+  "number": {
+   "description": "Plain number with no unit; numbers format applies.",
+   "unit_type": null
+  }
+ },
+ "unit_types": {
+  "money": {
+   "internal": "USD",
+   "factors": {
+    "USD": 1,
+    "USD_cents": 0.01,
+    "USD_thousands": 1000,
+    "USD_millions": 1000000,
+    "USD_micros": 1e-06
+   }
+  },
+  "rate": {
+   "internal": "percent",
+   "factors": {
+    "percent": 1,
+    "fraction": 100,
+    "basis_points": 0.01,
+    "per_mille": 0.1
+   }
+  },
+  "duration_ms": {
+   "internal": "ms",
+   "factors": {
+    "ms": 1,
+    "s": 1000,
+    "min": 60000,
+    "h": 3600000,
+    "iso8601_duration": 1000
+   },
+   "note": "iso8601_duration: the cell is an ISO 8601 duration such as 'P7D' or 'PT30S'; the factor converts its seconds"
+  },
+  "duration_days": {
+   "internal": "days",
+   "factors": {
+    "days": 1,
+    "weeks": 7,
+    "h": 0.041666666666666664,
+    "s": 1.1574074074074073e-05,
+    "iso8601_duration": 1.1574074074074073e-05
+   },
+   "note": "iso8601_duration: the cell is an ISO 8601 duration such as 'P7D' or 'PT30S'; the factor converts its seconds"
+  }
+ },
+ "enums": {
+  "metric_kind": {
+   "cost": "lower is better; value = spend / qualifying outcomes",
+   "count": "higher is better; ranked by outcomes per unit spend",
+   "value": "higher is better; value = outcomes x (unit value - incentive) - spend; ranked per unit spend",
+   "rate": "secondary guardrail; 100 x numerator / denominator, compared with the request operator and limit",
+   "ratio": "declared numerator / denominator over pooled spend, outcomes or value, with a declared direction (higher or lower is better); may be a primary objective"
+  },
+  "operator": {
+   "le": "<=",
+   "ge": ">=",
+   "lt": "<",
+   "gt": ">"
+  },
+  "status": {
+   "confirmed": "settled by the cutoff",
+   "pending": "expected after the cutoff",
+   "unavailable": "no usable value at the cutoff",
+   "excluded": "explicitly excluded snapshot: cited, never used"
+  },
+  "cap_kind": {
+   "amount": "spend up to the amount",
+   "zero": "do not fund",
+   "indivisible": "allocate exactly the amount or nothing",
+   "uncapped": "limited only by budget and other caps",
+   "inactive": "limit not in force at the cutoff; ignored"
+  },
+  "ad_source": {
+   "client": "the client's own ad; fundable",
+   "peer": "competitor or benchmark ad; never funded"
+  },
+  "stage": {
+   "outcome": "qualifying outcome counts",
+   "funnel": "intermediate funnel counts; never used as the primary"
+  },
+  "comparison_status": {
+   "analyzed": "completed comparison",
+   "proposed": "future test design"
+  },
+  "comparison_input_status": {
+   "completed": "finished comparison; analyzed",
+   "proposed": "a planned comparison in the input; cited, never analyzed"
+  },
+  "constraint_kind": {
+   "min_spend": "a funded ad gets at least amount, or nothing",
+   "exclusive": "at most one of members is funded",
+   "requires": "ad is funded only if every ad in needs is funded",
+   "min_outcomes": "an ad needs at least n confirmed qualifying outcomes to be funded",
+   "max_test_budget": "a proposed test may cost at most amount",
+   "test_deadline": "a proposed test must deliver a result by the request deadline"
+  }
+ },
+ "entities": {
+  "request": {
+   "required": true,
+   "allow_empty": false,
+   "fields": {
+    "id": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "unique": true,
+     "binding": "entities.request.columns.id",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "campaign": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "references": "brief",
+     "binding": "entities.request.columns.campaign",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "question": {
+     "type": "text",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.request.columns.question",
+     "default": "none: bind it or list 'question' in entities.request.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "cutoff": {
+     "type": "date",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.request.columns.cutoff",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "deadline": {
+     "type": "date",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.request.columns.deadline",
+     "default": "none: bind it or list 'deadline' in entities.request.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "budget": {
+     "type": "money",
+     "required": true,
+     "nullable": false,
+     "min": 0,
+     "binding": "entities.request.columns.budget",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "objective": {
+     "type": "metric",
+     "required": true,
+     "nullable": false,
+     "kinds": [
+      "cost",
+      "count",
+      "value",
+      "ratio"
+     ],
+     "binding": "entities.request.columns.objective",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "success_event": {
+     "type": "str",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.request.columns.success_event",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "outcome_value": {
+     "type": "money",
+     "required": false,
+     "nullable": true,
+     "min": 0,
+     "binding": "entities.request.columns.outcome_value",
+     "default": "none: bind it or list 'outcome_value' in entities.request.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "incentive_cost": {
+     "type": "money",
+     "required": false,
+     "nullable": true,
+     "min": 0,
+     "binding": "entities.request.columns.incentive_cost",
+     "default": "none: bind it or list 'incentive_cost' in entities.request.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "secondary_metric": {
+     "type": "metric",
+     "required": true,
+     "nullable": false,
+     "kinds": [
+      "rate"
+     ],
+     "binding": "entities.request.columns.secondary_metric",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "secondary_operator": {
+     "type": "operator",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.request.columns.secondary_operator",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "secondary_limit": {
+     "type": "rate",
+     "required": true,
+     "nullable": false,
+     "min": 0,
+     "binding": "entities.request.columns.secondary_limit",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    }
+   }
+  },
+  "brief": {
+   "required": false,
+   "allow_empty": false,
+   "fields": {
+    "id": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "unique": true,
+     "note": "extracted from the document text with options.id_pattern (named group 'id')",
+     "binding": "entities.brief.id_pattern / file text",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "text": {
+     "type": "text",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.brief.id_pattern / file text",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    }
+   }
+  },
+  "ad": {
+   "required": true,
+   "allow_empty": false,
+   "fields": {
+    "id": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "unique": true,
+     "binding": "entities.ad.columns.id",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "campaign": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.ad.columns.campaign",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "copy": {
+     "type": "text",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.ad.columns.copy",
+     "default": "none: bind it or list 'copy' in entities.ad.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "cta": {
+     "type": "str",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.ad.columns.cta",
+     "default": "none: bind it or list 'cta' in entities.ad.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "media": {
+     "type": "str",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.ad.columns.media",
+     "default": "none: bind it or list 'media' in entities.ad.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "source": {
+     "type": "vocab",
+     "vocab": "ad_source",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.ad.columns.source",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "brand": {
+     "type": "str",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.ad.columns.brand",
+     "default": "none: bind it or list 'brand' in entities.ad.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    }
+   }
+  },
+  "scope": {
+   "required": true,
+   "allow_empty": false,
+   "fields": {
+    "id": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "unique": true,
+     "binding": "entities.scope.columns.id",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "request": {
+     "type": "id",
+     "required": true,
+     "nullable": true,
+     "note": "empty means a peer/benchmark scope that is never fundable",
+     "binding": "entities.scope.columns.request",
+     "default": "none: must be bound",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "eligible": {
+     "type": "bool",
+     "required": true,
+     "nullable": true,
+     "note": "must be non-empty when request is set",
+     "binding": "entities.scope.columns.eligible",
+     "default": "none: must be bound",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "max_spend": {
+     "type": "cap",
+     "required": true,
+     "nullable": true,
+     "binding": "entities.scope.columns.max_spend",
+     "default": "none: must be bound",
+     "on_null": "caps.null_policy.scope",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    }
+   }
+  },
+  "delivery": {
+   "required": true,
+   "allow_empty": false,
+   "fields": {
+    "id": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "unique": true,
+     "binding": "entities.delivery.columns.id",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "scope": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "references": "scope",
+     "binding": "entities.delivery.columns.scope",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "ad": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "references": "ad",
+     "binding": "entities.delivery.columns.ad",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "date": {
+     "type": "date",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.delivery.columns.date",
+     "default": "none: bind it or list 'date' in entities.delivery.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "spend": {
+     "type": "money",
+     "required": true,
+     "nullable": false,
+     "min": 0,
+     "binding": "entities.delivery.columns.spend",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    }
+   }
+  },
+  "outcome": {
+   "required": true,
+   "allow_empty": false,
+   "fields": {
+    "id": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "unique": true,
+     "binding": "entities.outcome.columns.id",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "delivery": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "references": "delivery",
+     "binding": "entities.outcome.columns.delivery",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "event": {
+     "type": "str",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.outcome.columns.event",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "stage": {
+     "type": "vocab",
+     "vocab": "stage",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.outcome.columns.stage",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "count": {
+     "type": "count",
+     "required": true,
+     "nullable": true,
+     "binding": "entities.outcome.columns.count",
+     "default": "none: must be bound",
+     "on_null": "status_rule.null_value",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "status": {
+     "type": "vocab",
+     "vocab": "status",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.outcome.columns.status",
+     "default": "none: bind it or list 'status' in entities.outcome.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "reported_on": {
+     "type": "date",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.outcome.columns.reported_on",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "settles_on": {
+     "type": "date",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.outcome.columns.settles_on",
+     "default": "none: bind it or list 'settles_on' in entities.outcome.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "definition": {
+     "type": "text",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.outcome.columns.definition",
+     "default": "none: bind it or list 'definition' in entities.outcome.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    }
+   }
+  },
+  "secondary": {
+   "required": true,
+   "allow_empty": false,
+   "fields": {
+    "id": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "unique": true,
+     "binding": "entities.secondary.columns.id",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "delivery": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "references": "delivery",
+     "binding": "entities.secondary.columns.delivery",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "metric": {
+     "type": "metric",
+     "required": true,
+     "nullable": false,
+     "kinds": [
+      "rate"
+     ],
+     "binding": "entities.secondary.columns.metric",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "numerator": {
+     "type": "count",
+     "required": true,
+     "nullable": true,
+     "binding": "entities.secondary.columns.numerator",
+     "default": "none: must be bound",
+     "on_null": "status_rule.null_value",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "denominator": {
+     "type": "count",
+     "required": true,
+     "nullable": true,
+     "binding": "entities.secondary.columns.denominator",
+     "default": "none: must be bound",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "window": {
+     "type": "duration_days",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.secondary.columns.window",
+     "default": "none: bind it or list 'window' in entities.secondary.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "status": {
+     "type": "vocab",
+     "vocab": "status",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.secondary.columns.status",
+     "default": "none: bind it or list 'status' in entities.secondary.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "reported_on": {
+     "type": "date",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.secondary.columns.reported_on",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "settles_on": {
+     "type": "date",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.secondary.columns.settles_on",
+     "default": "none: bind it or list 'settles_on' in entities.secondary.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "value": {
+     "type": "rate",
+     "required": false,
+     "nullable": true,
+     "note": "pre-computed rate; used only when numerator is absent; requires denominator as its weight (numerator = value x denominator / 100)",
+     "min": 0,
+     "max": 100,
+     "binding": "entities.secondary.columns.value",
+     "default": "none: bind it or list 'value' in entities.secondary.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    }
+   }
+  },
+  "ad_limit": {
+   "required": false,
+   "allow_empty": true,
+   "fields": {
+    "id": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "unique": true,
+     "binding": "entities.ad_limit.columns.id",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "scope": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "references": "scope",
+     "binding": "entities.ad_limit.columns.scope",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "ad": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "references": "ad",
+     "binding": "entities.ad_limit.columns.ad",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "max_spend": {
+     "type": "cap",
+     "required": true,
+     "nullable": true,
+     "binding": "entities.ad_limit.columns.max_spend",
+     "default": "none: must be bound",
+     "on_null": "caps.null_policy.ad_limit",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "capacity": {
+     "type": "count",
+     "required": false,
+     "nullable": true,
+     "note": "reported only; never converted into a spend cap",
+     "binding": "entities.ad_limit.columns.capacity",
+     "default": "none: bind it or list 'capacity' in entities.ad_limit.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "effective_on": {
+     "type": "date",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.ad_limit.columns.effective_on",
+     "default": "none: bind it or list 'effective_on' in entities.ad_limit.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "reported_on": {
+     "type": "date",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.ad_limit.columns.reported_on",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "reason": {
+     "type": "text",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.ad_limit.columns.reason",
+     "default": "none: bind it or list 'reason' in entities.ad_limit.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    }
+   }
+  },
+  "comparison": {
+   "required": false,
+   "allow_empty": true,
+   "fields": {
+    "comparison": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.comparison.columns.comparison",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "arm": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.comparison.columns.arm",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "delivery": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "references": "delivery",
+     "binding": "entities.comparison.columns.delivery",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "assignment": {
+     "type": "text",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.comparison.columns.assignment",
+     "default": "none: bind it or list 'assignment' in entities.comparison.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "changed": {
+     "type": "text",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.comparison.columns.changed",
+     "default": "none: bind it or list 'changed' in entities.comparison.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "held_fixed": {
+     "type": "text",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.comparison.columns.held_fixed",
+     "default": "none: bind it or list 'held_fixed' in entities.comparison.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "reported_on": {
+     "type": "date",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.comparison.columns.reported_on",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "status": {
+     "type": "vocab",
+     "required": false,
+     "nullable": true,
+     "vocab": "comparison_input_status",
+     "note": "proposed comparisons are cited and never analyzed",
+     "binding": "entities.comparison.columns.status",
+     "default": "none: bind it or list 'status' in entities.comparison.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "p_value": {
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "min": 0,
+     "max": 1,
+     "note": "with comparisons.min_significance, an arm can only be named the winner if p_value <= min_significance",
+     "binding": "entities.comparison.columns.p_value",
+     "default": "none: bind it or list 'p_value' in entities.comparison.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "sample_size": {
+     "type": "count",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.comparison.columns.sample_size",
+     "default": "none: bind it or list 'sample_size' in entities.comparison.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "finding": {
+     "type": "text",
+     "required": false,
+     "nullable": true,
+     "note": "stated finding; cited, never used to decide (the agent recomputes)",
+     "binding": "entities.comparison.columns.finding",
+     "default": "none: bind it or list 'finding' in entities.comparison.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    }
+   }
+  },
+  "segment": {
+   "required": false,
+   "allow_empty": true,
+   "fields": {
+    "id": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "unique": true,
+     "binding": "entities.segment.columns.id",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "delivery": {
+     "type": "id",
+     "required": true,
+     "nullable": false,
+     "references": "delivery",
+     "binding": "entities.segment.columns.delivery",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "start_ms": {
+     "type": "duration_ms",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.segment.columns.start_ms",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "end_ms": {
+     "type": "duration_ms",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.segment.columns.end_ms",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "start_count": {
+     "type": "count",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.segment.columns.start_count",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "end_count": {
+     "type": "count",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.segment.columns.end_count",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "cta_clicks": {
+     "type": "count",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.segment.columns.cta_clicks",
+     "default": "none: bind it or list 'cta_clicks' in entities.segment.absent (then it is null)",
+     "on_null": "null (documented meaning in note)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "reported_on": {
+     "type": "date",
+     "required": true,
+     "nullable": false,
+     "binding": "entities.segment.columns.reported_on",
+     "default": "none: must be bound",
+     "on_null": "stop: empty value in a non-nullable field",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    }
+   }
+  }
+ },
+ "config_sections": {
+  "data_root": {
+   "type": "path",
+   "required": true
+  },
+  "run.output_path": {
+   "type": "path",
+   "required": true
+  },
+  "run.traces_dir": {
+   "type": "path",
+   "required": true
+  },
+  "run.evaluation_dir": {
+   "type": "path",
+   "required": true
+  },
+  "run.cache_dir": {
+   "type": "path",
+   "required": true
+  },
+  "run.log_path": {
+   "type": "path or empty string",
+   "required": true,
+   "note": "empty string disables log.txt entries"
+  },
+  "run.allocation_step": {
+   "type": "money (internal USD)",
+   "required": true
+  },
+  "run.decimals": {
+   "type": "int",
+   "required": true
+  },
+  "dates.formats": {
+   "type": "list of strptime formats or 'iso8601'",
+   "required": true
+  },
+  "numbers.decimal_separator": {
+   "type": "string",
+   "required": true
+  },
+  "numbers.thousands_separator": {
+   "type": "string",
+   "required": true
+  },
+  "numbers.strip_symbols": {
+   "type": "list of strings",
+   "required": true
+  },
+  "vocab.boolean": {
+   "type": "table true/false -> list of raw words",
+   "required": true
+  },
+  "vocab.operators": {
+   "type": "table le/ge/lt/gt -> list of raw words",
+   "required": true
+  },
+  "vocab.ad_source": {
+   "type": "table client/peer -> list of raw words",
+   "required": true
+  },
+  "vocab.stage": {
+   "type": "table outcome/funnel -> list of raw words",
+   "required": true
+  },
+  "vocab.status": {
+   "type": "table confirmed/pending/unavailable -> list of raw words",
+   "required": "when any status field is bound"
+  },
+  "status_rule.null_value": {
+   "type": "status enum",
+   "required": true
+  },
+  "status_rule.future_settle": {
+   "type": "status enum",
+   "required": true
+  },
+  "status_rule.no_snapshot": {
+   "type": "status enum",
+   "required": true
+  },
+  "status_rule.zero_denominator": {
+   "type": "status enum",
+   "required": true
+  },
+  "status_rule.excluded_only": {
+   "type": "status enum",
+   "required": true,
+   "note": "status when every snapshot was excluded by patterns.exclude_definition"
+  },
+  "metrics": {
+   "type": "table metric name -> metric_kind, or {kind = 'ratio', direction = 'higher'|'lower', derived = '<a> / <b>'} with a, b in spend, outcomes, value",
+   "required": true
+  },
+  "caps.null_policy.scope": {
+   "type": "cap_kind (uncapped|zero) or 'error'",
+   "required": true
+  },
+  "caps.null_policy.ad_limit": {
+   "type": "cap_kind (uncapped|zero) or 'error'",
+   "required": true
+  },
+  "caps.text_patterns": {
+   "type": "list of {kind, pattern}; amount/indivisible patterns need a named group 'amount'",
+   "required": true
+  },
+  "caps.reason_patterns": {
+   "type": "list of {kind, pattern} applied to ad_limit.reason (indivisible needs 'amount')",
+   "required": true
+  },
+  "patterns": {
+   "type": "named regex lists (see default.toml)",
+   "required": true
+  },
+  "narration.enabled": {
+   "type": "bool",
+   "required": true
+  },
+  "narration.provider": {
+   "type": "'template' or 'groq'",
+   "required": true
+  },
+  "narration.model": {
+   "type": "string",
+   "required": "when provider is groq"
+  },
+  "narration.params": {
+   "type": "table of extra request fields",
+   "required": false
+  },
+  "narration.pricing": {
+   "type": "table input_usd_per_mtok/output_usd_per_mtok",
+   "required": false
+  },
+  "output.columns": {
+   "type": "list of {role, name}",
+   "required": true
+  },
+  "output.keys": {
+   "type": "table internal key -> output key",
+   "required": true
+  },
+  "output.status_words": {
+   "type": "table status/comparison_status enum -> output word",
+   "required": true
+  },
+  "output.operator_words": {
+   "type": "table operator enum -> output word",
+   "required": true
+  },
+  "output.unit_words": {
+   "type": "table money/rate/count -> output word",
+   "required": true
+  },
+  "output.money_unit": {
+   "type": "unit of the money unit_type",
+   "required": true
+  },
+  "output.rate_unit": {
+   "type": "unit of the rate unit_type",
+   "required": true
+  },
+  "schema_version": {
+   "type": "int",
+   "required": true,
+   "note": "must equal this schema's schema_version"
+  },
+  "missing.values": {
+   "type": "list of words",
+   "required": false,
+   "note": "global missing-value words (default: none)"
+  },
+  "numbers.grouping": {
+   "type": "'thousands' | 'any'",
+   "required": false,
+   "note": "default 'thousands'"
+  },
+  "numbers.digits": {
+   "type": "'ascii' | 'unicode'",
+   "required": false,
+   "note": "default 'ascii'"
+  },
+  "dates.default_tz": {
+   "type": "'UTC' or offset '+hh:mm'",
+   "required": false,
+   "note": "required when a file mixes offset-aware and naive datetimes"
+  },
+  "dates.fiscal_year_start": {
+   "type": "month 1-12",
+   "required": false,
+   "note": "required when 'fiscal_quarter' is a date format"
+  },
+  "fx": {
+   "type": "table '<UNIT>_USD' -> rate, plus source and as_of",
+   "required": false,
+   "note": "needed for any money unit that is not a USD unit; never fetched"
+  },
+  "constraints": {
+   "type": "array of tables {kind, ...}",
+   "required": false,
+   "note": "kinds: min_spend, exclusive, requires, min_outcomes, max_test_budget, test_deadline"
+  },
+  "comparisons.min_significance": {
+   "type": "number in (0,1]",
+   "required": false,
+   "note": "needs comparison.p_value bound"
+  },
+  "run.max_cell_bytes": {
+   "type": "int",
+   "required": false,
+   "note": "default 1000000; larger cells stop the run"
+  },
+  "run.max_memory_mb": {
+   "type": "int",
+   "required": false,
+   "note": "estimated evidence size above this stops the run"
+  },
+  "run.progress_every": {
+   "type": "int",
+   "required": false,
+   "note": "progress line to stderr every n requests (0 = off)"
+  },
+  "narration.max_calls": {
+   "type": "int",
+   "required": false,
+   "note": "model calls beyond this use the template text (counted)"
+  },
+  "output.format": {
+   "type": "csv | json | jsonl | sqlite",
+   "required": false,
+   "note": "default csv"
+  },
+  "output.rationale": {
+   "type": "required | optional | omit",
+   "required": false,
+   "note": "default required"
+  },
+  "output.granularity": {
+   "type": "request | allocation",
+   "required": false,
+   "note": "default request"
+  },
+  "output.include": {
+   "type": "all | funded",
+   "required": false,
+   "note": "default all"
+  },
+  "output.encoding": {
+   "type": "str",
+   "required": false,
+   "note": "default utf-8"
+  },
+  "output.delimiter": {
+   "type": "str",
+   "required": false,
+   "note": "csv only; default ','"
+  },
+  "output.newline": {
+   "type": "'\\n' | '\\r\\n'",
+   "required": false,
+   "note": "default LF"
+  },
+  "output.escape_formulas": {
+   "type": "bool",
+   "required": false,
+   "note": "prefix cells starting with = + - @ with '; default false"
+  },
+  "output.flatten": {
+   "type": "bool",
+   "required": false,
+   "note": "flatten nested scope objects to <key>_<subkey>; default false"
+  }
+ },
+ "output": {
+  "roles": [
+   "request_id",
+   "allocations",
+   "unallocated",
+   "decision_metrics",
+   "creative_recommendations",
+   "comparisons",
+   "evidence_refs",
+   "rationale"
+  ],
+  "keys": [
+   "ad_variant_id",
+   "scope",
+   "scope_id",
+   "allocation_usd",
+   "primary",
+   "secondary",
+   "name",
+   "value",
+   "unit",
+   "status",
+   "operator",
+   "limit",
+   "meets_limit",
+   "spend_usd",
+   "qualifying_outcomes",
+   "element",
+   "proposed_change",
+   "reference",
+   "reason",
+   "source_id",
+   "comparison_id",
+   "arms",
+   "varied",
+   "held_fixed",
+   "finding",
+   "decision_rule",
+   "arm_results",
+   "isolates_element",
+   "estimated_cost_usd",
+   "available_for_test_usd",
+   "fits_budget",
+   "budget_gap_usd",
+   "sample_size_per_arm",
+   "delivery_days",
+   "review_days",
+   "test_start",
+   "estimated_result_date",
+   "fits_deadline",
+   "detail",
+   "arm_id",
+   "ad_variant_ids",
+   "delivery_ids",
+   "primary_value",
+   "primary_status",
+   "secondary_value",
+   "secondary_status"
+  ],
+  "money_keys": [
+   "allocation_usd",
+   "spend_usd",
+   "estimated_cost_usd",
+   "available_for_test_usd",
+   "budget_gap_usd"
+  ],
+  "rate_keys": [
+   "limit",
+   "secondary_value"
+  ],
+  "note": "Values under money_keys, the top-level unallocated cell, and any {value, unit} pair whose internal unit family is money are converted from internal USD to output.money_unit; rate_keys and {value, unit=rate} pairs to output.rate_unit."
+ },
+ "scope_options": {
+  "label_columns": "optional list of unbound source columns joined into a human-readable scope label for evidence text"
+ },
+ "cross_field_rules": [
+  {
+   "entity": "secondary",
+   "rule": "numerator <= denominator",
+   "why": "a rate is a share of its denominator"
+  },
+  {
+   "entity": "segment",
+   "rule": "start_ms <= end_ms",
+   "why": "a segment cannot end before it starts"
+  },
+  {
+   "entity": "segment",
+   "rule": "end_count <= start_count",
+   "why": "playbacks cannot grow within a segment"
+  },
+  {
+   "entity": "request",
+   "rule": "cutoff <= deadline",
+   "why": "a decision deadline before the evidence cutoff is a data error"
+  },
+  {
+   "entity": "comparison",
+   "rule": ">= 2 arms per comparison",
+   "why": "a comparison needs at least two arms"
+  },
+  {
+   "entity": "metric names",
+   "rule": "request.secondary_metric has reports under exactly that name",
+   "why": "a name that differs only in case or spacing would silently make every candidate unavailable"
+  }
+ ],
+ "missing_values": {
+  "note": "Cells equal (after clean-up) to a word listed in [missing].values, or in entities.<e>.missing.<field>, are null. Nothing else is ever treated as missing; a sentinel that is also a vocab word for the same field is refused at config load."
+ },
+ "text_cleanup": {
+  "note": "Before parsing any non-text field (ids excepted), values are NFC-normalized, every Unicode space (NBSP included) becomes ' ', zero-width characters are removed, and the result is trimmed. Free text (type text) is kept verbatim. IDs are opaque and kept exactly, unless entities.<e>.id_strip = true."
+ },
+ "entity_options": {
+  "kind": "adapter: csv | sqlite | json | ndjson | parquet | http | markdown_dir",
+  "path": "file path relative to data_root; may contain * or ? (shards, read in file-name order; headers must match)",
+  "table": "table (sqlite) or top-level key (json)",
+  "delimiter, quotechar, encoding": "csv: required; nothing is sniffed",
+  "escapechar": "csv: optional escape character",
+  "quoting": "csv: 'none' disables quote handling",
+  "widths": "csv: fixed-width column widths (then delimiter/quotechar are ignored)",
+  "header_rows": "csv: 0, 1 (default) or 2; with 2 the rows are joined by header_join (default '.')",
+  "header": "csv: column names when header_rows = 0",
+  "header_strip": "strip whitespace from header names (default false)",
+  "header_case": "'exact' (default) or 'insensitive' header matching",
+  "compression, member": "'none' (default), 'gzip' or 'zip' (member names the file inside)",
+  "order_by": "sqlite: column defining source order; required for views and WITHOUT ROWID tables",
+  "label_columns": "unbound columns joined into a readable scope label",
+  "id_strip": "trim whitespace from id fields (default false: ids are opaque)",
+  "missing": "{field = [words]} per-field missing-value words, on top of [missing].values",
+  "numbers": "{decimal_separator, thousands_separator, strip_symbols, grouping, digits} entity override of [numbers]",
+  "date_formats": "{field = [formats]} per-field override of [dates].formats",
+  "unit_column": "{field = column}: the unit is read per row from column (values must be unit names of the field's family)",
+  "consistency": "[{a, a_unit, b, b_unit, tolerance}]: two physical money columns that must agree",
+  "cell_formats": "{column = {format = json|list|pipe_list|csv_list|kv_list, ...}} cell parsing (default scalar)",
+  "explode": "[columns]: list cells exploded into one row per item (together, item counts must match)",
+  "unpivot": "{columns = {out_column = 'pattern_{i}'}, from, to}: numbered column groups to rows",
+  "parts": "[[parts]] {kind, path, key, ...}: more files joined one-to-one to the main source on key (main key column: key)",
+  "hierarchy": "{parent_marker = {column, value}, inherit = [...]} or {depth_column, leaf_depth, inherit}",
+  "aggregate": "{marker = {column, value}, sum_check = {key, column, tolerance}}: total rows separated out and checked",
+  "dedupe": "'identical': exact duplicate rows of one id are dropped",
+  "version_column": "column holding a revision number; the highest revision of each id wins",
+  "correction": "{column, value, target}: correction rows replace the non-empty cells of the row whose id = target",
+  "cutoff_relative": "request only: {to = 'deadline', offset_days = n} when no cutoff column exists",
+  "glob, id_pattern": "markdown_dir: file glob and regex with named group 'id'"
+ }
+}
