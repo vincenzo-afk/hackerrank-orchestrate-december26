@@ -1,0 +1,110 @@
+"""Pooled metric computation shared by reasoning, comparisons and evaluation."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Sequence
+
+from .model import Delivery, Request, Store
+from .retrieve import outcome_state, secondary_state
+
+UNITS = {"minimize_cost_per_outcome": "USD", "maximize_outcomes": "count", "maximize_net_value": "USD"}
+_STATUS_ORDER = {"confirmed": 0, "unavailable": 1, "pending": 2}
+
+
+@dataclass
+class Pooled:
+    """Pooled outcome and secondary evidence for a set of deliveries."""
+
+    delivery_ids: list[str]
+    spend: float
+    outcomes: int | None
+    outcome_status: str
+    outcome_ids: list[str]
+    excluded: list[tuple[str, str]]
+    sec_num: int | None
+    sec_den: int | None
+    sec_status: str
+    sec_ids: list[str]
+    pending_until: list[str] = field(default_factory=list)
+
+    @property
+    def rate(self) -> float | None:
+        """Secondary rate in percent, or None if not confirmed."""
+        if self.sec_status != "confirmed" or not self.sec_den:
+            return None
+        return 100.0 * (self.sec_num or 0) / self.sec_den
+
+
+def worst_status(statuses: Sequence[str]) -> str:
+    """Combine statuses: any pending → pending; else any unavailable → unavailable."""
+    if not statuses:
+        return "unavailable"
+    if "pending" in statuses:
+        return "pending"
+    if "unavailable" in statuses:
+        return "unavailable"
+    return "confirmed"
+
+
+def pool(store: Store, request: Request, deliveries: Sequence[Delivery],
+         exclude: Sequence[str]) -> Pooled:
+    """Pool spend, qualifying outcomes and secondary counts across deliveries."""
+    ostates = [outcome_state(store, d.id, request.success_event, request.cutoff, exclude) for d in deliveries]
+    sstates = [secondary_state(store, d.id, request.secondary_metric, request.cutoff) for d in deliveries]
+    ost = worst_status([o.status for o in ostates])
+    sst = worst_status([s.status for s in sstates])
+    pending_until = [f"{o.report_id} settles {o.settles_on}" for o in ostates if o.settles_on]
+    pending_until += [f"{s.report_id} settles {s.settles_on}" for s in sstates if s.settles_on]
+    return Pooled(
+        delivery_ids=[d.id for d in deliveries],
+        spend=round(sum(d.spend for d in deliveries), 2),
+        outcomes=sum(o.count or 0 for o in ostates) if ost == "confirmed" else None,
+        outcome_status=ost,
+        outcome_ids=[o.report_id for o in ostates if o.report_id and o.status != "unavailable"]
+        + [o.report_id for o in ostates if o.report_id and o.status == "unavailable"],
+        excluded=[e for o in ostates for e in o.excluded],
+        sec_num=sum(s.numerator or 0 for s in sstates) if sst == "confirmed" else None,
+        sec_den=sum(s.denominator or 0 for s in sstates) if sst == "confirmed" else None,
+        sec_status=sst,
+        sec_ids=[s.report_id for s in sstates if s.report_id],
+        pending_until=pending_until,
+    )
+
+
+def meets_limit(rate: float | None, operator: str, limit: float) -> bool | None:
+    """Apply the request operator; None if the rate is unknown. Equality passes for <=/>=."""
+    if rate is None:
+        return None
+    r = round(rate, 6)
+    return {"<=": r <= limit, ">=": r >= limit, "<": r < limit, ">": r > limit}[operator]
+
+
+def primary_value(objective: str, p: Pooled, unit_value: float | None,
+                  incentive: float | None) -> tuple[float | None, float | None]:
+    """Return (reported primary value, rank score where higher is better)."""
+    if p.outcome_status != "confirmed" or p.outcomes is None:
+        return None, None
+    if objective == "minimize_cost_per_outcome":
+        if p.outcomes == 0:
+            return None, None
+        v = p.spend / p.outcomes
+        return v, -v
+    if objective == "maximize_outcomes":
+        return float(p.outcomes), (p.outcomes / p.spend if p.spend else None)
+    if objective == "maximize_net_value":
+        if unit_value is None:
+            return None, None
+        v = p.outcomes * (unit_value - (incentive or 0.0)) - p.spend
+        return v, (v / p.spend if p.spend else None)
+    raise ValueError(f"unknown objective {objective}")
+
+
+def fmt_primary(objective: str, value: float | None) -> str:
+    """Short human text for a primary value."""
+    if value is None:
+        return "no settled primary value"
+    if objective == "minimize_cost_per_outcome":
+        return f"${value:.2f} per qualifying outcome"
+    if objective == "maximize_outcomes":
+        return f"{value:.0f} confirmed outcomes"
+    return f"${value:.2f} net value"
