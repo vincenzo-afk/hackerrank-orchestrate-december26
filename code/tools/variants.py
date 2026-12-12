@@ -73,6 +73,7 @@ def write(ds: Dataset, out: Path) -> Path:
     cfg["run"] |= {"output_path": "out/output.csv", "traces_dir": "out/traces", "evaluation_dir": "out/eval",
                    "cache_dir": "out/cache", "log_path": ""}
     cfg["narration"]["enabled"] = False
+    cfg["vision"]["enabled"] = False  # variants test the data contract; media files are not copied
     shutil.copytree(ds.briefs_dir, out / cfg["entities"]["brief"]["path"])
     for e in TABLE_ENTITIES:
         ent = cfg["entities"][e]
