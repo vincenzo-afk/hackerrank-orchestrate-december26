@@ -123,6 +123,14 @@ def rename_columns(ds: Dataset, fn: Callable[[str], str]) -> None:
         ent["columns"] = {f: fn(c) for f, c in ent["columns"].items()}
         if "label_columns" in ent:
             ent["label_columns"] = [fn(c) for c in ent["label_columns"]]
+        if "attribute_columns" in ent:
+            ent["attribute_columns"] = [fn(c) for c in ent["attribute_columns"]]
+    # settings that name scope attribute columns follow the rename
+    bm, lang = ds.cfg.get("benchmarks", {}), ds.cfg.get("language", {})
+    if "match_attributes" in bm:
+        bm["match_attributes"] = [fn(c) for c in bm["match_attributes"]]
+    if "scope_attribute" in lang:
+        lang["scope_attribute"] = fn(lang["scope_attribute"])
 
 
 def col(ds: Dataset, entity: str, fld: str) -> str:
