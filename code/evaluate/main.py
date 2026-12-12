@@ -13,18 +13,15 @@ import csv
 import hashlib
 import json
 import sys
-import tempfile
-import tomllib
 from pathlib import Path
 from typing import Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agent.cli import DEFAULT_CONFIG, run_agent  # noqa: E402
+from agent.cli import DEFAULT_CONFIG, narration_on, overrides_from, run_agent  # noqa: E402
 from agent.config import load_config  # noqa: E402
+from agent.contract import build_store  # noqa: E402
 from agent.emit import write_atomic  # noqa: E402
-from agent.model import natural_key  # noqa: E402
-from agent.normalize import build_store  # noqa: E402
 from evaluate.checks import CaseResult, check_case  # noqa: E402
 from evaluate.report import evaluation_markdown, usage_markdown  # noqa: E402
 
@@ -34,8 +31,17 @@ def sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def load_traces(traces_dir: Path) -> dict[str, dict]:
+    """Index agent traces by request ID (file names are not interpreted)."""
+    out: dict[str, dict] = {}
+    for f in sorted(traces_dir.glob("*.json")):
+        body = json.loads(f.read_text(encoding="utf-8"))
+        out[str(body.get("request_id"))] = body.get("trace", {})
+    return out
+
+
 def evaluate(config: str, output: str | None = None, skip_determinism: bool = False,
-             narrator: str | None = None, overrides: dict[str, str] | None = None) -> tuple[list[CaseResult], dict]:
+             narration: bool | None = None, overrides: dict[str, str] | None = None) -> tuple[list[CaseResult], dict]:
     """Evaluate a generated output file; return per-case results and run facts."""
     cfg = load_config(config, overrides)
     store = build_store(cfg)
@@ -49,22 +55,22 @@ def evaluate(config: str, output: str | None = None, skip_determinism: bool = Fa
     facts = {
         "requests_file": Path(cfg.entities["request"].location).name,
         "header_ok": header == cfg.header,
-        "coverage_ok": len(ids) == len(set(ids)) and sorted(ids, key=natural_key) == sorted(store.requests, key=natural_key),
-        "sha256": sha(text), "narrator": narrator or cfg.narrator, "deterministic": "skipped",
+        "coverage_ok": len(ids) == len(set(ids)) and set(ids) == set(store.requests),
+        "sha256": sha(text), "deterministic": "skipped",
+        "narrator": (f"{cfg.narration['provider']} ({cfg.narration.get('model', '')})"
+                     if narration_on(cfg, narration) and cfg.narration["provider"] != "template"
+                     else "off (deterministic template)"),
         "lf_only": b"\r" not in raw,
     }
     if not skip_determinism:
-        a = run_agent(cfg, narrator)[3]
-        b = run_agent(cfg, narrator)[3]
+        a = run_agent(cfg, narration)[3]
+        b = run_agent(cfg, narration)[3]
         facts["deterministic"] = a == b and a == text
         if a != text:
             facts["deterministic_note"] = "rerun differs from the evaluated file"
-    results = []
-    for r in sorted(rows, key=lambda r: natural_key(r[roles["request_id"]])):
-        tp = cfg.traces_dir / f"{r[roles['request_id']]}.json"
-        trace = json.loads(tp.read_text(encoding="utf-8"))["trace"] if tp.is_file() else None
-        results.append(check_case(r, roles, store, cfg.patterns, trace))
-    missing = sorted(set(store.requests) - set(ids), key=natural_key)
+    traces = load_traces(cfg.traces_dir)
+    results = [check_case(r, cfg, store, traces.get(r[roles["request_id"]])) for r in rows]
+    missing = [i for i in store.request_ids() if i not in set(ids)]
     for m in missing:
         cr = CaseResult(m)
         cr.decision.append("no plan in output")
@@ -80,21 +86,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--requests", help="override the request source path")
     ap.add_argument("--traces-dir")
     ap.add_argument("--evaluation-dir")
-    ap.add_argument("--narrator", choices=["template", "groq"])
+    ap.add_argument("--narration", choices=["on", "off"], help="override config narration.enabled for reruns")
     ap.add_argument("--skip-determinism", action="store_true")
     a = ap.parse_args(argv)
-    ov = {k: v for k, v in {"request.path": a.requests, "output.traces_dir": a.traces_dir,
-                            "output.evaluation_dir": a.evaluation_dir}.items() if v}
-    if a.output:
-        ov["output.path"] = a.output
-    results, facts = evaluate(a.config, a.output, a.skip_determinism, a.narrator, ov)
+    ov = overrides_from(a)
+    narration = None if a.narration is None else a.narration == "on"
+    results, facts = evaluate(a.config, a.output, a.skip_determinism, narration, ov)
     cfg = load_config(a.config, ov)
     write_atomic(cfg.evaluation_dir / "evaluation.md", evaluation_markdown(results, facts))
     usage_file = cfg.evaluation_dir / "run_usage.json"
     usage = json.loads(usage_file.read_text(encoding="utf-8")) if usage_file.is_file() else {"requests": len(results)}
-    with open(cfg.path, "rb") as fh:
-        pricing = tomllib.load(fh).get("narrator", {}).get("pricing", {})
-    write_atomic(cfg.evaluation_dir / "usage_report.md", usage_markdown(usage, pricing))
+    pricing = dict(cfg.narration.get("pricing", {}))
+    prior_file = cfg.evaluation_dir / "prior_runs.json"
+    prior = json.loads(prior_file.read_text(encoding="utf-8")) if prior_file.is_file() else []
+    write_atomic(cfg.evaluation_dir / "usage_report.md", usage_markdown(usage, pricing, prior))
     passed = sum(r.verdict == "PASS" for r in results)
     print(f"evaluated {len(results)} cases: {passed} PASS, {len(results) - passed} FAIL; "
           f"header_ok={facts['header_ok']} coverage_ok={facts['coverage_ok']} deterministic={facts['deterministic']}")

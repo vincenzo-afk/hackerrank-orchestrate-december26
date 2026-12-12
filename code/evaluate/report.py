@@ -56,7 +56,8 @@ def evaluation_markdown(results: Sequence[CaseResult], run: dict[str, Any]) -> s
     return "\n".join(lines) + "\n"
 
 
-def usage_markdown(usage: dict[str, Any], pricing: dict[str, float]) -> str:
+def usage_markdown(usage: dict[str, Any], pricing: dict[str, float],
+                   prior: Sequence[dict[str, Any]] = ()) -> str:
     """Render the token and cost report for the run that produced output.csv."""
     n = max(int(usage.get("requests", 0)), 1)
     tin, tout = int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0))
@@ -84,4 +85,17 @@ def usage_markdown(usage: dict[str, Any], pricing: dict[str, float]) -> str:
         "citations and validation are deterministic code. Cached responses (by prompt hash) make reruns issue zero "
         "calls and reproduce the same bytes; tokens counted above are those of calls actually made in this run.",
     ]
+    if prior:
+        lines += ["", "## Earlier calls whose cached responses this output reuses", "",
+                  "| Run | Provider | Model | Model calls | Input tokens | Output tokens | Est. cost (USD) |",
+                  "| --- | --- | --- | --- | --- | --- | --- |"]
+        all_in, all_out, all_calls = tin, tout, int(usage.get("calls", 0))
+        for p in prior:
+            pin, pout = int(p["input_tokens"]), int(p["output_tokens"])
+            all_in, all_out, all_calls = all_in + pin, all_out + pout, all_calls + int(p["calls"])
+            lines.append(f"| {p['label']} | {p['provider']} | {p['model']} | {p['calls']} | {pin} | {pout} | "
+                         f"{pin / 1e6 * cin + pout / 1e6 * cout:.4f} |")
+        all_cost = all_in / 1e6 * cin + all_out / 1e6 * cout
+        lines += [f"| **Cumulative model use behind the submitted rationales** | | | **{all_calls}** | **{all_in}** | "
+                  f"**{all_out}** | **{all_cost:.4f}** |"]
     return "\n".join(lines) + "\n"

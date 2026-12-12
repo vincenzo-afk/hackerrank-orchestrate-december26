@@ -11,7 +11,11 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from agent.config import Config
+from agent.emit import decode_row
+from agent.metrics import PRIMARY_UNIT
 from agent.model import Request, Store
+from agent.vocab import Cap, CapKind, MetricKind, Op
 
 JSON_COLS = ("allocations", "decision_metrics", "creative_recommendations", "comparisons", "evidence_refs")
 TOL = 0.011
@@ -34,9 +38,9 @@ class CaseResult:
 
 
 def latest(snaps: list[Any], cutoff) -> Any | None:
-    """Latest snapshot reported on or before ``cutoff`` (ties broken by id)."""
+    """Latest snapshot reported on or before ``cutoff`` (ties broken by source order)."""
     vis = [s for s in snaps if s.reported_on <= cutoff]
-    return max(vis, key=lambda s: (s.reported_on, s.id)) if vis else None
+    return max(vis, key=lambda s: (s.reported_on, s.order)) if vis else None
 
 
 def recompute(store: Store, req: Request, scope_id: str, ad_id: str, exclude: list[str]) -> dict[str, Any]:
@@ -50,14 +54,16 @@ def recompute(store: Store, req: Request, scope_id: str, ad_id: str, exclude: li
         os_ = [o for o in store.outcomes_by_delivery.get(d.id, []) if o.event == req.success_event
                and o.is_outcome and not any(re.search(p, o.definition or "") for p in exclude)]
         o = latest(os_, req.cutoff)
-        if o is None or o.count is None:
+        if o is None or o.count is None or (o.settles_on is not None and o.settles_on > req.cutoff) \
+                or o.status not in (None, "confirmed"):
             o_ok = False
         else:
             outs += o.count
             out_ids.add(o.id)
         ss = [s for s in store.secondaries_by_delivery.get(d.id, []) if s.metric == req.secondary_metric]
         s = latest(ss, req.cutoff)
-        if s is None or s.numerator is None or not s.denominator:
+        if s is None or s.numerator is None or not s.denominator \
+                or (s.settles_on is not None and s.settles_on > req.cutoff) or s.status not in (None, "confirmed"):
             s_ok = False
         else:
             num += s.numerator
@@ -68,20 +74,31 @@ def recompute(store: Store, req: Request, scope_id: str, ad_id: str, exclude: li
             "rate": rate, "out_ids": out_ids, "sec_ids": sec_ids}
 
 
-def passes(rate: float | None, op: str, limit: float) -> bool | None:
+def passes(rate: float | None, op: Op, limit: float) -> bool | None:
     """Evaluator's own operator application."""
     if rate is None:
         return None
-    return {"<=": rate <= limit + 1e-9, ">=": rate >= limit - 1e-9, "<": rate < limit, ">": rate > limit}[op]
+    return {Op.LE: rate <= limit + 1e-9, Op.GE: rate >= limit - 1e-9, Op.LT: rate < limit, Op.GT: rate > limit}[op]
+
+
+def cap_breach(cap: Cap, amount: float) -> str | None:
+    """Evaluator's own cap-kind rule: zero, indivisible (all or nothing), amount, uncapped."""
+    if cap.kind is CapKind.ZERO and amount > 0:
+        return "zero cap (do not fund)"
+    if cap.kind is CapKind.INDIVISIBLE and amount > 0 and abs(amount - (cap.amount or 0)) > TOL:
+        return f"indivisible ${cap.amount:g} must be funded whole"
+    if cap.kind is CapKind.AMOUNT and amount > (cap.amount or 0) + TOL:
+        return f"exceeds ${cap.amount:g}"
+    return None
 
 
 def primary(req: Request, m: dict[str, Any], unit_value: float | None) -> float | None:
     """Rank score (higher is better) for a recomputed candidate."""
     if m["outcomes"] is None or not m["spend"]:
         return None
-    if req.objective == "minimize_cost_per_outcome":
+    if req.objective_kind is MetricKind.COST:
         return -m["spend"] / m["outcomes"] if m["outcomes"] else None
-    if req.objective == "maximize_outcomes":
+    if req.objective_kind is MetricKind.COUNT:
         return m["outcomes"] / m["spend"]
     if unit_value is None:
         return None
@@ -99,9 +116,10 @@ def record_date(store: Store, sid: str):
     return None
 
 
-def check_case(row: dict[str, str], roles: dict[str, str], store: Store, patterns: dict[str, Any],
-               trace: dict[str, Any] | None) -> CaseResult:
-    """Run every check for one output row."""
+def check_case(row: dict[str, str], cfg: Config, store: Store, trace: dict[str, Any] | None) -> CaseResult:
+    """Run every check for one output row (decoded from the configured output form)."""
+    roles = dict(cfg.output_columns)
+    patterns = cfg.patterns
     rid = row[roles["request_id"]]
     res = CaseResult(rid)
     req = store.requests.get(rid)
@@ -109,12 +127,13 @@ def check_case(row: dict[str, str], roles: dict[str, str], store: Store, pattern
         res.decision.append("case_id not in request file")
         return res
     data: dict[str, Any] = {}
+    try:
+        decoded = decode_row(row, cfg, PRIMARY_UNIT[req.objective_kind])
+    except (ValueError, KeyError) as exc:
+        res.reasoning.append(f"row does not decode under the output contract ({exc})")
+        decoded = {c: [] for c in JSON_COLS} | {"unallocated": float("nan")}
     for c in JSON_COLS:
-        try:
-            v = json.loads(row[roles[c]])
-        except json.JSONDecodeError as exc:
-            res.reasoning.append(f"{c}: invalid JSON ({exc})")
-            v = []
+        v = decoded[c]
         if not isinstance(v, list) or not all(isinstance(o, dict) for o in v):
             res.reasoning.append(f"{c}: not an array of objects")
             v = []
@@ -127,10 +146,10 @@ def check_case(row: dict[str, str], roles: dict[str, str], store: Store, pattern
     # ---- Evidence
     if trace is None:
         res.evidence.append("no agent trace for this case")
-    elif not any(str(s).startswith("retrieved brief=yes") for s in trace.get("steps", [])):
+    elif req.campaign in store.briefs and trace.get("brief_found") is not True:
         res.evidence.append("trace shows the brief was not retrieved")
     else:
-        res.notes.append(trace["steps"][0])
+        res.notes.append(f"brief_found={trace.get('brief_found')} scopes={trace.get('scopes')}")
     if rid not in cited:
         res.evidence.append("request record not cited")
     if req.campaign in store.briefs and req.campaign not in cited:
@@ -146,10 +165,8 @@ def check_case(row: dict[str, str], roles: dict[str, str], store: Store, pattern
             res.evidence.append(f"cited scope {sid} belongs to another request")
 
     # ---- Decision
-    try:
-        unalloc = float(row[roles["unallocated"]])
-    except ValueError:
-        unalloc = float("nan")
+    unalloc = float(decoded["unallocated"])
+    if unalloc != unalloc:
         res.decision.append("unallocated is not a number")
     total = sum(float(a.get("allocation_usd", 0)) for a in allocs)
     if total > req.budget + TOL:
@@ -176,43 +193,41 @@ def check_case(row: dict[str, str], roles: dict[str, str], store: Store, pattern
         funded[(sid, aid)] = m
         if m["outcomes"] is None:
             res.decision.append(f"{aid}@{sid}: primary outcome not settled at cutoff")
-        ok = passes(m["rate"], req.secondary_operator, req.secondary_limit)
+        ok = passes(m["rate"], req.secondary_op, req.secondary_limit)
         if ok is not True:
             state = "unsettled" if ok is None else f"{m['rate']:.2f}% fails"
-            res.decision.append(f"{aid}@{sid}: secondary {state} {req.secondary_operator} {req.secondary_limit:g}")
+            res.decision.append(f"{aid}@{sid}: secondary {state} {req.secondary_op.value} {req.secondary_limit:g}")
         if not (m["out_ids"] & cited) or not (m["sec_ids"] & cited):
             res.evidence.append(f"{aid}@{sid}: funded without citing its own outcome and secondary reports")
-        for lim in store.limits_by_scope.get(sid, []):
-            if lim.ad == aid and lim.reported_on <= req.cutoff and (lim.effective_on or lim.reported_on) <= req.cutoff \
-                    and lim.max_spend is not None and amt > lim.max_spend + TOL:
-                # only the latest effective limit binds; flag if it exceeds every active one
-                newer = [x for x in store.limits_by_scope[sid] if x.ad == aid and x.reported_on <= req.cutoff
-                         and (x.effective_on or x.reported_on) <= req.cutoff
-                         and (x.effective_on or x.reported_on, x.reported_on) > (lim.effective_on or lim.reported_on, lim.reported_on)]
-                inactive = any(re.search(p, lim.reason or "") for p in patterns.get("inactive_limit", []))
-                if not newer and not inactive:
-                    res.decision.append(f"{aid}@{sid}: ${amt:g} exceeds ad limit {lim.id} (${lim.max_spend:g})")
+        live = [x for x in store.limits_by_scope.get(sid, []) if x.ad == aid and x.reported_on <= req.cutoff
+                and (x.effective_on or x.reported_on) <= req.cutoff and x.cap.kind is not CapKind.INACTIVE]
+        if live:
+            newest = max((x.effective_on or x.reported_on, x.reported_on) for x in live)
+            for lim in live:
+                if (lim.effective_on or lim.reported_on, lim.reported_on) == newest:
+                    why = cap_breach(lim.cap, amt)
+                    if why:
+                        res.decision.append(f"{aid}@{sid}: ${amt:g} breaks ad limit {lim.id}: {why}")
     for sid, amt in per_scope.items():
-        cap = store.scopes[sid].max_spend
-        if cap is not None and amt > cap + TOL:
-            res.decision.append(f"scope {sid}: ${amt:g} exceeds cap ${cap:g}")
+        why = cap_breach(store.scopes[sid].cap, amt)
+        if why:
+            res.decision.append(f"scope {sid}: ${amt:g} breaks scope cap: {why}")
     # primary direction: no better passing candidate in a funded scope left without spend while room remained
     for sid in per_scope:
-        cap = store.scopes[sid].max_spend
-        room = (cap - per_scope[sid]) if cap is not None else float("inf")
+        room = store.scopes[sid].cap.room() - per_scope[sid]
         if min(room, unalloc) < 1:
             continue
         worst = min((primary(req, m, req.outcome_value) for (s, _), m in funded.items() if s == sid
                      and primary(req, m, req.outcome_value) is not None), default=None)
-        if worst is None or req.objective == "maximize_net_value":
+        if worst is None or req.objective_kind is MetricKind.VALUE:
             continue
-        for ad_id in sorted({d.ad for d in store.deliveries_by_scope.get(sid, [])}):
+        for ad_id in dict.fromkeys(d.ad for d in store.deliveries_by_scope.get(sid, [])):
             if (sid, ad_id) in funded or not store.ads[ad_id].is_client:
                 continue
             m = recompute(store, req, sid, ad_id, exclude)
             sc = primary(req, m, req.outcome_value)
             capped = any(x.ad == ad_id and x.reported_on <= req.cutoff for x in store.limits_by_scope.get(sid, []))
-            if sc is not None and sc > worst + 1e-9 and passes(m["rate"], req.secondary_operator,
+            if sc is not None and sc > worst + 1e-9 and passes(m["rate"], req.secondary_op,
                                                                  req.secondary_limit) and not capped:
                 res.decision.append(f"{sid}: better passing {ad_id} unfunded while room remained")
 
@@ -230,7 +245,7 @@ def check_case(row: dict[str, str], roles: dict[str, str], store: Store, pattern
         sv = (dm.get("secondary") or {}).get("value")
         if m["rate"] is not None and sv is not None and abs(float(sv) - m["rate"]) > TOL:
             res.reasoning.append(f"{key[1]}@{key[0]}: reported secondary {sv} != {m['rate']:.2f}")
-        if req.objective == "minimize_cost_per_outcome" and m["outcomes"]:
+        if req.objective_kind is MetricKind.COST and m["outcomes"]:
             pv = (dm.get("primary") or {}).get("value")
             if pv is not None and abs(float(pv) - m["spend"] / m["outcomes"]) > TOL:
                 res.reasoning.append(f"{key[1]}@{key[0]}: reported cost {pv} != {m['spend'] / m['outcomes']:.2f}")
@@ -279,7 +294,7 @@ def check_case(row: dict[str, str], roles: dict[str, str], store: Store, pattern
         res.decision.append("budget held without a proposed test")
     if not data["evidence_refs"] and not proposed:
         res.evidence.append("no evidence cited and no proposed test")
-    if not row[roles["rationale"]].strip():
+    if not decoded.get("rationale", row[roles["rationale"]]).strip():
         res.reasoning.append("empty rationale")
     res.notes.append(f"{len(allocs)} allocation(s) totalling ${total:g}; {len(data['comparisons'])} comparison(s); "
                      f"{len(cited)} cited source(s)")

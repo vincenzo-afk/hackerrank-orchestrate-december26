@@ -1,0 +1,13 @@
+[
+ {
+  "label": "v1 full Groq run (commit 3aca271); its cached responses are reused for every unchanged rationale prompt",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "calls": 500,
+  "input_tokens": 96009,
+  "output_tokens": 52415,
+  "retries": 470,
+  "failed": 0,
+  "rejected": 0
+ }
+]
