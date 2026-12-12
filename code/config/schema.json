@@ -1270,7 +1270,7 @@
    "required": true
   },
   "vision.provider": {
-   "type": "'mistral' or 'openai_compatible' (chat completions with image_url)",
+   "type": "'mistral' | 'openai_compatible' (chat completions with image_url) | 'claude_code' (offline descriptions, cache only)",
    "required": true
   },
   "vision.endpoint": {
@@ -1371,6 +1371,10 @@
   },
   "policy.exhaustive_max_candidates": {
    "type": "int (0 disables the exhaustive search)",
+   "required": true
+  },
+  "vision.media_separator": {
+   "type": "string separating the files of a multi-card (carousel) ad",
    "required": true
   }
  },
