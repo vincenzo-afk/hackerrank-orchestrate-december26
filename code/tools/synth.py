@@ -8,14 +8,20 @@ generator also writes a matching TOML config.
 """
 from __future__ import annotations
 
+import copy
 import csv
 import json
 import random
+import re
 import sqlite3
+import tomllib
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
+
+from agent.schema import schema_version
+from tools import tomlw
 
 LOGICAL: dict[str, list[str]] = {
     "request": ["id", "campaign", "question", "cutoff", "deadline", "budget", "objective", "success_event",
@@ -41,7 +47,6 @@ class SynthSpec:
     n_requests: int = 12
     files: dict[str, tuple[str, str, str | None]] = field(default_factory=dict)  # entity -> (kind, name, table)
     columns: dict[str, dict[str, str]] = field(default_factory=dict)            # entity -> logical -> physical
-    explicit: dict[str, list[str]] = field(default_factory=dict)                # logical fields bound in config
     id_prefix: dict[str, str] = field(default_factory=dict)
     channels: list[str] = field(default_factory=lambda: ["feed_a", "feed_b", "video_c"])
     markets: list[str] = field(default_factory=lambda: ["North", "South", "East", "West"])
@@ -236,56 +241,74 @@ def _write(out_dir: Path, kind: str, fname: str, table: str | None, cols: list[s
         raise ValueError(kind)
 
 
-def _toml_str(v: str) -> str:
-    return "'" + v + "'"
+DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "config" / "default.toml"
+SHARED_SECTIONS = ("dates", "numbers", "vocab", "status_rule", "caps", "narration", "output")
+UNITS = {"request": {"budget": "USD", "outcome_value": "USD", "incentive_cost": "USD", "secondary_limit": "percent"},
+         "scope": {"max_spend": "USD"}, "delivery": {"spend": "USD"}, "secondary": {"window": "days"},
+         "ad_limit": {"max_spend": "USD"}, "segment": {"start_ms": "ms", "end_ms": "ms"}}
+KIND_OF_OBJECTIVE = {"minimize_cost_per_outcome": "cost", "maximize_outcomes": "count", "maximize_net_value": "value"}
+SCHEMA_FIELDS_ABSENT = {"outcome": ["status"], "secondary": ["status", "value"],
+                        "comparison": ["status", "p_value", "sample_size", "finding"]}
+
+
+def base_config() -> dict[str, Any]:
+    """Shared (dataset-independent) sections copied from config/default.toml."""
+    with open(DEFAULT_CONFIG, "rb") as fh:
+        full = tomllib.load(fh)
+    return {k: copy.deepcopy(full[k]) for k in SHARED_SECTIONS} | {"patterns": copy.deepcopy(full["patterns"])}
+
+
+def config_dict(spec: SynthSpec) -> dict[str, Any]:
+    """The full strict config for a synthetic dataset, as a dict."""
+    cfg = base_config()
+    cfg["output"]["columns"][0]["name"] = "request_key"
+    cfg["narration"]["enabled"] = False
+    cfg["narration"]["provider"] = "template"
+    cfg["vocab"]["ad_source"] = {"client": [str(spec.source_values[0])], "peer": [str(spec.source_values[1])]}
+    cfg["vocab"]["stage"] = {"outcome": [str(spec.stage_values[0])], "funnel": [str(spec.stage_values[1])]}
+    cfg["vocab"]["boolean"] = {"true": [str(spec.eligible_values[0])], "false": [str(spec.eligible_values[1])]}
+    entities: dict[str, Any] = {}
+    for entity in LOGICAL:
+        kind, fname, table = spec.files[entity]
+        e: dict[str, Any] = {"kind": kind, "path": f"offline://{fname}" if kind == "http" else fname}
+        if table and kind in ("sqlite", "json", "http"):
+            e["table"] = table
+        if kind == "http":
+            e["fixtures_dir"] = "fixtures"
+        if kind == "csv":
+            e |= {"delimiter": ",", "quotechar": '"', "encoding": "utf-8"}
+        if entity == "scope":
+            e["label_columns"] = [_phys(spec, "scope", "market"), _phys(spec, "scope", "channel")]
+        if entity in SCHEMA_FIELDS_ABSENT:
+            e["absent"] = SCHEMA_FIELDS_ABSENT[entity]
+        e["columns"] = {f: _phys(spec, entity, f) for f in LOGICAL[entity]
+                        if f not in ("market", "channel", "impressions")}
+        if entity in UNITS:
+            e["units"] = dict(UNITS[entity])
+        entities[entity] = e
+    _, bname, _ = spec.files.get("brief", ("markdown_dir", "briefs", None))
+    entities["brief"] = {"kind": "markdown_dir", "path": bname, "glob": "*.md",
+                         "id_pattern": re.escape(spec.brief_label) + r"\*\*\s*`(?P<id>[^`]+)`"}
+    per_arm_regex = re.escape(spec.per_arm_phrase).replace(r"\{n\}", r"(\d+(?:\.\d+)?)")
+    uv_regex = (re.escape(spec.unit_value_phrase).replace(r"\{v\}", r"(?P<value>\d+(?:\.\d+)?)")
+                .replace(r"\{ad\}", r"(?P<ad>{ad_id})"))
+    cfg["patterns"] |= {"exclude_definition": ["(?i)placeholder"], "per_arm_cost": [per_arm_regex],
+                        "unit_value_question": [uv_regex], "creative_trigger": ["(?i)opening", "(?i)copy"],
+                        "test_trigger": [r"(?i)\btest\b"]}
+    metrics = {spec.objective_labels[o]: k for o, k in KIND_OF_OBJECTIVE.items()}
+    metrics |= {m: "rate" for m in spec.metrics}
+    return {"schema_version": schema_version(), "data_root": ".",
+            "run": {"output_path": "out/output.csv", "traces_dir": "out/traces", "evaluation_dir": "out/evaluation",
+                    "cache_dir": "out/cache", "log_path": "", "allocation_step": 1, "decimals": 2},
+            **{k: cfg[k] for k in ("dates", "numbers", "vocab", "status_rule", "caps")},
+            "metrics": metrics, "entities": entities, "patterns": cfg["patterns"],
+            "narration": cfg["narration"], "output": cfg["output"]}
 
 
 def _write_config(out_dir: Path, spec: SynthSpec) -> Path:
-    lines = ['data_root = "."', ""]
-    for entity in LOGICAL:
-        kind, fname, table = spec.files[entity]
-        path = f"offline://{fname}" if kind == "http" else fname
-        lines += [f"[entities.{entity}]", f'kind = "{kind}"', f'path = "{path}"']
-        if table and kind in ("sqlite", "json", "http"):
-            lines.append(f'table = "{table}"')
-        if kind == "http":
-            lines.append('fixtures_dir = "fixtures"')
-        if entity == "scope":
-            lines.append(f'label_fields = ["{_phys(spec, "scope", "market")}", "{_phys(spec, "scope", "channel")}"]')
-        bound = [f for f in spec.explicit.get(entity, []) if f not in ("market", "channel", "impressions")]
-        if bound:
-            lines.append(f"[entities.{entity}.columns]")
-            lines += [f'{f} = "{_phys(spec, entity, f)}"' for f in bound]
-        lines.append("")
-    bkind, bname, _ = spec.files.get("brief", ("markdown_dir", "briefs", None))
-    lines += ["[entities.brief]", 'kind = "markdown_dir"', f'path = "{bname}"',
-              f"id_pattern = {_toml_str(spec.brief_label + r'\*\*\s*`([^`]+)`')}", "",
-              "[values]", f'client_source = ["{spec.source_values[0]}"]', f'outcome_stage = ["{spec.stage_values[0]}"]', "",
-              "[objectives]"]
-    lines += [f'"{label}" = "{canon}"' for canon, label in spec.objective_labels.items()]
-    per_arm_regex = spec.per_arm_phrase.replace("$", r"\$").replace("{n}", r"(\d+(?:\.\d+)?)")
-    uv_regex = (spec.unit_value_phrase.replace("$", r"\$").replace("{v}", r"(?P<value>\d+(?:\.\d+)?)")
-                .replace("{ad}", r"(?P<ad>\w+)"))
-    lines += ["", "[patterns]",
-              'exclude_definition = ["(?i)placeholder"]',
-              f"per_arm_cost = [{_toml_str(per_arm_regex)}]",
-              f"unit_value_question = [{_toml_str(uv_regex)}]",
-              "creative_trigger = ['(?i)opening', '(?i)copy']",
-              "test_trigger = ['(?i)\\btest\\b']",
-              "changed_from = ['(?i)the ([a-z][^.]*? changed from [^.]+)']",
-              "held_fixed_list = ['(?i)shared ([^.]+)']",
-              'isolation_required = ["audience", "placement", "offer"]', "",
-              "[output]", 'path = "out/output.csv"', 'traces_dir = "out/traces"',
-              'evaluation_dir = "out/evaluation"', 'cache_dir = "out/cache"', ""]
-    for role, name in [("request_id", "request_key"), ("allocations", "allocations_json"),
-                       ("unallocated", "unallocated_budget_usd"), ("decision_metrics", "decision_metrics_json"),
-                       ("creative_recommendations", "creative_recommendations_json"),
-                       ("comparisons", "comparisons_json"), ("evidence_refs", "evidence_refs_json"),
-                       ("rationale", "rationale")]:
-        lines += ["[[output.columns]]", f'role = "{role}"', f'name = "{name}"']
-    cfg = out_dir / "config.toml"
-    cfg.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return cfg
+    path = out_dir / "config.toml"
+    path.write_text(tomlw.dumps(config_dict(spec)), encoding="utf-8")
+    return path
 
 
 def default_files(fmt: str = "csv") -> dict[str, tuple[str, str, str | None]]:

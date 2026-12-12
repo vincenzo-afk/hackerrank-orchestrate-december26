@@ -19,7 +19,7 @@ STAGE = ROOT / "submission-stage"
 EXCLUDE_DIRS = {"__pycache__", ".venv", "venv", "node_modules", ".pytest_cache", ".mypy_cache", ".idea", ".vscode"}
 EXCLUDE_SUFFIX = {".pyc", ".pyo", ".tmp", ".zip"}
 SECRET_RE = re.compile(r"gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|BEGIN [A-Z ]*PRIVATE KEY")
-REQUIRED = ["README.md", "main.py", "requirements.txt", "configs/default.toml", "evaluation/evaluation.md",
+REQUIRED = ["README.md", "main.py", "requirements.txt", "config/default.toml", "config/schema.json", "evaluation/evaluation.md",
             "evaluation/usage_report.md", "evaluation/main.py", "agent/cli.py", "evaluate/main.py"]
 
 

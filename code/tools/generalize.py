@@ -63,11 +63,6 @@ def specs() -> list[SynthSpec]:
             name="alpha_json_camel", seed=11, n_campaigns=5, n_requests=40,
             files={e: ("json", f"{e}_feed.json", "records") for e in ents} | {"brief": ("markdown_dir", "program_notes", None)},
             columns=CAMEL,
-            # names discovery cannot guess from synonyms are bound explicitly in config
-            explicit={"request": ["campaign", "question", "success_event", "deadline", "secondary_operator", "secondary_limit"], "ad": ["campaign", "media"],
-                      "scope": ["max_spend"], "secondary": ["id", "numerator"], "ad_limit": ["capacity"],
-                      "comparison": ["arm", "changed", "held_fixed"], "segment": ["start_count", "end_count", "cta_clicks"],
-                      "outcome": ["id", "definition"]},
             id_prefix={"request": "tkt", "campaign": "prog", "ad": "cr", "scope": "plc", "delivery": "flt",
                        "outcome": "orow", "secondary": "grow", "ad_limit": "cap", "comparison": "exp", "segment": "seg"},
             channels=["tiktok_spark", "pinterest_idea", "snap_story"], markets=["Lyon", "Porto", "Gdansk"],
@@ -79,8 +74,7 @@ def specs() -> list[SynthSpec]:
         SynthSpec(
             name="beta_sqlite_upper_novel", seed=23, n_campaigns=7, n_requests=80,
             files={e: ("sqlite", f"wh_{e}.sqlite3", f"T_{e.upper()}") for e in ents} | {"brief": ("markdown_dir", "BRIEFS", None)},
-            columns=UPPER, explicit={e: list(UPPER[e]) for e in UPPER if e != "scope"} | {
-                "scope": ["id", "request", "eligible", "max_spend"]},
+            columns=UPPER,
             id_prefix={"request": "REQ", "campaign": "CMP", "ad": "VAR", "scope": "SLOT", "delivery": "RUN",
                        "outcome": "OUT", "secondary": "SEC", "ad_limit": "LIM", "comparison": "AB", "segment": "SEGM"},
             channels=["ctv_hulu", "search_brand", "dooh_screen", "podcast_midroll"],
@@ -98,12 +92,7 @@ def specs() -> list[SynthSpec]:
                    "outcome": ("http", "outcomes", None), "secondary": ("sqlite", "quality.db", "guardrails"),
                    "ad_limit": ("json", "caps.json", "caps"), "comparison": ("csv", "experiments.csv", None),
                    "segment": ("sqlite", "video.db", "segments"), "brief": ("markdown_dir", "Briefs", None)},
-            columns=TITLE, explicit={"request": ["question", "success_event", "secondary_operator", "secondary_limit",
-                                                 "outcome_value", "incentive_cost"],
-                                     "ad": ["source", "media"], "scope": ["request", "max_spend"],
-                                     "secondary": ["window"], "ad_limit": ["capacity", "effective_on"],
-                                     "comparison": ["comparison", "changed", "held_fixed"],
-                                     "segment": ["start_count", "end_count"], "outcome": ["definition"]},
+            columns=TITLE,
             id_prefix={"request": "rq", "campaign": "brand", "ad": "v", "scope": "pl", "delivery": "d",
                        "outcome": "oc", "secondary": "qa", "ad_limit": "lim", "comparison": "test", "segment": "sg"},
             channels=["youtube_shorts", "reddit_feed"], markets=["Austin", "Denver"],
@@ -135,7 +124,7 @@ def run(out_dir: Path) -> list[dict]:
                 "analyzed": sum('"analyzed"' in r[cfg.header[5]] for r in rows),
                 "proposed": sum('"proposed"' in r[cfg.header[5]] for r in rows),
                 "formats": sorted({s.kind for s in cfg.entities.values()}),
-                "explicit_bindings": sum(len(s.columns) for s in cfg.entities.values()),
+                "bound_columns": sum(len(s.columns) for s in cfg.entities.values()),
                 "header": cfg.header[0],
             })
         summary.append(row)
