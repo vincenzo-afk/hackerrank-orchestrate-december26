@@ -490,6 +490,10 @@ def _check_model_sections(raw: dict[str, Any], entities: dict[str, Any]) -> list
             re.compile(pat)
         except re.error as exc:
             errs.append(f"quality.restatement_patterns: invalid regex {pat!r}: {exc}")
+    ident = q.get("delivery_identity")
+    if ident is not None and (not isinstance(ident, list) or not ident
+                              or not set(ident) <= {"id", "scope", "ad", "date", "spend"}):
+        errs.append("quality.delivery_identity must be a non-empty list of delivery fields: id, scope, ad, date, spend")
     if "stale_after_days" in q and (not isinstance(q["stale_after_days"], int) or q["stale_after_days"] < 0):
         errs.append("quality.stale_after_days must be a non-negative integer")
     if isinstance(raw.get("semantics"), dict):

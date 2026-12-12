@@ -213,3 +213,22 @@ def test_independent_recomputation_catches_a_wrong_pool(store, cfg, monkeypatch)
     p = integrity.profile(store, cfg)
     bad = [f for f in p.findings if f.code == "pooling_mismatch"]
     assert bad and all(f.severity == "error" for f in bad)
+
+
+def test_declared_identity_lets_identical_flights_be_distinct_runs(store, cfg):
+    d = next(iter(store.deliveries.values()))
+    twin = dataclasses.replace(d, id=d.id + "_second_flight", order=d.order + 100000)
+    st = _rebuild(store, deliveries=store.deliveries | {twin.id: twin})
+    raw = copy.deepcopy(cfg.raw)
+    raw["quality"]["delivery_identity"] = ["id"]
+    p = integrity.profile(st, dataclasses.replace(cfg, raw=raw))
+    assert [f.severity for f in p.findings if f.code == "repeated_delivery_values"] == ["info"]
+    assert not [f for f in p.findings if f.code == "duplicate_delivery_content"]
+    integrity.enforce(p)
+    # identity without spend: same scope/ad/date with a different spend is still one run reported twice
+    raw["quality"]["delivery_identity"] = ["scope", "ad", "date"]
+    other = dataclasses.replace(twin, spend=d.spend + 1)
+    p2 = integrity.profile(_rebuild(store, deliveries=store.deliveries | {other.id: other}),
+                           dataclasses.replace(cfg, raw=raw))
+    dup = [f for f in p2.findings if f.code == "duplicate_delivery_content"]
+    assert len(dup) == 1 and set(dup[0].ids) >= {d.id, other.id} and dup[0].severity == "error"

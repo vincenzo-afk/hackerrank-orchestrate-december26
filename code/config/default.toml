@@ -557,6 +557,10 @@ stale_after_days = 180
 # A later outcome snapshot whose definition matches one of these declares that it replaces the
 # earlier report (a signed reconciliation or final count). Only then may a count go down, or a
 # pooled definition change. In the reference data all 105 such series start "Final ..." or "Signed ...".
+# Delivery fields that identify one delivered run. Rows equal on all of them under different ids are
+# the same run reported twice (error). Declare ["id"] when identical flights are legitimate: they are
+# then pooled, and listed as info.
+delivery_identity = ["scope", "ad", "date", "spend"]
 restatement_patterns = ["(?i)^final\\b", "(?i)^signed\\b"]
 
 [quality.severity]
@@ -566,6 +570,7 @@ duplicate_delivery_content = "error"
 mixed_windows = "error"
 pooling_mismatch = "error"
 duplicate_snapshot_content = "warning"
+repeated_delivery_values = "info"
 snapshot_decrease = "error"
 restated_snapshot = "info"
 definition_change = "warning"

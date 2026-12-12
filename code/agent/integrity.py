@@ -30,7 +30,8 @@ from .retrieve import evidence_for, is_visible, matches_any
 SEVERITIES = ("error", "warning", "info")
 CHECKS = {
     "snapshot_tie": "two snapshots of one key reported on the same date with different values",
-    "duplicate_delivery_content": "deliveries with identical scope, ad, date and spend under different ids",
+    "duplicate_delivery_content": "deliveries with the same quality.delivery_identity values under different ids",
+    "repeated_delivery_values": "deliveries share scope, ad, date and spend but quality.delivery_identity trusts their ids",
     "duplicate_snapshot_content": "snapshots with identical content under different ids",
     "mixed_windows": "a pooled group combines secondary snapshots measured over different windows",
     "pooling_mismatch": "the declared-semantics recomputation disagrees with the decision engine's pool",
@@ -149,14 +150,25 @@ def profile(store: Store, cfg: Config) -> Profile:
                 if r.settles_on is not None and r.settles_on < r.reported_on:
                     add("settles_before_report", ent, [r.id], f"settles {r.settles_on} before reported {r.reported_on}")
 
+    # identity of a delivery run is declared, not inferred: by default identical (scope, ad, date, spend)
+    # means the same run reported twice; datasets with legitimately identical flights declare ["id"]
+    ident = [str(x) for x in q["delivery_identity"]]
+    trusted = "id" in ident
+    key_fields = ["scope", "ad", "date", "spend"] if trusted else ident
     sig: dict[tuple, list[str]] = defaultdict(list)
     for d in store.deliveries.values():
-        sig[(d.scope, d.ad, d.date, d.spend)].append(d.id)
+        sig[tuple(getattr(d, f) for f in key_fields)].append(d.id)
     for k, ids in sorted(sig.items(), key=lambda kv: repr(kv[0])):
-        if len(ids) > 1:
+        if len(ids) < 2:
+            continue
+        msg = ", ".join(f"{f} {v}" for f, v in zip(key_fields, k)) + f" appear {len(ids)} times"
+        if trusted:
+            add("repeated_delivery_values", "delivery", ids, msg + "; ids are trusted as distinct runs "
+                "(quality.delivery_identity includes id), so all are pooled")
+        else:
             add("duplicate_delivery_content", "delivery", ids,
-                f"scope {k[0]}, ad {k[1]}, date {k[2]}, spend {k[3]:g} appear {len(ids)} times; pooling would count "
-                f"the spend and outcomes more than once unless these are distinct runs")
+                msg + f"; identical on quality.delivery_identity {ident}, so pooling would count the spend and "
+                f"outcomes more than once (declare \"id\" in the identity if these are distinct runs)")
 
     # definitions that are pooled (not excluded) must not change, unless the change is a declared restatement
     for key, rs in sorted(series["outcome"].items(), key=lambda kv: repr(kv[0])):

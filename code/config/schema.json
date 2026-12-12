@@ -1377,6 +1377,10 @@
    "type": "int days (0 = off): age of the latest visible outcome snapshot reported as stale_evidence",
    "required": true
   },
+  "quality.delivery_identity": {
+   "type": "non-empty list of delivery fields (id, scope, ad, date, spend) that identify one run; include id to trust ids",
+   "required": true
+  },
   "quality.restatement_patterns": {
    "type": "list of regex: a later outcome snapshot whose definition matches declares it replaces the earlier one",
    "required": true
