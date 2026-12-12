@@ -69,3 +69,16 @@ def test_progress_lines(tmp_path, capsys):
     run_agent(load_config(cp), narration=False)
     err = capsys.readouterr().err
     assert "planned 2/5 requests" in err and "planned 5/5 requests" in err
+
+
+@pytest.mark.skipif(os.environ.get("PERF") not in ("1", "full"), reason="set PERF=1")
+def test_perf_over_50k_records(tmp_path):
+    """Regression for the >50,000-record claim: count what is actually loaded, then run end to end."""
+    from agent.contract import build_store
+    cp = make(tmp_path, 1100)
+    store = build_store(load_config(cp))
+    total = sum(len(getattr(store, c)) for c in ("requests", "ads", "scopes", "deliveries", "outcomes",
+                                                  "secondaries", "limits", "arms", "segments"))
+    assert total > 50_000, total
+    plans, secs = timed(cp)
+    assert len(plans) == 1100 and secs < 120, secs

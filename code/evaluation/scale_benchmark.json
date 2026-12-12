@@ -1,0 +1,68 @@
+[
+ {
+  "requests": 1000,
+  "records_total": 46629,
+  "records": {
+   "requests": 1000,
+   "ads": 80,
+   "scopes": 3000,
+   "deliveries": 9000,
+   "outcomes": 22050,
+   "secondaries": 9000,
+   "limits": 1000,
+   "arms": 500,
+   "segments": 999
+  },
+  "load_contract_s": 9.34,
+  "profile_s": 8.34,
+  "full_run_s": 5.06,
+  "peak_mem_load_profile_mb": 71.5,
+  "plans": 1000,
+  "dq_errors": 0,
+  "per_request_ms": 5.06
+ },
+ {
+  "requests": 4000,
+  "records_total": 186519,
+  "records": {
+   "requests": 4000,
+   "ads": 320,
+   "scopes": 12000,
+   "deliveries": 36000,
+   "outcomes": 88200,
+   "secondaries": 36000,
+   "limits": 4000,
+   "arms": 2000,
+   "segments": 3999
+  },
+  "load_contract_s": 39.79,
+  "profile_s": 28.57,
+  "full_run_s": 18.64,
+  "peak_mem_load_profile_mb": 286.8,
+  "plans": 4000,
+  "dq_errors": 0,
+  "per_request_ms": 4.66
+ },
+ {
+  "requests": 12000,
+  "records_total": 559560,
+  "records": {
+   "requests": 12000,
+   "ads": 960,
+   "scopes": 36000,
+   "deliveries": 108000,
+   "outcomes": 264600,
+   "secondaries": 108000,
+   "limits": 12000,
+   "arms": 6000,
+   "segments": 12000
+  },
+  "load_contract_s": 108.93,
+  "profile_s": 89.73,
+  "full_run_s": 57.44,
+  "peak_mem_load_profile_mb": 855.4,
+  "plans": 12000,
+  "dq_errors": 0,
+  "per_request_ms": 4.79
+ }
+]
