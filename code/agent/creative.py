@@ -44,6 +44,7 @@ class MediaView:
     kind: str  # "image" or "video"
     image: dict[str, Any] | None = None
     frames: list[FrameView] = field(default_factory=list)
+    card: str = ""  # "card k of n" for a carousel image ad
 
 
 def gather(ev: Evidence, vision: VisionClient, ad_ids: Sequence[str]) -> dict[str, MediaView]:
@@ -53,10 +54,14 @@ def gather(ev: Evidence, vision: VisionClient, ad_ids: Sequence[str]) -> dict[st
         ad = ev.store.ads.get(ad_id)
         if ad is None or not ad.media:
             continue
-        path = vision.path_for(ad.media)
-        if not vision.is_video(ad.media):
-            views[ad_id] = MediaView(ad_id, "image", image=vision.inspect_image(path))
+        files = [f.strip() for f in ad.media.split(str(vision.settings["media_separator"])) if f.strip()]
+        if not vision.is_video(files[0]):
+            results = [vision.inspect_image(vision.path_for(f)) for f in files]
+            pick = next((i for i, r in enumerate(results) if r.get("status") != "unavailable"), 0)
+            views[ad_id] = MediaView(ad_id, "image", image=results[pick],
+                                     card=f"card {pick + 1} of {len(files)}" if len(files) > 1 else "")
             continue
+        path = vision.path_for(files[0])
         view = MediaView(ad_id, "video")
         for ds in ev.deliveries.values():
             for d in ds:
@@ -92,9 +97,10 @@ def _frame_ref(f: FrameView, model: str) -> dict[str, str]:
                       f"original video; vision {model}, confidence {f.result.get('confidence')}): {describe(f.result)}"}
 
 
-def _image_ref(ad_id: str, r: dict[str, Any], model: str) -> dict[str, str]:
+def _image_ref(ad_id: str, r: dict[str, Any], model: str, card: str = "") -> dict[str, str]:
+    what = f"Image {card} of {ad_id}" if card else f"Image of {ad_id}"
     return {"source_id": ad_id,
-            "detail": f"Image of {ad_id} (vision {model}, confidence {r.get('confidence')}): {describe(r)}"}
+            "detail": f"{what} (vision {model}, confidence {r.get('confidence')}): {describe(r)}"}
 
 
 def recommend(ev: Evidence, funded: Sequence[tuple[Any, float]], fallback_cands: Sequence[Any],
@@ -135,10 +141,11 @@ def recommend(ev: Evidence, funded: Sequence[tuple[Any, float]], fallback_cands:
             r = next((f.result for f in view.frames if usable(f.result, ok_conf)), None)
             fr = next((f for f in view.frames if usable(f.result, ok_conf)), None)
         if r is not None and usable(r, ok_conf):
-            ref = _frame_ref(fr, model) if view and view.kind == "video" else _image_ref(c.ad.id, r, model)
+            ref = _frame_ref(fr, model) if view and view.kind == "video" else _image_ref(c.ad.id, r, model, view.card)
             refs.append(ref)
             sid = ref["source_id"]
-            where = f"{fr.delivery_id} {mmss(fr.at_ms)} (window {fr.window})" if view and view.kind == "video" else "image"
+            where = (f"{fr.delivery_id} {mmss(fr.at_ms)} (window {fr.window})" if view and view.kind == "video"
+                     else (f"image ({view.card})" if view and view.card else "image"))
             if r.get("headline_text"):
                 creatives.append({
                     "ad_variant_id": c.ad.id, "action": "keep", "element": "headline text", "reference": r["headline_text"],

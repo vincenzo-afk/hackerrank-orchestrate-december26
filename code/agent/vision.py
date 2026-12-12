@@ -91,6 +91,7 @@ class VisionClient:
     media_root: Path
     usage: VisionUsage = field(default_factory=VisionUsage)
     post: Callable[[dict[str, Any]], dict[str, Any]] | None = None       # test hook
+    collect: list[dict[str, Any]] | None = None                          # collect mode: record misses, no calls
     extract: Callable[[Path, int], bytes] | None = None                   # test hook for frame grabs
 
     def __post_init__(self) -> None:
@@ -183,8 +184,16 @@ class VisionClient:
             self.usage.invalid += 1
         return dict(UNAVAILABLE)
 
-    def _cached(self, key: str, make: Callable[[], dict[str, Any]]) -> dict[str, Any]:
+    def _cached(self, key: str, make: Callable[[], dict[str, Any]], what: dict[str, Any] | None = None
+                ) -> dict[str, Any]:
         self._used.add(key)
+        if key not in self._cache and self.collect is not None:
+            if not any(c["key"] == key for c in self.collect):
+                self.collect.append({"key": key} | (what or {}))
+            return dict(UNAVAILABLE)
+        if key not in self._cache and str(self.settings["provider"]) == "claude_code":
+            raise VisionError(f"vision: no cached description for {what} (provider 'claude_code' describes media "
+                              f"offline: run 'python -m tools.vision_offline collect', describe, then 'import')")
         if key in self._cache:
             self.usage.cache_hits += 1
             result = self._cache[key]
@@ -199,12 +208,13 @@ class VisionClient:
     def inspect_image(self, path: Path) -> dict[str, Any]:
         """Fixed-key description of an image, or ``{"status": "unavailable"}``."""
         key = self._key(self._file_sha(path), None)
-        return self._cached(key, lambda: self._ask(path.read_bytes(), "image/jpeg"))
+        return self._cached(key, lambda: self._ask(path.read_bytes(), "image/jpeg"), {"path": str(path)})
 
     def inspect_frame(self, path: Path, at_ms: int) -> dict[str, Any]:
         """Fixed-key description of the video frame at ``at_ms`` from the start of the original video."""
         key = self._key(self._file_sha(path), at_ms)
-        return self._cached(key, lambda: self._ask(self._frame(path, at_ms), "image/jpeg"))
+        return self._cached(key, lambda: self._ask(self._frame(path, at_ms), "image/jpeg"),
+                            {"path": str(path), "at_ms": at_ms})
 
     def is_video(self, media: str) -> bool:
         """True if the media reference is a video (suffix list from config)."""
