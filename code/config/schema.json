@@ -1414,6 +1414,10 @@
    "type": "non-empty string, written to every trace as policy_version",
    "required": true
   },
+  "policy.tie_break": {
+   "type": "source_order | id_order: order among candidates with exactly equal rank scores",
+   "required": true
+  },
   "policy.priority": {
    "type": "list of rule ids; must equal agent/policy.ENGINE_ORDER (the engine's fixed order)",
    "required": true

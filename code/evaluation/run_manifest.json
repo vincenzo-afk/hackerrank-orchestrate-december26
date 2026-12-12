@@ -3,10 +3,10 @@
   "groq_narration.json": "125368cce21367916477d5b6aa6ffbee99c97a7fd2539868734c4d0eeaa95f52",
   "vision_cache.json": "2492b56205b45130bf3c13aba9ced35ab6d84e851a2cc646f2a9ad0d086d6541"
  },
- "code_sha256": "4881e80a9ae8e857eaecc20d9e67da90a13f0b0089c43aa88c82162a2d17a7cb",
+ "code_sha256": "001275b4d01792ffa7e23dc90098be03d9750abb4d0cf82b87f50abe12ec5666",
  "config": {
   "file": "default.toml",
-  "sha256": "580406769b7e16cc0bca26c0cf1af0910611aa65f2644b1976707a8335202a92"
+  "sha256": "8d930d2b52fb8dbc42e5595ae82eca4f7b8795bbf2be26ef866343662fbbb76e"
  },
  "inputs": {
   "ab_tests.sqlite": {
@@ -173,10 +173,10 @@
   },
   "traces": {
    "count": 500,
-   "sha256": "ac9b81a5feca8e595e8b2f404e97ae4790ddaf239c44a4fc291f251153cf4ffb"
+   "sha256": "9480a4830c2fd3e4101f622f9ff7dea27084198cdd17e412da62a5bee81c05ae"
   }
  },
- "run_id": "7a4c2cccf36b02b3",
+ "run_id": "ec0f9a6c29b859c6",
  "versions": {
   "dependencies": "stdlib only",
   "policy": "2026-12-13.1",

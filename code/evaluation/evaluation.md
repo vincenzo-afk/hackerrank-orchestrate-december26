@@ -35,10 +35,10 @@
 | case_58 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_241', 'scope_242', 'scope_243']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $120; 2 comparison(s); 15 cited source(s) |
 | case_59 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_340', 'scope_341']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $135; 0 comparison(s); 12 cited source(s) |
 | case_60 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_342', 'scope_343', 'scope_344']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 12 cited source(s) |
-| case_61 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1087', 'scope_1088']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $140; 0 comparison(s); 11 cited source(s) |
+| case_61 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1087', 'scope_1088']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $140; 0 comparison(s); 11 cited source(s) |
 | case_62 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_674', 'scope_675']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $62; 0 comparison(s); 10 cited source(s) |
 | case_63 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_345', 'scope_346']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $131; 0 comparison(s); 13 cited source(s) |
-| case_64 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1089', 'scope_1090']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 11 cited source(s) |
+| case_64 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1089', 'scope_1090']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 11 cited source(s) |
 | case_65 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_347', 'scope_348']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $135; 0 comparison(s); 10 cited source(s) |
 | case_67 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_349', 'scope_350']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $155; 0 comparison(s); 10 cited source(s) |
 | case_68 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1092', 'scope_1093']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $125; 1 comparison(s); 11 cited source(s) |
@@ -47,7 +47,7 @@
 | case_72 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1097', 'scope_1098']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $120; 1 comparison(s); 11 cited source(s) |
 | case_73 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1099', 'scope_1100', 'scope_1101']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 11 cited source(s) |
 | case_74 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_352']<br>trace: 3 structured decisions, all traced<br>1 allocation(s) totalling $160; 0 comparison(s); 9 cited source(s) |
-| case_75 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1102', 'scope_1103']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 13 cited source(s) |
+| case_75 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1102', 'scope_1103']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 13 cited source(s) |
 | case_76 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_353', 'scope_354']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $135; 0 comparison(s); 9 cited source(s) |
 | case_77 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_167', 'scope_168']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $120; 1 comparison(s); 12 cited source(s) |
 | case_78 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1104', 'scope_1105']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $125; 2 comparison(s); 14 cited source(s) |
@@ -66,9 +66,9 @@
 | case_94 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_689', 'scope_690', 'scope_691', 'scope_692']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 14 cited source(s) |
 | case_99 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1110', 'scope_1111', 'scope_1112']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $145; 0 comparison(s); 11 cited source(s) |
 | case_100 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1383', 'scope_1384']<br>trace: 5 structured decisions, all traced<br>2 allocation(s) totalling $160; 1 comparison(s); 14 cited source(s) |
-| case_101 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1113', 'scope_1114']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $135; 0 comparison(s); 13 cited source(s) |
+| case_101 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1113', 'scope_1114']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $135; 0 comparison(s); 13 cited source(s) |
 | case_102 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_361']<br>trace: 3 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 9 cited source(s) |
-| case_103 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1115', 'scope_1116']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $130; 1 comparison(s); 12 cited source(s) |
+| case_103 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1115', 'scope_1116']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $130; 1 comparison(s); 12 cited source(s) |
 | case_106 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1118', 'scope_1119']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $150; 1 comparison(s); 11 cited source(s) |
 | case_107 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_160', 'scope_161']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $160; 2 comparison(s); 14 cited source(s) |
 | case_109 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_366', 'scope_367']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $67; 1 comparison(s); 13 cited source(s) |
@@ -90,7 +90,7 @@
 | case_128 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_133', 'scope_134']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $125; 1 comparison(s); 12 cited source(s) |
 | case_129 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_383']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $70; 0 comparison(s); 8 cited source(s) |
 | case_131 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1125', 'scope_1126']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $125; 1 comparison(s); 11 cited source(s) |
-| case_132 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1127', 'scope_1128']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 11 cited source(s) |
+| case_132 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1127', 'scope_1128']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 11 cited source(s) |
 | case_133 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1129', 'scope_1130', 'scope_1131']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 11 cited source(s) |
 | case_134 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_142', 'scope_143']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $135; 1 comparison(s); 12 cited source(s) |
 | case_135 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_384', 'scope_385']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $135; 0 comparison(s); 10 cited source(s) |
@@ -110,18 +110,18 @@
 | case_153 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_309', 'scope_310']<br>trace: 8 structured decisions, all traced<br>2 allocation(s) totalling $153; 1 comparison(s); 11 cited source(s) |
 | case_155 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_398', 'scope_399']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $155; 0 comparison(s); 10 cited source(s) |
 | case_156 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_725', 'scope_726']<br>trace: 7 structured decisions, all traced<br>2 allocation(s) totalling $97; 0 comparison(s); 14 cited source(s) |
-| case_157 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1141', 'scope_1142']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 11 cited source(s) |
+| case_157 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1141', 'scope_1142']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 11 cited source(s) |
 | case_158 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1387']<br>trace: 3 structured decisions, all traced<br>1 allocation(s) totalling $155; 0 comparison(s); 7 cited source(s) |
 | case_160 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1144', 'scope_1145']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $135; 1 comparison(s); 11 cited source(s) |
 | case_161 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_208', 'scope_209', 'scope_210']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $125; 2 comparison(s); 15 cited source(s) |
-| case_162 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1146', 'scope_1147']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $155; 0 comparison(s); 13 cited source(s) |
+| case_162 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1146', 'scope_1147']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $155; 0 comparison(s); 13 cited source(s) |
 | case_164 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_400', 'scope_401']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 12 cited source(s) |
 | case_165 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1388', 'scope_1389']<br>trace: 4 structured decisions, all traced<br>2 allocation(s) totalling $125; 1 comparison(s); 12 cited source(s) |
 | case_166 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_223', 'scope_224']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $145; 1 comparison(s); 12 cited source(s) |
 | case_168 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_404', 'scope_405']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $72; 1 comparison(s); 13 cited source(s) |
 | case_169 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_732', 'scope_733', 'scope_734']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 17 cited source(s) |
 | case_170 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1149', 'scope_1150']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $140; 1 comparison(s); 11 cited source(s) |
-| case_171 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1151', 'scope_1152']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $145; 0 comparison(s); 11 cited source(s) |
+| case_171 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1151', 'scope_1152']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $145; 0 comparison(s); 11 cited source(s) |
 | case_172 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_406', 'scope_407']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $77; 1 comparison(s); 13 cited source(s) |
 | case_173 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_735', 'scope_736', 'scope_737']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $145; 0 comparison(s); 17 cited source(s) |
 | case_175 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_741', 'scope_742', 'scope_743']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 17 cited source(s) |
@@ -133,7 +133,7 @@
 | case_182 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_307', 'scope_308']<br>trace: 8 structured decisions, all traced<br>2 allocation(s) totalling $133; 1 comparison(s); 11 cited source(s) |
 | case_183 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_749', 'scope_750', 'scope_751']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 17 cited source(s) |
 | case_184 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_196', 'scope_197']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $155; 2 comparison(s); 12 cited source(s) |
-| case_188 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1156', 'scope_1157']<br>trace: 7 structured decisions, all traced<br>2 allocation(s) totalling $150; 0 comparison(s); 14 cited source(s) |
+| case_188 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1156', 'scope_1157']<br>trace: 8 structured decisions, all traced<br>2 allocation(s) totalling $150; 0 comparison(s); 14 cited source(s) |
 | case_189 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_415', 'scope_416']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 9 cited source(s) |
 | case_190 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1158', 'scope_1159', 'scope_1160']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $135; 1 comparison(s); 12 cited source(s) |
 | case_191 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_756', 'scope_757']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $75; 0 comparison(s); 10 cited source(s) |
@@ -174,12 +174,12 @@
 | case_233 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_301', 'scope_302']<br>trace: 7 structured decisions, all traced<br>2 allocation(s) totalling $171; 1 comparison(s); 11 cited source(s) |
 | case_234 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_787', 'scope_788', 'scope_789']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $145; 0 comparison(s); 17 cited source(s) |
 | case_235 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_442', 'scope_443']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $65; 1 comparison(s); 12 cited source(s) |
-| case_236 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1179', 'scope_1180']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $130; 1 comparison(s); 13 cited source(s) |
-| case_237 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1181', 'scope_1182']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $135; 1 comparison(s); 14 cited source(s) |
+| case_236 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1179', 'scope_1180']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $130; 1 comparison(s); 13 cited source(s) |
+| case_237 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1181', 'scope_1182']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $135; 1 comparison(s); 14 cited source(s) |
 | case_238 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_444']<br>trace: 3 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 9 cited source(s) |
 | case_240 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1183', 'scope_1184', 'scope_1185']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 11 cited source(s) |
 | case_241 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1186', 'scope_1187']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $140; 2 comparison(s); 14 cited source(s) |
-| case_242 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1188', 'scope_1189']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 11 cited source(s) |
+| case_242 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1188', 'scope_1189']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 11 cited source(s) |
 | case_243 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_447', 'scope_448']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $155; 0 comparison(s); 11 cited source(s) |
 | case_244 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_146', 'scope_147']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $140; 1 comparison(s); 12 cited source(s) |
 | case_245 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_449', 'scope_450']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 12 cited source(s) |
@@ -192,7 +192,7 @@
 | case_254 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_454']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $80; 0 comparison(s); 8 cited source(s) |
 | case_255 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_797', 'scope_798', 'scope_799']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $135; 0 comparison(s); 17 cited source(s) |
 | case_256 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_800', 'scope_801']<br>trace: 6 structured decisions, all traced<br>2 allocation(s) totalling $95; 0 comparison(s); 13 cited source(s) |
-| case_257 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1192', 'scope_1193']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $140; 0 comparison(s); 11 cited source(s) |
+| case_257 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1192', 'scope_1193']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $140; 0 comparison(s); 11 cited source(s) |
 | case_258 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_802', 'scope_803']<br>trace: 6 structured decisions, all traced<br>2 allocation(s) totalling $105; 1 comparison(s); 13 cited source(s) |
 | case_260 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_457', 'scope_458']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $60; 1 comparison(s); 12 cited source(s) |
 | case_261 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_804', 'scope_805']<br>trace: 6 structured decisions, all traced<br>2 allocation(s) totalling $95; 0 comparison(s); 13 cited source(s) |
@@ -200,14 +200,14 @@
 | case_264 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1400', 'scope_1401']<br>trace: 6 structured decisions, all traced<br>2 allocation(s) totalling $140; 1 comparison(s); 12 cited source(s) |
 | case_265 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_808', 'scope_809']<br>trace: 7 structured decisions, all traced<br>2 allocation(s) totalling $110; 0 comparison(s); 14 cited source(s) |
 | case_266 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_810', 'scope_811']<br>trace: 7 structured decisions, all traced<br>2 allocation(s) totalling $100; 0 comparison(s); 14 cited source(s) |
-| case_267 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1194', 'scope_1195']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 11 cited source(s) |
+| case_267 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1194', 'scope_1195']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 11 cited source(s) |
 | case_268 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1196', 'scope_1197']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $130; 2 comparison(s); 15 cited source(s) |
 | case_270 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_812', 'scope_813', 'scope_814']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $135; 0 comparison(s); 17 cited source(s) |
 | case_272 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_463', 'scope_464']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 10 cited source(s) |
 | case_273 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1198', 'scope_1199', 'scope_1200']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 11 cited source(s) |
 | case_274 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1201', 'scope_1202', 'scope_1203']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 11 cited source(s) |
 | case_275 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_257', 'scope_258']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $130; 1 comparison(s); 11 cited source(s) |
-| case_276 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1204', 'scope_1205']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 11 cited source(s) |
+| case_276 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1204', 'scope_1205']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 11 cited source(s) |
 | case_277 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1206', 'scope_1207', 'scope_1208']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 11 cited source(s) |
 | case_281 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_469', 'scope_470']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $62; 1 comparison(s); 13 cited source(s) |
 | case_282 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_471', 'scope_472']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 13 cited source(s) |
@@ -227,8 +227,8 @@
 | case_299 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_478', 'scope_479']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $125; 1 comparison(s); 11 cited source(s) |
 | case_300 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1223', 'scope_1224']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $140; 1 comparison(s); 11 cited source(s) |
 | case_302 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_229', 'scope_230']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $150; 1 comparison(s); 12 cited source(s) |
-| case_303 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1225', 'scope_1226']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 12 cited source(s) |
-| case_304 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1227', 'scope_1228']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $155; 0 comparison(s); 11 cited source(s) |
+| case_303 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1225', 'scope_1226']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 12 cited source(s) |
+| case_304 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1227', 'scope_1228']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $155; 0 comparison(s); 11 cited source(s) |
 | case_305 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1229', 'scope_1230']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $120; 2 comparison(s); 14 cited source(s) |
 | case_306 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1231', 'scope_1232', 'scope_1233']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $140; 0 comparison(s); 11 cited source(s) |
 | case_307 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_480', 'scope_481']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $151; 0 comparison(s); 12 cited source(s) |
@@ -247,7 +247,7 @@
 | case_322 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_488', 'scope_489']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $135; 0 comparison(s); 11 cited source(s) |
 | case_323 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_490', 'scope_491']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 12 cited source(s) |
 | case_325 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1237', 'scope_1238', 'scope_1239']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 11 cited source(s) |
-| case_326 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1240', 'scope_1241']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $135; 0 comparison(s); 11 cited source(s) |
+| case_326 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1240', 'scope_1241']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $135; 0 comparison(s); 11 cited source(s) |
 | case_327 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_492']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $60; 0 comparison(s); 8 cited source(s) |
 | case_328 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1409', 'scope_1410']<br>trace: 5 structured decisions, all traced<br>2 allocation(s) totalling $150; 1 comparison(s); 14 cited source(s) |
 | case_329 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_493', 'scope_494', 'scope_495']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 11 cited source(s) |
@@ -315,7 +315,7 @@
 | case_402 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1425', 'scope_1426']<br>trace: 6 structured decisions, all traced<br>2 allocation(s) totalling $135; 1 comparison(s); 14 cited source(s) |
 | case_404 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1427', 'scope_1428']<br>trace: 5 structured decisions, all traced<br>2 allocation(s) totalling $145; 1 comparison(s); 14 cited source(s) |
 | case_406 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_534', 'scope_535']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $72; 1 comparison(s); 12 cited source(s) |
-| case_407 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1279', 'scope_1280']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 11 cited source(s) |
+| case_407 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1279', 'scope_1280']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 11 cited source(s) |
 | case_408 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_536', 'scope_537']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $145; 0 comparison(s); 11 cited source(s) |
 | case_409 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1281', 'scope_1282']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $120; 2 comparison(s); 14 cited source(s) |
 | case_411 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_202', 'scope_203']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $120; 1 comparison(s); 12 cited source(s) |
@@ -354,8 +354,8 @@
 | case_448 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1291', 'scope_1292', 'scope_1293']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 11 cited source(s) |
 | case_449 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_206', 'scope_207']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $125; 2 comparison(s); 14 cited source(s) |
 | case_450 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_932', 'scope_933', 'scope_934']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $160; 0 comparison(s); 17 cited source(s) |
-| case_451 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1294', 'scope_1295']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 11 cited source(s) |
-| case_452 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1296', 'scope_1297', 'scope_1298']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 12 cited source(s) |
+| case_451 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1294', 'scope_1295']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 11 cited source(s) |
+| case_452 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1296', 'scope_1297', 'scope_1298']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 12 cited source(s) |
 | case_453 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_558', 'scope_559']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 11 cited source(s) |
 | case_454 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1299', 'scope_1300']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $155; 2 comparison(s); 14 cited source(s) |
 | case_455 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1301', 'scope_1302']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $120; 2 comparison(s); 14 cited source(s) |
@@ -408,7 +408,7 @@
 | case_513 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1323', 'scope_1324']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $135; 0 comparison(s); 13 cited source(s) |
 | case_514 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_982', 'scope_983']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $62; 0 comparison(s); 10 cited source(s) |
 | case_515 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1437', 'scope_1438']<br>trace: 6 structured decisions, all traced<br>2 allocation(s) totalling $150; 1 comparison(s); 12 cited source(s) |
-| case_516 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1325', 'scope_1326']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 11 cited source(s) |
+| case_516 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1325', 'scope_1326']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 11 cited source(s) |
 | case_517 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1327', 'scope_1328', 'scope_1329']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 11 cited source(s) |
 | case_518 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_594', 'scope_595']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $160; 0 comparison(s); 13 cited source(s) |
 | case_519 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_984', 'scope_985', 'scope_986', 'scope_987']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $140; 0 comparison(s); 14 cited source(s) |
@@ -452,9 +452,9 @@
 | case_567 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1025', 'scope_1026']<br>trace: 3 structured decisions, all traced<br>1 allocation(s) totalling $155; 0 comparison(s); 10 cited source(s) |
 | case_568 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_627']<br>trace: 3 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 9 cited source(s) |
 | case_569 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1444']<br>trace: 3 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 7 cited source(s) |
-| case_570 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1335', 'scope_1336']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $130; 1 comparison(s); 13 cited source(s) |
+| case_570 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1335', 'scope_1336']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $130; 1 comparison(s); 13 cited source(s) |
 | case_571 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_628', 'scope_629']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $67; 1 comparison(s); 13 cited source(s) |
-| case_572 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1337', 'scope_1338']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 11 cited source(s) |
+| case_572 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1337', 'scope_1338']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 11 cited source(s) |
 | case_573 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1339', 'scope_1340', 'scope_1341']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $145; 0 comparison(s); 11 cited source(s) |
 | case_574 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1027', 'scope_1028']<br>trace: 3 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 10 cited source(s) |
 | case_575 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1029', 'scope_1030']<br>trace: 6 structured decisions, all traced<br>2 allocation(s) totalling $110; 0 comparison(s); 13 cited source(s) |
@@ -463,7 +463,7 @@
 | case_578 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_632', 'scope_633']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $70; 1 comparison(s); 13 cited source(s) |
 | case_579 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1342', 'scope_1343']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $140; 2 comparison(s); 14 cited source(s) |
 | case_580 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_634', 'scope_635']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $160; 0 comparison(s); 11 cited source(s) |
-| case_581 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1344', 'scope_1345']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $145; 0 comparison(s); 11 cited source(s) |
+| case_581 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1344', 'scope_1345']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $145; 0 comparison(s); 11 cited source(s) |
 | case_582 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1346', 'scope_1347', 'scope_1348', 'scope_1349']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 12 cited source(s) |
 | case_584 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1033', 'scope_1034']<br>trace: 5 structured decisions, all traced<br>2 allocation(s) totalling $115; 0 comparison(s); 13 cited source(s) |
 | case_585 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1035', 'scope_1036']<br>trace: 5 structured decisions, all traced<br>2 allocation(s) totalling $110; 0 comparison(s); 13 cited source(s) |
@@ -475,11 +475,11 @@
 | case_591 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1039', 'scope_1040']<br>trace: 5 structured decisions, all traced<br>2 allocation(s) totalling $112; 0 comparison(s); 13 cited source(s) |
 | case_592 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_315', 'scope_316']<br>trace: 8 structured decisions, all traced<br>2 allocation(s) totalling $147; 1 comparison(s); 11 cited source(s) |
 | case_593 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1041', 'scope_1042', 'scope_1043']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 17 cited source(s) |
-| case_595 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1355', 'scope_1356', 'scope_1357']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 12 cited source(s) |
+| case_595 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1355', 'scope_1356', 'scope_1357']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 12 cited source(s) |
 | case_596 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_162', 'scope_163', 'scope_164']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $160; 2 comparison(s); 15 cited source(s) |
 | case_597 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_642']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $62; 0 comparison(s); 8 cited source(s) |
 | case_598 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_303', 'scope_304']<br>trace: 8 structured decisions, all traced<br>2 allocation(s) totalling $142; 1 comparison(s); 11 cited source(s) |
-| case_599 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1358', 'scope_1359']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $135; 0 comparison(s); 11 cited source(s) |
+| case_599 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1358', 'scope_1359']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $135; 0 comparison(s); 11 cited source(s) |
 | case_600 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1445', 'scope_1446']<br>trace: 8 structured decisions, all traced<br>2 allocation(s) totalling $130; 1 comparison(s); 14 cited source(s) |
 | case_601 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1361', 'scope_1362']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $130; 1 comparison(s); 11 cited source(s) |
 | case_602 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1047', 'scope_1048', 'scope_1049']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 17 cited source(s) |
@@ -490,11 +490,11 @@
 | case_607 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1366', 'scope_1367', 'scope_1368']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $155; 0 comparison(s); 11 cited source(s) |
 | case_608 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1055', 'scope_1056', 'scope_1057']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $145; 0 comparison(s); 17 cited source(s) |
 | case_609 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_646']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $65; 0 comparison(s); 8 cited source(s) |
-| case_610 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1369', 'scope_1370']<br>trace: 5 structured decisions, all traced<br>1 allocation(s) totalling $155; 0 comparison(s); 11 cited source(s) |
+| case_610 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1369', 'scope_1370']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $155; 0 comparison(s); 11 cited source(s) |
 | case_611 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1058', 'scope_1059', 'scope_1060']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 17 cited source(s) |
 | case_612 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1371', 'scope_1372']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $145; 2 comparison(s); 15 cited source(s) |
 | case_613 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_225', 'scope_226']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $145; 1 comparison(s); 12 cited source(s) |
-| case_614 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1373', 'scope_1374']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $135; 1 comparison(s); 14 cited source(s) |
+| case_614 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1373', 'scope_1374']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $135; 1 comparison(s); 14 cited source(s) |
 | case_617 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1066', 'scope_1067']<br>trace: 3 structured decisions, all traced<br>1 allocation(s) totalling $125; 0 comparison(s); 10 cited source(s) |
 | case_618 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1447', 'scope_1448']<br>trace: 5 structured decisions, all traced<br>2 allocation(s) totalling $160; 1 comparison(s); 14 cited source(s) |
 | case_619 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_647']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $80; 0 comparison(s); 8 cited source(s) |
@@ -502,7 +502,7 @@
 | case_621 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_648']<br>trace: 3 structured decisions, all traced<br>1 allocation(s) totalling $120; 0 comparison(s); 9 cited source(s) |
 | case_622 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1070', 'scope_1071']<br>trace: 3 structured decisions, all traced<br>1 allocation(s) totalling $130; 0 comparison(s); 10 cited source(s) |
 | case_624 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1074', 'scope_1075', 'scope_1076']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $150; 0 comparison(s); 17 cited source(s) |
-| case_625 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1375', 'scope_1376']<br>trace: 6 structured decisions, all traced<br>1 allocation(s) totalling $155; 1 comparison(s); 13 cited source(s) |
+| case_625 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1375', 'scope_1376']<br>trace: 7 structured decisions, all traced<br>1 allocation(s) totalling $155; 1 comparison(s); 13 cited source(s) |
 | case_626 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_649', 'scope_650']<br>trace: 4 structured decisions, all traced<br>1 allocation(s) totalling $160; 0 comparison(s); 12 cited source(s) |
 | case_627 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1377', 'scope_1378']<br>trace: 8 structured decisions, all traced<br>1 allocation(s) totalling $130; 2 comparison(s); 15 cited source(s) |
 | case_628 | **PASS** | ok | ok | ok | brief_found=True scopes=['scope_1449', 'scope_1450']<br>trace: 6 structured decisions, all traced<br>2 allocation(s) totalling $150; 1 comparison(s); 14 cited source(s) |

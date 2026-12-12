@@ -10,7 +10,7 @@ from agent.config import ConfigError, load_config
 from tools import tomlw
 
 ORDER = policy.ENGINE_ORDER
-GOOD = {"version": "v1", "priority": ORDER}
+GOOD = {"version": "v1", "priority": ORDER, "tie_break": "source_order"}
 
 
 def test_catalog_lists_every_rule_in_engine_order_with_source():
@@ -21,10 +21,11 @@ def test_catalog_lists_every_rule_in_engine_order_with_source():
 
 def test_version_and_priority_are_checked():
     assert policy.check_config(GOOD, []) == []
-    assert any("policy.version" in e for e in policy.check_config({"priority": ORDER}, []))
+    assert any("policy.version" in e for e in policy.check_config({"priority": ORDER, "tie_break": "id_order"}, []))
+    assert any("tie_break" in e for e in policy.check_config({"version": "v", "priority": ORDER, "tie_break": "coin"}, []))
     swapped = ORDER[:]
     swapped[0], swapped[1] = swapped[1], swapped[0]
-    assert any("reordering is not supported" in e for e in policy.check_config({"version": "v", "priority": swapped}, []))
+    assert any("reordering is not supported" in e for e in policy.check_config({"version": "v", "priority": swapped, "tie_break": "id_order"}, []))
 
 
 @pytest.mark.parametrize("cons,msg", [
@@ -80,3 +81,33 @@ def test_unknown_constraint_ids_are_data_quality_warnings(store, cfg):
     c2 = dataclasses.replace(cfg, constraints=({"kind": "exclusive", "members": ["ghost-ad", "other-ghost"]},))
     f = [x for x in integrity.profile(store, c2).findings if x.code == "constraint_unknown_id"]
     assert len(f) == 2 and all(x.severity == "warning" for x in f)
+
+
+def test_id_order_tie_break_is_independent_of_file_order(store, ctx):
+    import copy
+    import dataclasses
+    from agent.model import Store
+    from agent.reason import TemplateNarrator, plan_request
+    from agent.retrieve import evidence_for
+    idc = dataclasses.replace(ctx, policy=ctx.policy | {"tie_break": "id_order"})
+    n = len(store.ads)
+    flipped = {k: dataclasses.replace(a, order=n - a.order) for k, a in store.ads.items()}
+    f = {k.name: copy.copy(getattr(store, k.name)) for k in dataclasses.fields(store) if k.init}
+    st2 = Store(**(f | {"ads": flipped}))
+    for rid in store.request_ids():
+        a = plan_request(evidence_for(store, store.requests[rid]), idc, TemplateNarrator())
+        b = plan_request(evidence_for(st2, st2.requests[rid]), idc, TemplateNarrator())
+        assert a.allocations == b.allocations, rid
+
+
+def test_ties_are_traced_with_rule_and_winner(store, ctx):
+    import dataclasses
+    from agent.reason import TemplateNarrator, plan_request
+    from agent.retrieve import evidence_for
+    for rid in store.request_ids():
+        t = plan_request(evidence_for(store, store.requests[rid]), ctx, TemplateNarrator()).trace
+        for d in t["decisions"]:
+            if d["decision"] == "tie":
+                assert len(d["members"]) > 1 and "policy.tie_break = source_order" in d["rule"]
+                return
+    pytest.skip("synthetic data has no exact tie")

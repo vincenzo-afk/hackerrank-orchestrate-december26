@@ -160,6 +160,27 @@ def build_candidates(ev: Evidence, terms: Terms, ctx: RunContext) -> list[Candid
     return out
 
 
+def tie_key(c: Candidate, ctx: RunContext | None) -> tuple[Any, ...]:
+    """Deterministic order among candidates with an equal rank score (declared policy.tie_break).
+
+    source_order: the ad's, then the scope's position in its source file (default);
+    id_order: the ad id, then the scope id (independent of file order).
+    """
+    if ctx is not None and ctx.policy.get("tie_break") == "id_order":
+        return (c.ad.id, c.scope.id)
+    return (c.ad.order, c.scope.order)
+
+
+def tie_groups(cands: list[Candidate], ctx: RunContext | None) -> list[list[Candidate]]:
+    """Fundable candidates sharing an exact rank score, each group in tie-break order."""
+    groups: dict[float, list[Candidate]] = {}
+    for c in cands:
+        if c.fundable and c.rank is not None:
+            groups.setdefault(c.rank, []).append(c)
+    return [sorted(g, key=lambda c: tie_key(c, ctx)) for _, g in sorted(groups.items(), key=lambda kv: -kv[0])
+            if len(g) > 1]
+
+
 def extra_limit(store: Any, req: Any, dels: list, con: dict[str, Any], ctx: RunContext) -> dict[str, Any]:
     """Pooled rate of an additional secondary metric for one candidate; pending or missing never passes."""
     from .retrieve import secondary_state
@@ -233,7 +254,7 @@ def allocate_explained(cands: list[Candidate], budget: float, step: float = 1.0,
     """:func:`allocate` plus, per allocation, what bounded its amount (budget, scope cap, ad limit, step, ...)."""
     notes = {} if notes is None else notes
     ranked = sorted((c for c in cands if c.fundable),
-                    key=lambda c: (-(c.rank or 0.0), c.ad.order, c.scope.order))
+                    key=lambda c: (-(c.rank or 0.0), *tie_key(c, ctx)))
     floor = max([float(c["amount"]) for c in ctx.constraints_for(request_id, "min_spend")] if ctx else [0.0],
                 default=0.0)
     exclusive = [set(c["members"]) for c in ctx.constraints_for(request_id, "exclusive")] if ctx else []
@@ -393,7 +414,7 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
     brief_trace: dict[str, Any] | None = None
     if idea is not None or terms.wants_creative:
         ranked_cands = sorted((c for c in cands if c.scope.eligible and c.ad.is_client),
-                              key=lambda c: (not c.fundable, -(c.rank or 0.0), c.ad.order, c.scope.order))
+                              key=lambda c: (not c.fundable, -(c.rank or 0.0), *tie_key(c, ctx)))
         recs, rec_refs = recommend(ev, picks, ranked_cands, idea, views, ok_conf, vmodel, fmt_result)
         creatives.extend(recs)
         refs.extend(rec_refs)
@@ -463,9 +484,16 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
 
     decisions: list[dict[str, Any]] = []
     rank_pos = {id(c): i for i, c in enumerate(sorted((c for c in cands if c.fundable),
-                                                      key=lambda c: (-(c.rank or 0.0), c.ad.order, c.scope.order)),
+                                                      key=lambda c: (-(c.rank or 0.0), *tie_key(c, ctx))),
                                                start=1)}
     funded_amt = {(c.scope.id, c.ad.id): (a, why) for c, a, why in explained}
+    for g in tie_groups(cands, ctx):
+        decisions.append({"decision": "tie", "rank_score": g[0].rank,
+                          "members": [{"ad": c.ad.id, "scope": c.scope.id,
+                                       "funded": (c.scope.id, c.ad.id) in funded_amt} for c in g],
+                          "rule": f"equal rank score; policy.tie_break = {ctx.policy.get('tie_break', 'source_order')} "
+                                  f"orders them as listed",
+                          "evidence": [c.ad.id for c in g]})
     for c in ordered:
         key = (c.scope.id, c.ad.id)
         evidence = list(dict.fromkeys(c.pooled.outcome_ids + c.pooled.sec_ids + c.limit_ids))
