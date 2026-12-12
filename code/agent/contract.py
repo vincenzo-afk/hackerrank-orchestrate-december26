@@ -276,7 +276,8 @@ def _normalize_entity(name: str, src: EntitySource, rows: list[dict[str, Any]], 
                          f"Fix: entities.{name}.columns.{f.name}", (file0, 0, col))
         return []
     label_cols = [str(c) for c in src.options.get("label_columns", [])]
-    for c in label_cols:
+    attr_cols = [str(c) for c in src.options.get("attribute_columns", [])]
+    for c in list(dict.fromkeys(label_cols + attr_cols)):
         if rows and c not in present:
             problems.add(f"{file0}: {name}: label column '{c}' not found{near_miss(c, present_list)}", (file0, 0, c))
     unit_cols: dict[str, str] = dict(src.options.get("unit_column", {}))
@@ -327,6 +328,7 @@ def _normalize_entity(name: str, src: EntitySource, rows: list[dict[str, Any]], 
         for f in all_fields:
             out.setdefault(f.name, None)
         out["_labels"] = tuple("" if r.get(c) is None else str(r.get(c)) for c in label_cols)
+        out["_attrs"] = tuple((c, None if r.get(c) is None else clean(str(r.get(c)))) for c in attr_cols)
         out["_raw"] = r
         typed.append(out)
     for (msg, col), (file, row, more, f) in first_seen.items():
@@ -495,7 +497,7 @@ def build_store(cfg: Config) -> Store:
     ads = {r["id"]: Ad(r["id"], r["campaign"], r["copy"], r["cta"], r["media"], r["source"], r["brand"], r["_order"])
            for r in rows("ad") if r["id"] is not None}
     scopes = {r["id"]: Scope(r["id"], r["request"], r["eligible"], r["max_spend"] or Cap(CapKind.UNCAPPED),
-                             r["_labels"], r["_order"]) for r in rows("scope") if r["id"] is not None}
+                             r["_labels"], r["_order"], r.get("_attrs", ())) for r in rows("scope") if r["id"] is not None}
     deliveries = {r["id"]: Delivery(r["id"], r["scope"], r["ad"], r["date"], r["spend"], r["_order"])
                   for r in rows("delivery") if r["id"] is not None}
     outcomes = {r["id"]: OutcomeSnapshot(r["id"], r["delivery"], r["event"], r["stage"] == "outcome", r["count"],
@@ -521,7 +523,7 @@ def build_store(cfg: Config) -> Store:
                           r.get("p_value"), r.get("sample_size"), r.get("finding"))
             for r in rows("comparison")]
     segments = {r["id"]: Segment(r["id"], r["delivery"], r["start_ms"], r["end_ms"], r["start_count"],
-                                 r["end_count"], r["cta_clicks"], r["reported_on"], r["_order"])
+                                 r["end_count"], r["cta_clicks"], r["reported_on"], r["_order"], r.get("outcomes"))
                 for r in rows("segment") if r["id"] is not None}
 
     # references declared in the schema

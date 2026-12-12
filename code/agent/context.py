@@ -19,6 +19,11 @@ class RunContext:
     metric_specs: dict[str, dict[str, Any]] = field(default_factory=dict)
     constraints: tuple[dict[str, Any], ...] = ()
     min_significance: float | None = None
+    vision: dict[str, Any] = field(default_factory=dict)
+    brief: dict[str, Any] = field(default_factory=dict)
+    policy: dict[str, Any] = field(default_factory=dict)
+    benchmarks: dict[str, Any] = field(default_factory=dict)
+    language: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
     def from_config(cls, cfg: Config) -> "RunContext":
@@ -28,7 +33,8 @@ class RunContext:
         cons = tuple(dict(c) | ({"amount": float(c["amount"]) * money[c.get("unit", "USD")]} if "amount" in c else {})
                      for c in cfg.constraints)
         return cls(cfg.patterns, cfg.status_rule, cfg.output.operator_words, cfg.allocation_step,
-                   cfg.metric_specs, cons, cfg.comparisons.get("min_significance"))
+                   cfg.metric_specs, cons, cfg.comparisons.get("min_significance"),
+                   cfg.vision, cfg.brief, cfg.policy, cfg.benchmarks, cfg.language)
 
     def metric_spec(self, name: str) -> dict[str, Any]:
         """Config spec of a metric (kind, and for ratios direction/num/den)."""

@@ -7,7 +7,8 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from .config import Config, ConfigError, load_config
+from . import schema
+from .config import Config, ConfigError, _resolve, load_config
 from .context import RunContext
 from .contract import ContractError, build_store
 from .emit import OutputContractError, render, write_atomic, write_bytes, write_traces
@@ -18,6 +19,7 @@ from .narrate import GroqNarrator, Usage
 from .reason import Plan, TemplateNarrator, plan_request
 from .retrieve import evidence_for
 from .validate import PlanViolation, enforce
+from .vision import VisionClient, VisionError
 
 DEFAULT_CONFIG = Path(__file__).resolve().parent.parent / "config" / "default.toml"
 SEED = 0  # recorded for reproducibility; the decision path uses no randomness
@@ -33,7 +35,10 @@ def make_narrator(cfg: Config, enabled: bool) -> tuple[object, Usage]:
     if not enabled or cfg.narration["provider"] == "template":
         return TemplateNarrator(), Usage()
     n = GroqNarrator(str(cfg.narration["model"]), cfg.cache_dir / "groq_narration.json",
-                     params=dict(cfg.narration.get("params", {})), max_calls=cfg.narration.get("max_calls"))
+                     params=dict(cfg.narration.get("params", {})), max_calls=cfg.narration.get("max_calls"),
+                     endpoint=str(cfg.narration["endpoint"]), api_key_env=str(cfg.narration["api_key_env"]),
+                     system_prompt=str(cfg.narration["system_prompt"]),
+                     forbidden_new_claims=[str(w) for w in cfg.narration.get("forbidden_new_claims", [])])
     return n, n.usage
 
 
@@ -54,7 +59,17 @@ def check_memory(cfg: Config, store: Store) -> None:
                                f"{limit:g}; raise the limit or split the request file")
 
 
-def run_agent(cfg: Config, narration: bool | None = None, narrator: object | None = None
+def make_vision(cfg: Config, enabled: bool | None) -> VisionClient | None:
+    """Vision client when enabled (config vision.enabled, overridden by --vision)."""
+    on = bool(cfg.vision["enabled"]) if enabled is None else enabled
+    if not on:
+        return None
+    root = Path(_resolve(cfg.path.parent, str(cfg.raw["data_root"])))
+    return VisionClient(cfg.vision, schema.vision_fields(), cfg.cache_dir / str(cfg.vision["cache_file"]), root)
+
+
+def run_agent(cfg: Config, narration: bool | None = None, narrator: object | None = None,
+              vision: VisionClient | None = None, vision_on: bool | None = None
               ) -> tuple[list[Plan], Store, Usage, str]:
     """Run the full pipeline; return (plans, store, usage, rendered output). Raises on any violation.
 
@@ -69,11 +84,13 @@ def run_agent(cfg: Config, narration: bool | None = None, narrator: object | Non
     usage = Usage()
     if narrator is None:
         narrator, usage = make_narrator(cfg, narration_on(cfg, narration))
+    if vision is None:
+        vision = make_vision(cfg, vision_on)
     every = int(cfg.run_opts.get("progress_every", 0))
     ids = store.request_ids()
     plans = []
     for i, rid in enumerate(ids, start=1):
-        plans.append(plan_request(evidence_for(store, store.requests[rid]), ctx, narrator))  # type: ignore[arg-type]
+        plans.append(plan_request(evidence_for(store, store.requests[rid]), ctx, narrator, vision))  # type: ignore[arg-type]
         if every and (i % every == 0 or i == len(ids)):
             print(f"planned {i}/{len(ids)} requests", file=sys.stderr, flush=True)
     enforce(plans, store, ctx, cfg.header)
@@ -81,6 +98,9 @@ def run_agent(cfg: Config, narration: bool | None = None, narrator: object | Non
     text: str | bytes = data if cfg.output_opts["format"] == "sqlite" else data.decode(cfg.output_opts["encoding"])
     if isinstance(narrator, GroqNarrator):
         narrator.save()
+    if vision is not None:
+        vision.save()
+        usage.vision = vision.usage.to_dict()  # type: ignore[attr-defined]
     return plans, store, usage, text
 
 

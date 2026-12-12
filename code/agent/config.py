@@ -82,6 +82,11 @@ class Config:
     comparisons: dict[str, Any] = field(default_factory=dict)
     run_opts: dict[str, Any] = field(default_factory=dict)
     output_opts: dict[str, Any] = field(default_factory=dict)
+    vision: dict[str, Any] = field(default_factory=dict)
+    brief: dict[str, Any] = field(default_factory=dict)
+    policy: dict[str, Any] = field(default_factory=dict)
+    benchmarks: dict[str, Any] = field(default_factory=dict)
+    language: dict[str, Any] = field(default_factory=dict)
 
     @property
     def header(self) -> list[str]:
@@ -274,6 +279,10 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
             errs.append(f"caps.null_policy.{ent}: not an entity with a cap field")
 
     patterns = dict(raw.get("patterns", {}))
+    iso = patterns.get("isolation_required")
+    if isinstance(iso, dict) and not all(isinstance(v, list) and v and all(isinstance(w, str) for w in v)
+                                         for v in iso.values()):
+        errs.append("patterns.isolation_required: each dimension needs a non-empty list of words")
     for key, pats in patterns.items():
         for p in pats if isinstance(pats, list) else []:
             try:
@@ -290,6 +299,8 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
         errs.append("narration.provider must be 'template' or 'groq'")
     if narration.get("provider") == "groq" and not narration.get("model"):
         errs.append("missing config: narration.model (provider is groq)")
+
+    errs.extend(_check_model_sections(raw, entities))
 
     out = raw.get("output", {})
     columns = [(str(c.get("role")), str(c.get("name"))) for c in out.get("columns", [])]
@@ -417,4 +428,43 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
         output=OutputContract(columns, keys, sw, ow, uw, str(out["money_unit"]), str(out["rate_unit"])),
         raw=raw, metric_specs=metric_specs, missing=missing, default_tz=default_tz, fiscal_start=fiscal_start or 1,
         fx=fx, constraints=tuple(constraints), comparisons=comparisons, run_opts=run_opts, output_opts=output_opts,
+        vision=dict(raw["vision"]), brief=dict(raw["brief"]), policy=dict(raw["policy"]),
+        benchmarks=dict(raw["benchmarks"]), language=dict(raw["language"]),
     )
+
+
+def _check_model_sections(raw: dict[str, Any], entities: dict[str, Any]) -> list[str]:
+    """Type checks for [vision], [brief], [policy], [benchmarks], [language] and narration prompts."""
+    errs: list[str] = []
+    v, n = raw.get("vision", {}), raw.get("narration", {})
+    if not all(k in v for k in ("provider", "prompt", "confidence_words", "usable_confidence")):
+        return errs  # missing keys are already reported by the required-path check
+    if v["provider"] != "mistral":
+        errs.append(f"vision.provider: {v['provider']!r} is not supported; expected 'mistral'")
+    missing = [k for k in schema.vision_fields() if k not in str(v["prompt"])]
+    if missing:
+        errs.append(f"vision.prompt must name every vision_fields key; missing {missing}")
+    if not set(v["usable_confidence"]) <= set(v["confidence_words"]) or set(v["confidence_words"]) != {"low", "medium", "high"}:
+        errs.append("vision.confidence_words must be [low, medium, high] and usable_confidence a subset of it")
+    for sec, key in (("vision", "enabled"), ("brief", "enabled"), ("policy", "hold_requires_test"), ("benchmarks", "enabled")):
+        if key in raw.get(sec, {}) and not isinstance(raw[sec][key], bool):
+            errs.append(f"{sec}.{key} must be true or false")
+    if not isinstance(n.get("forbidden_new_claims", []), list):
+        errs.append("narration.forbidden_new_claims must be a list of strings")
+    scope_src = entities.get("scope")
+    attrs = set(getattr(scope_src, "options", {}).get("attribute_columns", [])) if scope_src else set()
+    for a in raw.get("benchmarks", {}).get("match_attributes", []):
+        if a not in attrs:
+            errs.append(f"benchmarks.match_attributes: {a!r} is not in entities.scope.attribute_columns {sorted(attrs)}")
+    lang = raw.get("language", {})
+    if attrs and lang.get("scope_attribute") not in attrs:
+        errs.append(f"language.scope_attribute {lang.get('scope_attribute')!r} is not in entities.scope.attribute_columns")
+    for pat in lang.get("element_patterns", []):
+        try:
+            re.compile(pat)
+        except re.error as exc:
+            errs.append(f"language.element_patterns: invalid regex {pat!r}: {exc}")
+    for tag, scripts in lang.get("scripts", {}).items():
+        if not isinstance(scripts, list) or not all(isinstance(x, str) for x in scripts):
+            errs.append(f"language.scripts.{tag} must be a list of Unicode script name prefixes")
+    return errs

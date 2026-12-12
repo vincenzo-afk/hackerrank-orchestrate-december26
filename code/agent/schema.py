@@ -115,3 +115,8 @@ def option_names() -> set[str]:
     for k in entity_options():
         out |= {x.strip() for x in k.split(",")}
     return out
+
+
+def vision_fields() -> dict[str, str]:
+    """Fixed keys and types of a vision description (``schema.json`` ``vision_fields``)."""
+    return dict(load_schema()["vision_fields"])

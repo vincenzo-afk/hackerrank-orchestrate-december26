@@ -7,7 +7,10 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Protocol
 
+from .benchmark import benchmark_ref, peer_benchmarks
 from .compare import analyze_comparisons, find_segment_idea, propose_test
+from .creative import brief_entry, gather, make_brief, recommend
+from .vision import VisionClient, usable
 from .context import RunContext
 from .metrics import Pooled, primary_unit, fmt_primary, meets_limit, pool, primary_value
 from .model import Ad, Scope, by_order
@@ -266,7 +269,8 @@ def _dedupe(refs: list[dict[str, str]]) -> list[dict[str, str]]:
     return out
 
 
-def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None) -> Plan:
+def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None,
+                 vision: VisionClient | None = None) -> Plan:
     """Retrieve-score-compare-allocate for one request; returns an unvalidated Plan (internal form)."""
     narrator = narrator or TemplateNarrator()
     req, store, patterns = ev.request, ev.store, ctx.patterns
@@ -303,32 +307,42 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
 
     funded_ads = [c.ad.id for c, _ in picks]
     idea_ads = funded_ads or [c.ad.id for c in cands if c.scope.eligible]
-    idea = find_segment_idea(ev, idea_ads) if (terms.wants_creative or terms.wants_test) else None
+    wants_media = terms.wants_creative or terms.wants_test
+    idea = find_segment_idea(ev, idea_ads) if wants_media else None
+    views: dict[str, Any] = {}
+    ok_conf = list(ctx.vision.get("usable_confidence", []))
+    vmodel = str(ctx.vision.get("model", ""))
+    if vision is not None and wants_media:
+        media_ads = funded_ads or [c.ad.id for c in cands if c.scope.eligible and c.ad.is_client]
+        views = gather(ev, vision, [a for a in media_ads if store.ads[a].media])
+
+    def fmt_result(c: Candidate) -> str:
+        return (f"{fmt_primary(req.objective_kind, c.primary, ctx.metric_spec(req.objective))}, "
+                f"{req.secondary_metric} " + ("pending" if c.rate is None else f"{c.rate:.2f}%"))
+
     creatives: list[dict[str, Any]] = []
-    if idea:
-        creatives.append({
-            "ad_variant_id": idea.ad_id, "element": "video opening", "reference": idea.reference,
-            "proposed_change": f"Open with the {idea.reference} segment, which drew {idea.best_clicks} CTA clicks on "
-                               f"{idea.best_starts} playbacks ({idea.best_rate:.2f} per 100) versus "
-                               f"{idea.opening_rate:.2f} per 100 in the current opening.",
-            "reason": "Segment engagement suggests the later scene gives a clearer next step; judge the cut on "
-                      "qualifying outcomes and the secondary limit, not clicks.",
-            "source_id": idea.segment_id})
-        refs.append({"source_id": idea.segment_id, "detail": f"{idea.reference}: {idea.best_rate:.2f} CTA clicks per 100 playbacks"})
-        refs.append({"source_id": idea.opening_id, "detail": f"Opening segment: {idea.opening_rate:.2f} CTA clicks per 100 playbacks"})
-    elif terms.wants_creative:
-        for c, _ in picks[:2]:
-            line = re.split(r"(?<=[.!?])\s", (c.ad.copy or "").strip())[0][:160]
-            if line:
-                creatives.append({"ad_variant_id": c.ad.id, "element": "ad copy", "reference": line,
-                                  "proposed_change": f"Keep the line \"{line}\" and the current CTA{(' ' + repr(c.ad.cta)) if c.ad.cta else ''}; "
-                                                     f"it is attached to the funded result.",
-                                  "source_id": c.ad.id})
-                refs.append({"source_id": c.ad.id, "detail": f"Ad copy and CTA for {c.ad.id}"})
+    brief_trace: dict[str, Any] | None = None
+    if idea is not None or terms.wants_creative:
+        ranked_cands = sorted((c for c in cands if c.scope.eligible and c.ad.is_client),
+                              key=lambda c: (not c.fundable, -(c.rank or 0.0), c.ad.order, c.scope.order))
+        recs, rec_refs = recommend(ev, picks, ranked_cands, idea, views, ok_conf, vmodel, fmt_result)
+        creatives.extend(recs)
+        refs.extend(rec_refs)
+    if terms.wants_new_creative:
+        base_c = picks[0][0] if picks else next((c for c in cands if c.scope.eligible and c.ad.is_client), None)
+        brief, source = make_brief(req.question, patterns, base_c, views, ok_conf, _dedupe(refs),
+                                   narrator if ctx.brief.get("enabled") else None, ctx.brief)
+        creatives.append(brief_entry(brief))
+        brief_trace = {"source": source, "brief": brief}
+
+    benches, bench_rejects = peer_benchmarks(ev, ctx) if terms.wants_benchmark or ctx.benchmarks.get("always") else ([], [])
+    for bm in benches:
+        refs.extend(benchmark_ref(bm))
 
     blocked_better = [c for c in cands if not c.fundable and c.scope.eligible and c.ad.is_client
                       and any(b in (Blocker.SECONDARY_PENDING, Blocker.OUTCOME_PENDING) for b in c.blockers)]
-    need_test = terms.wants_test or idea is not None or (not picks and req.budget > 0)
+    holds_all = not picks and req.budget > 0
+    need_test = terms.wants_test or idea is not None or (holds_all and bool(ctx.policy.get("hold_requires_test")))
     if need_test:
         base = funded_ads[0] if funded_ads else (blocked_better[0].ad.id if blocked_better else
                                                  (cands[0].ad.id if cands else None))
@@ -398,7 +412,26 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
         decisions.append({"decision": "comparison_" + x["status"], "comparison_id": x.get("comparison_id"),
                           "evidence": [x["comparison_id"]] if x.get("comparison_id") else [req.id],
                           "rule": "completed comparisons are recomputed from pooled evidence" if x["status"] == "analyzed"
-                          else "a test is proposed when asked, when a segment idea exists, or when spend is held"})
+                          else "a test is proposed when asked or when a segment idea exists"
+                          + (", or when all spend is held (policy.hold_requires_test)" if ctx.policy.get("hold_requires_test") else "")})
+    if brief_trace is not None:
+        decisions.append({"decision": "brief", "source": brief_trace["source"],
+                          "evidence": [e for e in brief_trace["brief"]["evidence_ids"]] or [req.id],
+                          "rejected": brief_trace["brief"].get("rejected", []),
+                          "rule": "a model brief is used only if every evidence id is in the case evidence and every "
+                                  "number is in the evidence; otherwise the deterministic template brief"})
+    if terms.wants_benchmark:
+        decisions.append({"decision": "benchmark", "used": [b.delivery_id for b in benches],
+                          "evidence": [r for b in benches for r in b.report_ids] or [req.id],
+                          "rejected": bench_rejects[:20],
+                          "rule": "peer results are cited as benchmarks only when goal, audience and measurement "
+                                  "window match; never a basis for allocation"})
+    for ad_id, v in views.items():
+        results = [v.image] if v.kind == "image" else [f.result for f in v.frames]
+        decisions.append({"decision": "vision", "ad": ad_id, "kind": v.kind, "model": vmodel,
+                          "usable": sum(1 for r in results if usable(r, ok_conf)), "described": len(results),
+                          "evidence": [ad_id] if v.kind == "image" else list(dict.fromkeys(f.segment_id for f in v.frames)),
+                          "rule": "vision describes media only; low confidence or unavailable never grounds a claim"})
     trace = {
         "request_id": req.id,
         "decisions": decisions,

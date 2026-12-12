@@ -511,7 +511,7 @@ def prepare(entity: str, rows: Rows, opts: dict[str, Any], bound: dict[str, str]
             ) -> tuple[Rows, Rows, list[Problem]]:
     """Run every reshaping step; return (rows, aggregate rows, problems)."""
     probs: list[Problem] = []
-    rows = fix_headers(rows, opts, list(bound.values()) + list(opts.get("label_columns", [])))
+    rows = fix_headers(rows, opts, list(bound.values()) + list(opts.get("label_columns", [])) + list(opts.get("attribute_columns", [])))
     probs += header_problems(entity, rows, bound)
     rows, aggs, p = apply_hierarchy(entity, rows, opts)
     probs += p

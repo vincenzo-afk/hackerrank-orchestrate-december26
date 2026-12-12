@@ -11,23 +11,36 @@ from .context import RunContext
 from .metrics import effective_kind, fmt_primary, lower_is_better, meets_limit, pool, primary_value
 from .model import Delivery, by_order
 from .question import Terms
+from .benchmark import arm_language_check
 from .retrieve import Evidence, visible_arms, visible_segments
 from .vocab import MetricKind, Op
 
 
 @dataclass(frozen=True)
 class SegmentIdea:
-    """A later video segment that out-engages the opening."""
+    """A later video segment that beats the opening on the ranking basis."""
 
     ad_id: str
     delivery_id: str
     segment_id: str
     opening_id: str
-    reference: str
+    reference: str          # chosen window, MM:SS–MM:SS from the start of the original video
+    opening_reference: str  # opening window
+    basis: str              # "outcomes" (qualifying outcomes per start) or "hint" (CTA clicks per 100 starts)
     best_rate: float
     opening_rate: float
-    best_clicks: int
+    best_count: int
     best_starts: int
+    opening_count: int
+    opening_starts: int
+    start_ms: int = 0
+    end_ms: int = 0
+    opening_start_ms: int = 0
+    opening_end_ms: int = 0
+
+    @property
+    def best_clicks(self) -> int:  # backward-compatible name
+        return self.best_count
 
 
 def ms_to_clock(ms: int) -> str:
@@ -102,9 +115,18 @@ def analyze_comparisons(ev: Evidence, ctx: RunContext) -> tuple[list[dict], list
             for rid in p.outcome_ids + p.sec_ids:
                 refs.append({"source_id": rid, "detail": f"{cid} {arm_id} evidence"})
         varied, held = parse_design([a.changed for a in rows], [a.held_fixed for a in rows], patterns)
-        need = patterns.get("isolation_required", [])
-        held_txt = " ".join(held).lower()
-        isolates = bool(need) and all(w.lower() in held_txt for w in need)
+        isolates, missing_dims = isolation(held, [a.held_fixed for a in rows], patterns)
+        lang_note = ""
+        if is_language_comparison(varied, [a.changed for a in rows], ctx.language):
+            arm_dels = [store.deliveries[a.delivery] for a in by_order(rows)]
+            checks = arm_language_check(store, arm_dels, str(ctx.language["scope_attribute"]),
+                                        dict(ctx.language.get("scripts", {})))
+            bad = [(d, why) for d, ok, why in checks if not ok]
+            if bad:
+                isolates = False
+                lang_note = (" Language is not credited: " + "; ".join(f"{d}: {why}" for d, why in bad) + ".")
+            else:
+                lang_note = " Each arm's copy script matches its audience language setting."
         passing = [r for r in arm_results if r["meets_limit"] and r["primary_value"] is not None]
         alpha = ctx.min_significance
         pvals = [a.p_value for a in rows if a.p_value is not None]
@@ -119,9 +141,11 @@ def analyze_comparisons(ev: Evidence, ctx: RunContext) -> tuple[list[dict], list
             verdict = f"Among arms meeting the limit, {best['arm_id']} wins on the primary metric."
         else:
             verdict = "No arm has a settled primary result that also meets the secondary limit."
-        credit = ("The design holds audience, placement and offer fixed, so the difference can be credited "
-                  "to the changed element." if isolates else
-                  "The arms differ in more than the named element, so compare them as full ads only.")
+        credit = ("The design holds " + ", ".join(isolation_dims(patterns)) + " fixed, so the difference can be "
+                  "credited to the changed element." if isolates else
+                  "The arms are not shown to differ only in the named element"
+                  + (f" ({', '.join(missing_dims)} not stated as held fixed)" if missing_dims else "")
+                  + ", so compare them as full ads only.") + lang_note
         comps.append({
             "status": "analyzed", "comparison_id": cid,
             "arms": list(by_arm), "varied": varied, "held_fixed": held,
@@ -134,8 +158,43 @@ def analyze_comparisons(ev: Evidence, ctx: RunContext) -> tuple[list[dict], list
     return comps, refs
 
 
+def isolation_dims(patterns: dict[str, Any]) -> list[str]:
+    """Dimension names that must be held fixed (config patterns.isolation_required; list or table form)."""
+    req = patterns.get("isolation_required", {})
+    return list(req) if isinstance(req, dict) else list(req)
+
+
+def isolation(held: Sequence[str], raw_held: Sequence[str | None], patterns: dict[str, Any]) -> tuple[bool, list[str]]:
+    """(isolates, dimensions not stated as held fixed).
+
+    A dimension counts as held when any of its configured words appears in the parsed held-fixed
+    list or in a raw held-fixed sentence that does not say something differed (isolation_negations).
+    """
+    req = patterns.get("isolation_required", {})
+    words = req if isinstance(req, dict) else {w: [w] for w in req}
+    if not words:
+        return False, []
+    neg = [re.compile(p) for p in patterns.get("isolation_negations", [])]
+    sentences = [x for t in raw_held for x in re.split(r"(?<=[.;])\s+", t or "")]
+    text = " ".join(list(held) + [x for x in sentences if not any(n.search(x) for n in neg)]).lower()
+    missing = [dim for dim, ws in words.items()
+               if not any(re.search(r"(?<![a-z])" + re.escape(w.lower()) + r"(?![a-z])", text) for w in ws)]
+    return not missing, missing
+
+
+def is_language_comparison(varied: Sequence[str], changed: Sequence[str | None], language: dict[str, Any]) -> bool:
+    """True if the varied element (or the changed-element text) names the language."""
+    pats = [re.compile(p) for p in language.get("element_patterns", [])]
+    return any(p.search(t or "") for p in pats for t in list(varied) + list(changed))
+
+
 def find_segment_idea(ev: Evidence, ad_ids: Sequence[str]) -> SegmentIdea | None:
-    """Best later video segment (CTA clicks per 100 starts) beating the opening, for given ads."""
+    """Best later video segment that beats the opening, for the given ads.
+
+    Ranking basis per delivery: qualifying outcomes per start when every visible segment
+    reports outcomes ("outcomes"); otherwise CTA clicks per 100 starts, labelled "hint".
+    Across deliveries an outcome-based idea always wins over a hint-based one.
+    """
     best: SegmentIdea | None = None
     for sid in ev.deliveries:
         for d in ev.deliveries[sid]:
@@ -144,14 +203,40 @@ def find_segment_idea(ev: Evidence, ad_ids: Sequence[str]) -> SegmentIdea | None
             segs = [s for s in visible_segments(ev.store, d.id, ev.request.cutoff) if s.start_count]
             if len(segs) < 2:
                 continue
-            rate = lambda s: 100.0 * (s.cta_clicks or 0) / s.start_count  # noqa: E731
-            opening = segs[0]
-            top = max(segs[1:], key=lambda s: (rate(s), -s.start_ms))
-            if rate(top) > rate(opening) and (best is None or rate(top) > best.best_rate):
-                best = SegmentIdea(d.ad, d.id, top.id, opening.id,
-                                   f"{ms_to_clock(top.start_ms)}–{ms_to_clock(top.end_ms)}",
-                                   rate(top), rate(opening), top.cta_clicks or 0, top.start_count)
+            by_outcomes = all(s.outcomes is not None for s in segs)
+            basis = "outcomes" if by_outcomes else "hint"
+
+            def count(s):  # noqa: ANN001, ANN202
+                return (s.outcomes or 0) if by_outcomes else (s.cta_clicks or 0)
+
+            def rate(s):  # noqa: ANN001, ANN202
+                return (1.0 if by_outcomes else 100.0) * count(s) / s.start_count
+
+            opening = min(segs, key=lambda s: (s.start_ms, s.order))
+            later = [s for s in segs if s is not opening]
+            top = max(later, key=lambda s: (rate(s), -s.start_ms))
+            if rate(top) <= rate(opening):
+                continue
+            cand = SegmentIdea(d.ad, d.id, top.id, opening.id,
+                               f"{ms_to_clock(top.start_ms)}–{ms_to_clock(top.end_ms)}",
+                               f"{ms_to_clock(opening.start_ms)}–{ms_to_clock(opening.end_ms)}",
+                               basis, rate(top), rate(opening), count(top), top.start_count,
+                               count(opening), opening.start_count,
+                               top.start_ms, top.end_ms, opening.start_ms, opening.end_ms)
+            if best is None or (cand.basis == "outcomes", cand.best_rate) > (best.basis == "outcomes", best.best_rate):
+                best = cand
     return best
+
+
+def segment_idea_text(idea: SegmentIdea) -> str:
+    """Factual comparison of the chosen segment and the opening, with both windows and the basis label."""
+    if idea.basis == "outcomes":
+        return (f"the {idea.reference} segment had {idea.best_count} qualifying outcomes on {idea.best_starts} starts "
+                f"({idea.best_rate:.4f} per start) versus {idea.opening_count} on {idea.opening_starts} "
+                f"({idea.opening_rate:.4f} per start) in the opening {idea.opening_reference}")
+    return (f"hint (CTA clicks, not outcomes): the {idea.reference} segment drew {idea.best_count} CTA clicks on "
+            f"{idea.best_starts} starts ({idea.best_rate:.2f} per 100) versus {idea.opening_count} on "
+            f"{idea.opening_starts} ({idea.opening_rate:.2f} per 100) in the opening {idea.opening_reference}")
 
 
 # Prose for the proposed-test decision rule (narration text, not a contract value).
@@ -169,7 +254,7 @@ def propose_test(ev: Evidence, terms: Terms, base_ad: str | None, alt_ad: str | 
     """Design one proposed A/B test with decision rule and feasibility fields."""
     req = ev.request
     if idea is not None:
-        arms = ["current opening", f"cut opening with {idea.reference}"]
+        arms = [f"current opening {idea.opening_reference}", f"cut opening with {idea.reference}"]
         varied = ["opening scene"]
     elif terms.wants_creative and base_ad:
         arms = [f"{base_ad} current copy", f"{base_ad} revised copy line"]

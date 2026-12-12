@@ -79,6 +79,11 @@ class Scope:
     cap: Cap
     label_values: tuple[str, ...] = ()
     order: int = 0
+    attributes: tuple[tuple[str, str | None], ...] = ()  # (column, value) from entities.scope.attribute_columns
+
+    def attr(self, name: str) -> str | None:
+        """Value of a declared scope attribute (None if absent or not declared)."""
+        return dict(self.attributes).get(name)
 
     def label(self) -> str:
         """Human-readable descriptor from the configured label columns."""
@@ -176,6 +181,7 @@ class Segment:
     cta_clicks: int | None
     reported_on: date
     order: int = 0
+    outcomes: int | None = None  # optional: qualifying outcomes per segment (schema field 'outcomes')
 
 
 @dataclass
