@@ -1184,3 +1184,21 @@ def v_parts_conflict_prefer_main(ds: Dataset) -> None:
 
 MORE["parts_conflict_prefer_main"] = ("3.6", "a conflicting part with declared precedence prefer_main",
                                       v_parts_conflict_prefer_main)
+
+
+def v_satisfied_secondary_limit(ds: Dataset) -> None:
+    """An additional guardrail every rate meets (<= 100%): decisions are unchanged."""
+    idc, mc = col(ds, "request", "id"), col(ds, "request", "secondary_metric")
+    for r in ds.rows["request"]:  # each request's own guardrail metric, restated as an always-met extra limit
+        ds.cfg.setdefault("constraints", []).append({"kind": "secondary_limit", "request": r[idc], "metric": r[mc],
+                                                     "op": "le", "limit": 100})
+    # candidates already blocked by a pending own secondary now also name the extra guardrail in the
+    # rationale; allocations, metrics, comparisons and evidence must still match exactly
+    ds.ignore = {"rationale"}
+
+
+MORE["satisfied_secondary_limit"] = ("24.4", "an extra secondary_limit every candidate meets", v_satisfied_secondary_limit)
+NEGATIVES["neg_secondary_limit_op"] = ("24.5", "a secondary_limit with an unknown operator",
+                                       _cfg(lambda c: c.setdefault("constraints", []).append(
+                                           {"kind": "secondary_limit", "metric": "x", "op": "about", "limit": 5})),
+                                       "must be le, ge, lt or gt")

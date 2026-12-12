@@ -360,7 +360,8 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
     constraints = []
     known = schema.load_schema()["enums"]["constraint_kind"]
     need = {"min_spend": ("amount",), "exclusive": ("members",), "requires": ("ad", "needs"),
-            "min_outcomes": ("n",), "max_test_budget": ("amount",), "test_deadline": ()}
+            "min_outcomes": ("n",), "max_test_budget": ("amount",), "test_deadline": (),
+            "secondary_limit": ("metric", "op", "limit")}
     for i, c in enumerate(raw.get("constraints", [])):
         kind = c.get("kind")
         if kind not in known:
@@ -369,6 +370,13 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
         for k in need[kind]:
             if k not in c:
                 errs.append(f"missing config: constraints[{i}].{k} (kind {kind})")
+        if kind == "secondary_limit" and all(k in c for k in need[kind]):
+            if c["op"] not in ("le", "ge", "lt", "gt"):
+                errs.append(f"constraints[{i}].op: {c['op']!r} must be le, ge, lt or gt")
+            if not isinstance(c["limit"], (int, float)) or not 0 <= c["limit"] <= 100:
+                errs.append(f"constraints[{i}].limit: a percent between 0 and 100")
+            if c["metric"] not in raw.get("metrics", {}):
+                errs.append(f"constraints[{i}].metric: {c['metric']!r} is not declared under [metrics]")
         if "unit" in c and c["unit"] not in schema.unit_factors("money"):
             errs.append(f"constraints[{i}].unit: unknown money unit {c['unit']!r}")
         constraints.append(dict(c))

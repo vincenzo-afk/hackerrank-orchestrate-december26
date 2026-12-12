@@ -155,7 +155,8 @@
    "requires": "ad is funded only if every ad in needs is funded",
    "min_outcomes": "an ad needs at least n confirmed qualifying outcomes to be funded",
    "max_test_budget": "a proposed test may cost at most amount",
-   "test_deadline": "a proposed test must deliver a result by the request deadline"
+   "test_deadline": "a proposed test must deliver a result by the request deadline",
+   "secondary_limit": "an additional guardrail: an ad is fundable only if its pooled rate of metric meets op limit (percent); pending or missing evidence blocks"
   }
  },
  "entities": {

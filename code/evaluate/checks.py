@@ -44,6 +44,22 @@ def latest(snaps: list[Any], cutoff) -> Any | None:
     return max(vis, key=lambda s: (s.reported_on, s.order)) if vis else None
 
 
+def _extra_rate(store: Store, req: Request, scope_id: str, ad_id: str, metric: str, grain: str) -> float | None:
+    """Independent pooled rate (percent) of ``metric`` for (scope, ad); None unless every delivery is confirmed."""
+    dels = [d for d in store.deliveries_by_scope.get(scope_id, []) if d.ad == ad_id
+            and (d.date is None or d.date <= req.cutoff)]
+    num = den = 0
+    for d in dels:
+        ss = [s for s in store.secondaries_by_delivery.get(d.id, []) if s.metric == metric
+              and s.status != "excluded" and s.reported_on <= req.cutoff]
+        use = ss if grain == "incremental" else [x for x in [latest(ss, req.cutoff)] if x is not None]
+        if not use or not all(_confirmed(x, x.numerator, req.cutoff) for x in use):
+            return None
+        num += sum(x.numerator for x in use)
+        den += sum(x.denominator or 0 for x in use)
+    return 100.0 * num / den if dels and den else None
+
+
 def _grains(cfg: Config) -> tuple[str, str]:
     sem = cfg.raw.get("semantics", {})
     return (str(sem.get("outcome", {}).get("grain", "snapshot")), str(sem.get("secondary", {}).get("grain", "snapshot")))
@@ -411,6 +427,15 @@ def check_constraints(res: CaseResult, cfg: Config, store: Store, req: Request, 
     for c in constraints_for(cfg, rid, "requires"):
         if c["ad"] in amounts and not set(c["needs"]) <= set(amounts):
             res.decision.append(f"{c['ad']} is funded but requires {sorted(set(c['needs']) - set(amounts))}")
+    for c in constraints_for(cfg, rid, "secondary_limit"):
+        for a in allocs:
+            sid = (a.get("scope") or {}).get("scope_id")
+            rate = _extra_rate(store, req, sid, a.get("ad_variant_id"), c["metric"], _grains(cfg)[1])
+            ok = rate is not None and {"le": rate <= c["limit"], "ge": rate >= c["limit"], "lt": rate < c["limit"],
+                                       "gt": rate > c["limit"]}[c["op"]]
+            if not ok:
+                res.decision.append(f"{a.get('ad_variant_id')}@{sid}: funded but secondary_limit {c['metric']} "
+                                    f"{c['op']} {c['limit']} is not met (recomputed rate {rate})")
     for c in constraints_for(cfg, rid, "min_outcomes"):
         for a in allocs:
             sid = (a.get("scope") or {}).get("scope_id")

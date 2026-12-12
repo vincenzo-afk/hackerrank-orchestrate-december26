@@ -254,7 +254,7 @@ Declared per entity under `[entities.<entity>]`. An unknown option stops at conf
 - **stage**: `outcome` — qualifying outcome counts; `funnel` — intermediate funnel counts; never used as the primary
 - **comparison_status**: `analyzed` — completed comparison; `proposed` — future test design
 - **comparison_input_status**: `completed` — finished comparison; analyzed; `proposed` — a planned comparison in the input; cited, never analyzed
-- **constraint_kind**: `min_spend` — a funded ad gets at least amount, or nothing; `exclusive` — at most one of members is funded; `requires` — ad is funded only if every ad in needs is funded; `min_outcomes` — an ad needs at least n confirmed qualifying outcomes to be funded; `max_test_budget` — a proposed test may cost at most amount; `test_deadline` — a proposed test must deliver a result by the request deadline
+- **constraint_kind**: `min_spend` — a funded ad gets at least amount, or nothing; `exclusive` — at most one of members is funded; `requires` — ad is funded only if every ad in needs is funded; `min_outcomes` — an ad needs at least n confirmed qualifying outcomes to be funded; `max_test_budget` — a proposed test may cost at most amount; `test_deadline` — a proposed test must deliver a result by the request deadline; `secondary_limit` — an additional guardrail: an ad is fundable only if its pooled rate of metric meets op limit (percent); pending or missing evidence blocks
 
 ## Config sections
 

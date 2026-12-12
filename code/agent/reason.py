@@ -13,11 +13,11 @@ from .compare import analyze_comparisons, find_segment_idea, propose_test
 from .creative import brief_entry, gather, make_brief, recommend
 from .vision import VisionClient, usable
 from .context import RunContext
-from .metrics import Pooled, effective_kind, primary_unit, fmt_primary, meets_limit, pool, primary_value
+from .metrics import Pooled, worst_status, effective_kind, primary_unit, fmt_primary, meets_limit, pool, primary_value
 from .model import Ad, Scope, by_order
 from .question import Terms, extract_terms
 from .retrieve import Evidence, active_limits, visible_limit_texts
-from .vocab import CapKind, MetricKind
+from .vocab import CapKind, MetricKind, Op
 
 
 class Blocker(str, Enum):
@@ -34,6 +34,7 @@ class Blocker(str, Enum):
     NO_ROOM = "no spend room"
     TOO_FEW_OUTCOMES = "fewer confirmed outcomes than constraints.min_outcomes"
     VALUE_NOT_POSITIVE = "net value per $ at or below policy.min_net_value_per_usd"
+    EXTRA_SECONDARY = "an additional secondary limit (constraints.secondary_limit) is missed or not confirmed"
 
 
 OUTCOME_BLOCKER = {"pending": Blocker.OUTCOME_PENDING, "unavailable": Blocker.OUTCOME_UNAVAILABLE}
@@ -56,6 +57,7 @@ class Candidate:
     limit_ids: list[str]
     indivisible: float | None
     blockers: list[Blocker] = field(default_factory=list)
+    extra_limits: list[dict[str, Any]] = field(default_factory=list)  # constraints.secondary_limit results
 
     @property
     def fundable(self) -> bool:
@@ -149,8 +151,27 @@ def build_candidates(ev: Evidence, terms: Terms, ctx: RunContext) -> list[Candid
             for con in ctx.constraints_for(req.id, "min_outcomes"):
                 if p.outcome_status == "confirmed" and (p.outcomes or 0) < int(con["n"]):
                     c.blockers.append(Blocker.TOO_FEW_OUTCOMES)
+            for con in ctx.constraints_for(req.id, "secondary_limit"):
+                res = extra_limit(store, req, by_ad[ad.id], con, ctx)
+                c.extra_limits.append(res)
+                if not res["meets"] and Blocker.EXTRA_SECONDARY not in c.blockers:
+                    c.blockers.append(Blocker.EXTRA_SECONDARY)
             out.append(c)
     return out
+
+
+def extra_limit(store: Any, req: Any, dels: list, con: dict[str, Any], ctx: RunContext) -> dict[str, Any]:
+    """Pooled rate of an additional secondary metric for one candidate; pending or missing never passes."""
+    from .retrieve import secondary_state
+    states = [secondary_state(store, d.id, con["metric"], req.cutoff, ctx.rules, ctx.grains[1]) for d in dels]
+    ids = [i for s in states if s.report_id for i in (s.report_ids or (s.report_id,))]
+    status = worst_status([s.status for s in states]) if states else ctx.rules["no_snapshot"]
+    num = sum(s.numerator or 0 for s in states)
+    den = sum(s.denominator or 0 for s in states)
+    rate = 100.0 * num / den if status == "confirmed" and den else None
+    meets = rate is not None and Op(con["op"]).holds(rate, float(con["limit"]))
+    return {"metric": con["metric"], "op": con["op"], "limit": float(con["limit"]), "status": status,
+            "rate": None if rate is None else round(rate, 4), "meets": meets, "evidence": ids}
 
 
 def _greedy(ranked: list[Candidate], budget: float, step: float, floor: float, exclusive: list[set[str]],
@@ -450,6 +471,8 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
         evidence = list(dict.fromkeys(c.pooled.outcome_ids + c.pooled.sec_ids + c.limit_ids))
         base = {"ad": c.ad.id, "scope": c.scope.id, "primary": c.primary, "rank_score": c.rank,
                 "secondary": c.rate, "meets_limit": c.meets, "evidence": evidence}
+        if c.extra_limits:
+            base["extra_secondary_limits"] = c.extra_limits
         if key in funded_amt:
             amt, why = funded_amt[key]
             decisions.append(base | {"decision": "fund", "amount": amt, "rank_position": rank_pos[id(c)],
