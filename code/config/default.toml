@@ -404,6 +404,11 @@ max_tokens = 600
 # false: budget may be held without a proposed test when no test would change the decision
 # (docs/DECISIONS.md). true: every held budget must come with a proposed test.
 hold_requires_test = false
+# Value objectives: a placement is fundable only if its net value per $ is above this (0 = must not lose money).
+min_net_value_per_usd = 0.0
+# With an indivisible cap the fill is a 0/1 knapsack; up to this many fundable candidates are searched
+# exhaustively (every ordered subset) and the highest-yield combination wins over the greedy fill.
+exhaustive_max_candidates = 6
 
 [benchmarks]
 # Peer results are benchmarks only and never a basis for allocation. A peer is used

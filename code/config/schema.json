@@ -1364,6 +1364,14 @@
   "language.scripts": {
    "type": "table language-tag prefix -> list of Unicode script name prefixes",
    "required": true
+  },
+  "policy.min_net_value_per_usd": {
+   "type": "number (USD of net value per USD spent)",
+   "required": true
+  },
+  "policy.exhaustive_max_candidates": {
+   "type": "int (0 disables the exhaustive search)",
+   "required": true
   }
  },
  "output": {

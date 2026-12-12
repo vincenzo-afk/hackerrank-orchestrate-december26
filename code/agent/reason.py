@@ -12,7 +12,7 @@ from .compare import analyze_comparisons, find_segment_idea, propose_test
 from .creative import brief_entry, gather, make_brief, recommend
 from .vision import VisionClient, usable
 from .context import RunContext
-from .metrics import Pooled, primary_unit, fmt_primary, meets_limit, pool, primary_value
+from .metrics import Pooled, effective_kind, primary_unit, fmt_primary, meets_limit, pool, primary_value
 from .model import Ad, Scope, by_order
 from .question import Terms, extract_terms
 from .retrieve import Evidence, active_limits, visible_limit_texts
@@ -32,6 +32,7 @@ class Blocker(str, Enum):
     SECONDARY_MISSES = "secondary misses limit"
     NO_ROOM = "no spend room"
     TOO_FEW_OUTCOMES = "fewer confirmed outcomes than constraints.min_outcomes"
+    VALUE_NOT_POSITIVE = "net value per $ at or below policy.min_net_value_per_usd"
 
 
 OUTCOME_BLOCKER = {"pending": Blocker.OUTCOME_PENDING, "unavailable": Blocker.OUTCOME_UNAVAILABLE}
@@ -135,6 +136,9 @@ def build_candidates(ev: Evidence, terms: Terms, ctx: RunContext) -> list[Candid
                 c.blockers.append(OUTCOME_BLOCKER[p.outcome_status])
             elif pv is None or rank is None:
                 c.blockers.append(Blocker.PRIMARY_UNDEFINED)
+            elif effective_kind(req.objective_kind, ctx.metric_spec(req.objective)) is MetricKind.VALUE \
+                    and rank <= float(ctx.policy.get("min_net_value_per_usd", 0.0)):
+                c.blockers.append(Blocker.VALUE_NOT_POSITIVE)
             if p.sec_status != "confirmed":
                 c.blockers.append(SECONDARY_BLOCKER[p.sec_status])
             elif ok is False:
@@ -202,8 +206,8 @@ def allocate(cands: list[Candidate], budget: float, step: float = 1.0, ctx: RunC
 
 
 def allocate_explained(cands: list[Candidate], budget: float, step: float = 1.0, ctx: RunContext | None = None,
-                       request_id: str = "", notes: dict[tuple[str, str], str] | None = None
-                       ) -> list[tuple[Candidate, float, str]]:
+                       request_id: str = "", notes: dict[tuple[str, str], str] | None = None,
+                       cost_kind: bool = False) -> list[tuple[Candidate, float, str]]:
     """:func:`allocate` plus, per allocation, what bounded its amount (budget, scope cap, ad limit, step, ...)."""
     notes = {} if notes is None else notes
     ranked = sorted((c for c in cands if c.fundable),
@@ -218,18 +222,59 @@ def allocate_explained(cands: list[Candidate], budget: float, step: float = 1.0,
         funded = {c.ad.id for c, _, _ in out}
         newly = {ad for ad, needs in requires if ad in funded and not needs <= funded}
         if not newly:
-            return out
+            break
         banned |= newly
+    limit = int(ctx.policy.get("exhaustive_max_candidates", 0)) if ctx else 0
+    if any(c.indivisible is not None for c in ranked) and 0 < len(ranked) <= limit:
+        out = _best_ordering(ranked, out, budget, step, floor, exclusive, requires, cost_kind, notes)
+    return out
 
 
-def metric_entry(c: Candidate, ev: Evidence, spec: dict | None = None) -> dict[str, Any]:
-    """decision_metrics entry for one candidate, in internal keys, words and units."""
+def _yield(out: list[tuple[Candidate, float, str]], cost_kind: bool) -> float:
+    """Expected primary yield: outcomes bought (amount / cost) for cost metrics, else amount x per-$ score."""
+    return sum(a * ((1.0 / c.primary if c.primary else 0.0) if cost_kind else (c.rank or 0.0)) for c, a, _ in out)
+
+
+def _best_ordering(ranked, greedy_out, budget, step, floor, exclusive, requires, cost_kind, notes):  # noqa: ANN001
+    """Indivisible caps make the fill a 0/1 knapsack: try every ordered subset (small n) with the same capped
+    fill and constraints; keep the greedy result unless another strictly yields more."""
+    import itertools
+    best, best_y = greedy_out, _yield(greedy_out, cost_kind)
+    for k in range(1, len(ranked) + 1):
+        for perm in itertools.permutations(ranked, k):
+            out = _greedy(list(perm), budget, step, floor, exclusive, set(), {})
+            funded = {c.ad.id for c, _, _ in out}
+            if any(ad in funded and not needs <= funded for ad, needs in requires):
+                continue
+            y = _yield(out, cost_kind)
+            if y > best_y + 1e-9:
+                best, best_y = out, y
+    if best is not greedy_out:
+        chosen = {(c.scope.id, c.ad.id) for c, _, _ in best}
+        for c in ranked:
+            if (c.scope.id, c.ad.id) not in chosen:
+                notes[(c.scope.id, c.ad.id)] = ("indivisible caps: a different combination yields more primary "
+                                                "outcomes within the budget")
+        best = [(c, a, "indivisible amount" if c.indivisible is not None else w) for c, a, w in best]
+    return best
+
+
+def metric_entry(c: Candidate, ev: Evidence, spec: dict | None = None,
+                 zero_status: str = "unavailable") -> dict[str, Any]:
+    """decision_metrics entry for one candidate, in internal keys, words and units.
+
+    A settled outcome count whose primary value is undefined (e.g. cost per outcome with zero
+    outcomes: a zero denominator) is reported with ``status_rule.zero_denominator``, never as
+    confirmed with a null value."""
     req = ev.request
+    p_status = c.pooled.outcome_status
+    if p_status == "confirmed" and c.primary is None:
+        p_status = zero_status
     return {
         "ad_variant_id": c.ad.id, "scope": {"scope_id": c.scope.id},
         "primary": {"name": req.objective,
                     "value": None if c.primary is None else round(c.primary, 2),
-                    "unit": primary_unit(req.objective_kind, spec), "status": c.pooled.outcome_status},
+                    "unit": primary_unit(req.objective_kind, spec), "status": p_status},
         "secondary": {"name": req.secondary_metric,
                       "value": None if c.rate is None else round(c.rate, 2),
                       "unit": "rate", "status": c.pooled.sec_status,
@@ -279,7 +324,8 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
     terms = extract_terms(req.question, req.id, limit_texts, patterns, known_ads, req.cutoff)
     cands = build_candidates(ev, terms, ctx)
     skip_notes: dict[tuple[str, str], str] = {}
-    explained = allocate_explained(cands, req.budget, ctx.allocation_step, ctx, req.id, skip_notes)
+    explained = allocate_explained(cands, req.budget, ctx.allocation_step, ctx, req.id, skip_notes,
+                                   effective_kind(req.objective_kind, ctx.metric_spec(req.objective)) is MetricKind.COST)
     picks = [(c, a) for c, a, _ in explained]
     allocated = sum(a for _, a in picks)
     unallocated = round(req.budget - allocated, 2)
@@ -289,7 +335,7 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
     funded_keys = {(c.scope.id, c.ad.id) for c, _ in picks}
     ordered = sorted(cands, key=lambda c: ((c.scope.id, c.ad.id) not in funded_keys,
                                            not c.scope.eligible, c.scope.order, c.ad.order))
-    metrics = [metric_entry(c, ev, ctx.metric_spec(req.objective)) for c in ordered]
+    metrics = [metric_entry(c, ev, ctx.metric_spec(req.objective), ctx.rules["zero_denominator"]) for c in ordered]
 
     refs: list[dict[str, str]] = [{"source_id": req.id, "detail": (
         f"Budget ${req.budget:g}; objective {req.objective}; {req.secondary_metric} {ctx.op(req.secondary_op)} "
@@ -365,6 +411,16 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
     skipped = [c for c in cands if not c.fundable and c.scope.eligible][:3]
     for c in skipped:
         bits.append(f"Not {c.ad.id} in {c.scope.label()}: {', '.join(b.value for b in c.blockers)}.")
+    same_ad: dict[str, list[Candidate]] = {}
+    for c in cands:
+        if c.scope.eligible and c.ad.is_client and c.primary is not None and c.pooled.outcome_status == "confirmed":
+            same_ad.setdefault(c.ad.id, []).append(c)
+    for ad_id, cs in list(same_ad.items())[:2]:
+        if len(cs) > 1:
+            spec = ctx.metric_spec(req.objective)
+            bits.append(f"{ad_id} ran in " + " and ".join(
+                f"{c.scope.label()} ({fmt_primary(req.objective_kind, c.primary, spec)})" for c in cs[:2])
+                + "; same ad in two regions, reported side by side; the difference is not credited to a creative element.")
     if not picks:
         bits.append("No eligible ad has settled results that meet the limit, so spend is held.")
     if unallocated > 0:

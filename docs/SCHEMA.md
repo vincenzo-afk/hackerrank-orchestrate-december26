@@ -351,6 +351,8 @@ Declared per entity under `[entities.<entity>]`. An unknown option stops at conf
 | `language.scope_attribute` | scope attribute holding the audience language tag | True |  |
 | `language.element_patterns` | regexes that mark a comparison's varied element as language | True |  |
 | `language.scripts` | table language-tag prefix -> list of Unicode script name prefixes | True |  |
+| `policy.min_net_value_per_usd` | number (USD of net value per USD spent) | True |  |
+| `policy.exhaustive_max_candidates` | int (0 disables the exhaustive search) | True |  |
 
 ## Output contract
 

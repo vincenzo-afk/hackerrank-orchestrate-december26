@@ -231,3 +231,36 @@ def test_brief_rejects_number_not_in_evidence():
 def test_brief_rejects_wrong_keys_or_scene_type():
     assert validate_brief({k: v for k, v in BRIEF.items() if k != "cta"}, {"ad_1"}, "", "image")
     assert validate_brief(BRIEF, {"ad_1"}, "", "video")
+
+
+# ---------------------------------------------------------------- T7 significance path
+def _with_p(store, p):
+    from agent.model import Store as S
+    arms = [replace(a, p_value=p) for a in store.arms]
+    return S(store.requests, store.briefs, store.ads, store.scopes, store.deliveries, store.outcomes,
+             store.secondaries, store.limits, arms, store.segments)
+
+
+def _first_finding(st, ctx):
+    from agent.compare import analyze_comparisons
+    from agent.retrieve import evidence_for
+    arm = st.arms[0]
+    req = st.requests[st.scopes[st.deliveries[arm.delivery].scope].request]
+    comps, _ = analyze_comparisons(evidence_for(st, req), ctx)
+    return comps[0]["finding"]
+
+
+def test_significant_comparison_names_a_winner(store, ctx):
+    f = _first_finding(_with_p(store, 0.01), replace(ctx, min_significance=0.05))
+    assert "arm_2 wins on the primary metric" in f
+
+
+def test_not_significant_comparison_names_no_winner(store, ctx):
+    f = _first_finding(_with_p(store, 0.2), replace(ctx, min_significance=0.05))
+    assert "wins on the primary metric" not in f
+    assert "not significant at the configured level 0.05 (p = 0.2)" in f
+
+
+def test_missing_p_value_with_threshold_names_no_winner(store, ctx):
+    f = _first_finding(_with_p(store, None), replace(ctx, min_significance=0.05))
+    assert "wins on the primary metric" not in f and "No p-value is reported" in f
