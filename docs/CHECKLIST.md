@@ -182,12 +182,34 @@ All N/A by Rule 6. Outputs report historical results, and rationales avoid causa
 - The significance check used the minimum p-value over arms without correction. The CSV wording is unchanged; the corrected pairwise statistics are in the trace (Phase 6).
 - `tools/variants.py` and `variants_more.py` share helpers by import, not by copying.
 
+## Round 2: the six prioritized issues (2026-12-13)
+
+| Issue | Status | Where |
+| --- | --- | --- |
+| 1. Incremental and cumulative data | IMPLEMENTED | `[semantics]` grain `incremental` (every visible report adds; any pending increment makes the delivery pending) or `cumulative` (latest running total). Implemented in `retrieve.outcome_state`/`secondary_state`, `metrics.pool`, the independent `evaluate/checks.recompute` and `integrity`; `tests/test_incremental_grain.py`. |
+| 2. Multiple secondary constraints | IMPLEMENTED (backward compatible) | `[[constraints]]` kind `secondary_limit` (metric, op, limit, optional request). Blocks with `EXTRA_SECONDARY`; per-candidate results in the trace (`extra_secondary_limits`); re-checked by the evaluator (`_extra_rate`). Output columns unchanged. `tests/test_secondary_limits.py`; fuzz `satisfied_secondary_limit`, `neg_secondary_limit_op`. |
+| 3. Duplicate-delivery identity | IMPLEMENTED | `quality.delivery_identity` declares which fields identify a run; include `id` to trust ids (repeats become info `repeated_delivery_values`). |
+| 4. Source reconciliation | IMPLEMENTED for part files | `parts[].on_conflict = error | prefer_main | prefer_part`. Every resolved conflict is reported as `source_conflict_resolved`, with both values, files and rows. Fuzz `parts_conflict_prefer_main`, `test_declared_precedence_is_reported_with_both_values`. Shards and other overlaps still stop on duplicate ids. |
+| 5. The 166 definition changes | INVESTIGATED | 61 differ only by definitions already excluded by `patterns.exclude_definition`. The other 105 change from no definition to "Final ..." / "Signed ..." restatements within one delivery. Now `definition_restatement` (info); any other change is `definition_change` (warning). |
+| 6. The 105 declining series | INVESTIGATED | They are exactly the 105 restatement series above. Where the text states its arithmetic, the new count matches (90 − 7 = 83). Latest-wins is applied only when the later definition matches `quality.restatement_patterns` (`restated_snapshot`, info); an unexplained decrease is now an error (`snapshot_decrease`). |
+
+## Round 2: additional items
+
+| Area | Status | What exists |
+| --- | --- | --- |
+| Reproducibility (7) | IMPLEMENTED | `agent/manifest.py`: deterministic `run_id`; config, input, cache and code hashes; schema, policy and semantics versions; output and trace hashes. `evaluation/run_manifest.json` is written on every run; `python code/main.py verify` re-runs and names every difference, including nondeterminism. |
+| Decision robustness (5) | PARTIAL | Exact ties: declared `policy.tie_break` and a `tie` trace decision. The reference has 31 tie requests, and 14 would change under `id_order`. Under `id_order`, reversed ad file order changes no decision (`test_id_order_tie_break_is_independent_of_file_order`). Blockers and skip reasons were already traced. Sensitivity reports and single-source dependence: MISSING. |
+| Diagnostics (9) | PARTIAL | Data-quality findings carry stable codes, severity, file and ids. Config, contract (data), integrity and plan errors are separate exception types with separate exit codes. Codes for contract errors: MISSING (they are text). |
+| Advanced validation (3) | PARTIAL | numerator > denominator, negative money, aggregate sums, unknown words, ranges via units. Missing periods, volume jumps, rounding drift: MISSING. |
+| Security (8) | PARTIAL | Stdlib only (no dependency to scan); SQLite identifiers come only from the config and are double-quoted, but a quote inside a configured name is not escaped (hardening MISSING); cell size limit (`run.max_cell_bytes`); memory guard; packaging secret scan; API keys only from the environment. A path-traversal guard for configured paths: MISSING (paths are trusted config). |
+| Schema evolution (1), cross-dataset (2), metric versioning (4), streaming/parallel/millions of rows (6), new synthetic business domains (10) | MISSING (postponed) | Contract drift is caught as header and type problems at load. There is no comparison against a previous dataset version, no streaming ingestion, and the largest tested size is 50,000 adversarial rows (`test_perf_adversarial_50000`). |
+
 ## Postponed on purpose, and known limits
 
-- **Several secondary constraints per request.** The request schema and output carry one secondary metric. Supporting more changes the output contract.
+- **Extra secondary limits in the output.** `secondary_limit` constraints are enforced and traced, but `decision_metrics_json` still reports only the request's own secondary metric (output contract unchanged).
 - **Primary-metric significance.** Outcomes per dollar is not a proportion, and no distribution is declared for it, so `experiment_stats` tests only the binomial secondary metric. The primary comparison stays the recomputed rule.
 - **Whether a randomized split was clean.** Arms that share a scope are listed as `shared_scopes` without a verdict, because the assignment method is only given in free text.
-- **Incremental or cumulative-sum data.** `[semantics]` can declare it, but the engine implements only `snapshot` / `latest_then_sum` and `ratio_of_sums`. Other declarations stop the run instead of being guessed. `metric_engine` has the ops, so adding them means changing `metrics.pool` and adding tests.
-- **Duplicate-delivery check.** It uses (scope, ad, date, spend). Two real flights with identical values would be stopped as an error. Set the severity to `warning` in config if such data is expected; the report still lists them.
+- **Pre-aggregated totals as a grain.** Declaring grain `aggregate` still stops the run. The `aggregate` entity option separates total rows instead.
+- **Tie-break default.** `source_order` is kept so the published output does not change; 14 reference decisions depend on it.
 - **Outliers, source reliability, attribution models, forecasting, diminishing returns, audio.** N/A by the HARD RULES (no declared model or validated tool).
 - **Relationship discovery in `suggest_config`.** It uses value containment, which is evidence, not proof. Every suggestion still needs review.
