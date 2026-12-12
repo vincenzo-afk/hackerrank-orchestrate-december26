@@ -1,30 +1,23 @@
-"""Source readers. Every reader returns ``list[dict[str, Any]]`` rows."""
+"""Source adapters. Importing this package registers every adapter module in it."""
 from __future__ import annotations
 
-from typing import Any, Callable
+import importlib
+import pkgutil
+from typing import Any
 
-from .base import SourceError
-from .csv_source import read_csv
-from .http_source import read_http
-from .json_source import read_json
-from .markdown_source import read_markdown_dir
-from .sqlite_source import read_sqlite
+from .base import REGISTRY, Rows, SourceError, register
 
-READERS: dict[str, Callable[..., list[dict[str, Any]]]] = {
-    "csv": read_csv,
-    "sqlite": read_sqlite,
-    "json": read_json,
-    "http": read_http,
-    "markdown_dir": read_markdown_dir,
-}
+for _m in sorted(pkgutil.iter_modules(__path__), key=lambda m: m.name):
+    if _m.name != "base":
+        importlib.import_module(f"{__name__}.{_m.name}")
 
 
 def read_source(kind: str, location: str, table: str | None = None,
                 options: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-    """Dispatch to the reader registered for ``kind``; fail loudly if unknown."""
-    if kind not in READERS:
-        raise SourceError(f"unsupported source kind '{kind}' (known: {sorted(READERS)})")
-    return READERS[kind](location, table=table, options=options or {})
+    """Read rows with the adapter registered for ``kind``; unknown kinds fail loudly."""
+    if kind not in REGISTRY:
+        raise SourceError(f"unsupported source kind '{kind}' (registered adapters: {sorted(REGISTRY)})")
+    return REGISTRY[kind](location, table=table, options=options or {})
 
 
-__all__ = ["READERS", "SourceError", "read_source"]
+__all__ = ["REGISTRY", "Rows", "SourceError", "read_source", "register"]
