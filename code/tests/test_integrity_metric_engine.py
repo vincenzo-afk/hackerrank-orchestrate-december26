@@ -171,13 +171,20 @@ def test_mixed_windows_in_one_pool_stop_the_run(store, cfg):
     assert req is not None
 
 
-def test_restated_lower_count_is_a_warning_and_latest_wins(store, cfg):
+def test_unexplained_lower_count_stops_but_declared_restatement_is_info(store, cfg):
     o = next(o for o in store.outcomes.values() if o.count)
     later = dataclasses.replace(o, id=o.id + "_r", count=o.count - 1, reported_on=o.reported_on + timedelta(days=1),
                                 order=o.order + 100000)
     p = integrity.profile(_rebuild(store, outcomes=store.outcomes | {later.id: later}), cfg)
     dec = [f for f in p.findings if f.code == "snapshot_decrease"]
-    assert dec and dec[0].severity == "warning" and dec[0].ids == (o.id, later.id)
+    assert dec and dec[0].severity == "error" and dec[0].ids == (o.id, later.id)
+    with pytest.raises(integrity.IntegrityError):
+        integrity.enforce(p)
+    signed = dataclasses.replace(later, definition="Signed reconciliation replacing the earlier count.")
+    p = integrity.profile(_rebuild(store, outcomes=store.outcomes | {signed.id: signed}), cfg)
+    assert [f.severity for f in p.findings if f.code == "restated_snapshot"] == ["info"]
+    assert [f.code for f in p.findings if f.code in ("definition_restatement", "definition_change")] == [
+        "definition_restatement"]
     assert not p.by_severity("error")
 
 

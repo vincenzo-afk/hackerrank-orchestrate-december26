@@ -1377,6 +1377,10 @@
    "type": "int days (0 = off): age of the latest visible outcome snapshot reported as stale_evidence",
    "required": true
   },
+  "quality.restatement_patterns": {
+   "type": "list of regex: a later outcome snapshot whose definition matches declares it replaces the earlier one",
+   "required": true
+  },
   "quality.severity": {
    "type": "table: every check in agent/integrity.CHECKS -> error | warning | info (error stops the run)",
    "required": true

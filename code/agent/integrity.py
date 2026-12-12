@@ -34,8 +34,11 @@ CHECKS = {
     "duplicate_snapshot_content": "snapshots with identical content under different ids",
     "mixed_windows": "a pooled group combines secondary snapshots measured over different windows",
     "pooling_mismatch": "the declared-semantics recomputation disagrees with the decision engine's pool",
-    "snapshot_decrease": "a later snapshot reports a lower count than an earlier one (a restatement)",
-    "definition_change": "one scope/ad/event pool has snapshots with different measurement definitions",
+    "snapshot_decrease": "a later snapshot reports a lower count without a declared restatement definition "
+                         "(latest-wins is not justified)",
+    "restated_snapshot": "a later snapshot lowers the count and its definition matches quality.restatement_patterns",
+    "definition_change": "one delivery's usable snapshots change measurement definition without a declared restatement",
+    "definition_restatement": "one delivery's usable snapshots change to a definition matching quality.restatement_patterns",
     "out_of_order": "source order disagrees with report date order",
     "future_record": "reported after every request cutoff (never visible)",
     "settles_before_report": "settles_on is before reported_on",
@@ -93,6 +96,8 @@ def profile(store: Store, cfg: Config) -> Profile:
     stale_days = int(q["stale_after_days"])
     ctx = RunContext.from_config(cfg)
     rules, exclude = dict(ctx.rules), ctx.exclude
+    restate = [str(x) for x in q.get("restatement_patterns", [])]
+    snapshot_grain = cfg.raw["semantics"]["outcome"]["grain"] in ("snapshot", "cumulative")
     out = Profile({"request": len(store.requests), "ad": len(store.ads), "scope": len(store.scopes),
                    "delivery": len(store.deliveries), "outcome": len(store.outcomes),
                    "secondary": len(store.secondaries), "ad_limit": len(store.limits),
@@ -117,6 +122,8 @@ def profile(store: Store, cfg: Config) -> Profile:
             for r in rs:
                 by_day[r.reported_on].append(r)
             for day, same in sorted(by_day.items()):
+                if not snapshot_grain and ent == "outcome":
+                    break  # incremental events: several per day are expected and all are summed
                 if len({repr(val(ent, r)) for r in same}) > 1:
                     add("snapshot_tie", ent, [r.id for r in same],
                         f"{key[0]} / {key[1]}: {len(same)} snapshots on {day} disagree; the source order would "
@@ -128,14 +135,15 @@ def profile(store: Store, cfg: Config) -> Profile:
             if any(a.reported_on > b.reported_on for a, b in zip(ordered, ordered[1:])):
                 add("out_of_order", ent, [r.id for r in ordered],
                     f"{key[0]} / {key[1]}: rows are not in report-date order (selection uses the report date)")
-            if ent == "outcome":
-                seq = [r for r in sorted(rs, key=lambda r: (r.reported_on, r.order)) if r.count is not None]
-                drops = [(a, b) for a, b in zip(seq, seq[1:]) if b.count < a.count]
-                if drops:
-                    a, b = drops[0]
-                    add("snapshot_decrease", ent, [a.id, b.id],
-                        f"{key[0]} / {key[1]}: count {a.count} on {a.reported_on} then {b.count} on {b.reported_on}; "
-                        f"the latest snapshot is used as a restatement")
+            if ent == "outcome" and snapshot_grain:
+                seq = [r for r in sorted(rs, key=lambda r: (r.reported_on, r.order))
+                       if r.count is not None and not matches_any(exclude, r.definition)]
+                for a, b in [(a, b) for a, b in zip(seq, seq[1:]) if b.count < a.count]:
+                    ok = matches_any(restate, b.definition)
+                    add("restated_snapshot" if ok else "snapshot_decrease", ent, [a.id, b.id],
+                        f"{key[0]} / {key[1]}: count {a.count} on {a.reported_on} then {b.count} on {b.reported_on}"
+                        + ("; the later report declares a restatement, so it replaces the earlier one" if ok else
+                           f"; definition {str(b.definition)[:60]!r} matches no quality.restatement_patterns entry"))
             for r in rs:
                 if r.settles_on is not None and r.settles_on < r.reported_on:
                     add("settles_before_report", ent, [r.id], f"settles {r.settles_on} before reported {r.reported_on}")
@@ -149,18 +157,17 @@ def profile(store: Store, cfg: Config) -> Profile:
                 f"scope {k[0]}, ad {k[1]}, date {k[2]}, spend {k[3]:g} appear {len(ids)} times; pooling would count "
                 f"the spend and outcomes more than once unless these are distinct runs")
 
-    defs: dict[tuple, set] = defaultdict(set)
-    members: dict[tuple, list[str]] = defaultdict(list)
-    for o in store.outcomes.values():
-        d = store.deliveries.get(o.delivery)
-        if d is not None:
-            defs[(d.scope, d.ad, o.event)].add(o.definition or "")
-            members[(d.scope, d.ad, o.event)].append(o.id)
-    for k in sorted(defs, key=repr):
-        if len(defs[k]) > 1:
-            add("definition_change", "outcome", members[k][:8],
-                f"scope {k[0]}, ad {k[1]}, event {k[2]}: {len(defs[k])} measurement definitions; definitions "
-                f"matching patterns.exclude_definition are excluded, the others are pooled")
+    # definitions that are pooled (not excluded) must not change, unless the change is a declared restatement
+    for key, rs in sorted(series["outcome"].items(), key=lambda kv: repr(kv[0])):
+        seq = [r for r in sorted(rs, key=lambda r: (r.reported_on, r.order)) if not matches_any(exclude, r.definition)]
+        changes = [(a, b) for a, b in zip(seq, seq[1:]) if (a.definition or "") != (b.definition or "")]
+        if not changes:
+            continue
+        unexplained = [(a, b) for a, b in changes if not matches_any(restate, b.definition)]
+        a, b = (unexplained or changes)[0]
+        add("definition_change" if unexplained else "definition_restatement", "outcome", [a.id, b.id],
+            f"{key[0]} / {key[1]}: definition {str(a.definition)[:50]!r} then {str(b.definition)[:50]!r}"
+            + ("" if unexplained else " (declared restatement; the later report replaces the earlier)"))
 
     if store.requests:
         last_cut = max(r.cutoff for r in store.requests.values())

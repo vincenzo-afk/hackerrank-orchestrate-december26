@@ -485,6 +485,11 @@ def _check_model_sections(raw: dict[str, Any], entities: dict[str, Any]) -> list
             elif sev[code] not in SEVERITIES:
                 errs.append(f"quality.severity.{code}: {sev[code]!r} is not one of {', '.join(SEVERITIES)}")
         errs += [f"quality.severity.{c}: unknown check (known: {', '.join(CHECKS)})" for c in sev if c not in CHECKS]
+    for pat in q.get("restatement_patterns", []):
+        try:
+            re.compile(pat)
+        except re.error as exc:
+            errs.append(f"quality.restatement_patterns: invalid regex {pat!r}: {exc}")
     if "stale_after_days" in q and (not isinstance(q["stale_after_days"], int) or q["stale_after_days"] < 0):
         errs.append("quality.stale_after_days must be a non-negative integer")
     if isinstance(raw.get("semantics"), dict):
