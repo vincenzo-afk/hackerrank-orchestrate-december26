@@ -1,6 +1,6 @@
 # Generalization checklist: gap audit
 
-The audit was done on 2026-12-12, before the Phase 2–9 work, by reading the code and its tests. Rows changed by later phases say so in their **Status** cell.
+The audit was done on 2026-12-12, before the Phase 2–9 work, by reading the code and its tests. Rows changed by later phases say so in their **Status** cell, and each was checked against the code and a test after the phase landed. Data-quality checks are codes in `agent/integrity.profile`; `python code/main.py profile` prints them.
 
 Status values:
 - **IMPLEMENTED**: the code exists and a named test exercises it.
@@ -20,14 +20,14 @@ The guiding rule is that the config is the contract. The runtime never guesses a
 | Keys, foreign keys and relationships | IMPLEMENTED (declared) | `schema.json` `references`; reference check in `contract.build_store`; test `test_missing_column_and_duplicate_id`. |
 | CSV, JSON, NDJSON, SQLite, Parquet, HTTP, markdown | IMPLEMENTED | `agent/ingest.py` registry; `test_ingest.py`; variants `json_format`, `ndjson_format`, `sqlite_format`, `parquet_format`. |
 | Several files for one entity | IMPLEMENTED | `path` globs (shards), `parts` (one-to-one joins); `prepare._join_parts`; negatives `neg_parts_conflict`, `neg_shard_header`. |
-| Overlapping datasets and duplicates | PARTIAL → IMPLEMENTED (Phase 2) | Before: duplicate ids stop the run, and `dedupe = "identical"` and `version_column` exist. Same content under different ids was not detected. Added in `agent/integrity.py`. |
+| Overlapping datasets and duplicates | PARTIAL → IMPLEMENTED (Phase 2) | Before: duplicate ids stop the run, and `dedupe = "identical"` and `version_column` exist. Same content under different ids was not detected. Added as checks `duplicate_delivery_content` (error) and `duplicate_snapshot_content` (warning) in `agent/integrity.py`; tests in `test_integrity_metric_engine.py`; fuzz `ineg_duplicate_delivery`. |
 | Different schemas for the same information | IMPLEMENTED (declared) | `unpivot`, `explode`, `cell_formats`, `precomputed_rate`, `unit_column` options; variants `unpivot_secondary`, `precomputed_rate`. |
 | Missing, extra and unexpected columns | IMPLEMENTED | `prepare.header_problems` and `near_miss`; variants `extra_columns`, `missing_optional_columns`. |
 | Types and units | IMPLEMENTED (declared) | `schema.json` `field_types`/`unit_types`; `vocab.convert`; variants `money_in_cents`, `money_micros`, `segment_seconds`. |
 | Dates, timestamps, timezones | IMPLEMENTED | `vocab.parse_date`, `parse_offset`, `ambiguous_formats`; variants `utc_offset_datetimes`, `unix_*`, `excel_serial_dates`; negative `neg_mixed_offsets`. |
 | Currency normalization | IMPLEMENTED (declared rates) | `[fx]`; variant `fx_eur`. |
 | Schema version and drift | PARTIAL | `schema_version` key checked in `config.load_config`. Drift is caught as header problems; no per-file version detection. |
-| Confidence-scored mapping | N/A at runtime; IMPLEMENTED offline (Phase 9) | Only in `tools/suggest_config.py`. |
+| Confidence-scored mapping | N/A at runtime; IMPLEMENTED offline (Phase 9) | Only in `tools/suggest_config.py` (`score_column`, `relationships`). `--out` drafts start with `draft_unapproved = true`, which `load_config` refuses until a person deletes it; `tests/test_suggest_config.py`. |
 | Clarify when ambiguous | IMPLEMENTED | Contract errors name the column and the fix (`contract.fix_hint`); `vocab.ambiguous_formats`. |
 | No dataset names in code | IMPLEMENTED | `docs/HARDCODED_ASSUMPTIONS.md`; `tools/generalize.py` runs 3 synthetic datasets. |
 
@@ -37,11 +37,11 @@ The guiding rule is that the config is the contract. The runtime never guesses a
 | --- | --- | --- |
 | Parent-child rows and hierarchy rebuild | IMPLEMENTED (declared) | `prepare.apply_hierarchy` (`parent_marker`, `depth_column`); negatives `neg_child_before_parent`, `neg_depth_jump`. |
 | Total rows vs detail rows | IMPLEMENTED (declared) | `aggregate.marker` + `sum_check` (`prepare.sum_check_problems`); negative `neg_aggregate_mismatch`. |
-| Same event from several sources, repeated records under other ids | MISSING → IMPLEMENTED (Phase 2) | `integrity.duplicate_content`. |
+| Same event from several sources, repeated records under other ids | MISSING → IMPLEMENTED (Phase 2) | Checks `duplicate_delivery_content` (error) and `duplicate_snapshot_content` (warning). |
 | Mixed aggregation levels without a declared marker | N/A by rule | Inferring grain from numbers is forbidden. Grain is declared in `[semantics]` (Phase 3) and checked against what the engine supports. |
 | Nested JSON, denormalized rows | IMPLEMENTED | `cell_formats`, `explode`; variants `json_array_explode`, `parallel_json_explode`, `kv_list_counts`. |
 | Many-to-many (comparison arm ↔ delivery) | IMPLEMENTED | `model.ComparisonArm`; `retrieve.visible_arms`. |
-| No double counting | PARTIAL → IMPLEMENTED (Phase 2/3) | Snapshots: only the latest per delivery is used (`retrieve.outcome_state`). Deliveries with duplicate content are now an error (`integrity`). |
+| No double counting | PARTIAL → IMPLEMENTED (Phase 2/3) | Snapshots: only the latest per delivery is used (`retrieve.outcome_state`). Deliveries with duplicate content are now an error (check `duplicate_delivery_content`). |
 | Source provenance | IMPLEMENTED | Every record keeps its id; every output cites ids (`validate.scope_problems`). Integrity findings name the entity, file and ids. |
 
 ## 3. Data quality
@@ -49,17 +49,17 @@ The guiding rule is that the config is the contract. The runtime never guesses a
 | Capability | Status | Where |
 | --- | --- | --- |
 | Duplicate ids | IMPLEMENTED | `contract.build_store` uniqueness check. |
-| Duplicate content under different ids | MISSING → IMPLEMENTED (Phase 2) | `integrity.duplicate_content`. |
-| Conflicting snapshots (same key and report date, different values) | MISSING → IMPLEMENTED (Phase 2) | Before: `retrieve.outcome_state` broke the tie silently by source order. Now `integrity.snapshot_ties` reports it, with error severity by default. The reference data has 0. |
+| Duplicate content under different ids | MISSING → IMPLEMENTED (Phase 2) | Checks `duplicate_delivery_content` (error) and `duplicate_snapshot_content` (warning). |
+| Conflicting snapshots (same key and report date, different values) | MISSING → IMPLEMENTED (Phase 2) | Before: `retrieve.outcome_state` broke the tie silently by source order. Now check `snapshot_tie` reports it, with error severity by default (fuzz `ineg_snapshot_tie`). The reference data has 0. |
 | Dangling references | IMPLEMENTED | Reference check in `contract.build_store`. |
-| Unused parents (ads or scopes with no deliveries) | MISSING → IMPLEMENTED (Phase 2) | `integrity.unused_parents` (info). |
+| Unused parents (ads or scopes with no deliveries) | MISSING → IMPLEMENTED (Phase 2) | Check `unused_parent` (info). |
 | Invalid, malformed, negative values | IMPLEMENTED | `vocab.parse_number`/`parse_count`; `contract._cross_field`; `test_parse_number_formats`. |
 | Outliers | N/A | No outlier model is declared, and flagging values from numeric patterns alone is guessing. |
 | Unit and currency consistency | IMPLEMENTED (declared) | `consistency` option; variant `consistency_columns`. |
-| Out-of-order and late records | PARTIAL → IMPLEMENTED (Phase 2) | Selection uses `reported_on`, not file order. `integrity.out_of_order` now reports them (info). |
+| Out-of-order and late records | PARTIAL → IMPLEMENTED (Phase 2) | Selection uses `reported_on`, not file order. Check `out_of_order` now reports them (info); fuzz variant `reversed_report_rows` proves file order does not change decisions. |
 | Repeated imports, idempotency | IMPLEMENTED | Duplicate ids stop the run; `write_atomic`; byte-identical reruns (`test_run_agent_deterministic`). |
 | Source reliability scoring | N/A | The data carries no reliability information, and inventing weights would be guessing. |
-| Freshness | PARTIAL → IMPLEMENTED (Phase 5) | Cutoff visibility in `retrieve.is_visible`. `integrity.staleness` reports evidence older than `quality.stale_after_days`. |
+| Freshness | PARTIAL → IMPLEMENTED (Phase 5) | Cutoff visibility in `retrieve.is_visible`. Check `stale_evidence` reports evidence older than `quality.stale_after_days`. |
 | Stopping on critical problems | IMPLEMENTED (contract) + Phase 2 | `ContractError`; integrity findings at error severity stop the run (`cli.run_agent`). |
 
 ## 4. Metrics
@@ -72,9 +72,9 @@ The guiding rule is that the config is the contract. The runtime never guesses a
 | Cost, value, net value, ratio objectives | IMPLEMENTED | `metrics.primary_value`; variant `ratio_objective`. |
 | Unknown metric | IMPLEMENTED | An unclassified metric stops the run (`test_unclassified_metric_and_unmapped_words_listed_together`). |
 | Declared aggregation per field (sum, latest, ratio, …) | MISSING → IMPLEMENTED (Phase 4) | `agent/metric_engine.py` (the ops) and `[semantics]` (declarations). An undeclared or unsupported op stops the run. |
-| Independent check of the pooled numbers | PARTIAL → IMPLEMENTED (Phase 4) | `evaluate/checks.recompute` (evaluator). Now also `integrity.verify_pooling`, which recomputes every pool with `metric_engine` before decisions are made. |
+| Independent check of the pooled numbers | PARTIAL → IMPLEMENTED (Phase 4) | `evaluate/checks.recompute` (evaluator). Now also check `pooling_mismatch` in `integrity._check_pool`, which recomputes every pool with `metric_engine` before decisions are made (`test_independent_recomputation_catches_a_wrong_pool`). |
 | Several secondary constraints per request | MISSING (postponed) | The request schema has one `secondary_metric`; adding more changes the output contract. |
-| Metric definition changes over time | PARTIAL | `exclusions` patterns on `definition` (`retrieve.outcome_state`). `integrity.definition_changes` reports the 166 groups whose definition varies. |
+| Metric definition changes over time | PARTIAL | `exclusions` patterns on `definition` (`retrieve.outcome_state`). Check `definition_change` reports the 166 groups whose definition varies. |
 
 ## 5. Aggregation and pooling
 
@@ -85,7 +85,7 @@ The guiding rule is that the config is the contract. The runtime never guesses a
 | Rates pooled from parts | IMPLEMENTED | `Pooled.rate`. |
 | Weighted average, distinct count, min/max | MISSING → IMPLEMENTED as ops (Phase 4) | `metric_engine`. The decision engine needs no new op, so none is wired into allocation. |
 | Pending ≠ zero | IMPLEMENTED | `metrics.worst_status`; `metric_entry` gives null for pending. |
-| Refuse unsafe combinations (mixed windows) | MISSING → IMPLEMENTED (Phase 5) | `integrity.mixed_windows` is an error. The reference data has 0. |
+| Refuse unsafe combinations (mixed windows) | MISSING → IMPLEMENTED (Phase 5) | Check `mixed_windows` is an error (fuzz `ineg_mixed_windows`). The reference data has 0. |
 
 ## 6. Time
 
@@ -94,7 +94,7 @@ The guiding rule is that the config is the contract. The runtime never guesses a
 | Report time vs cutoff | IMPLEMENTED | `retrieve.is_visible`. |
 | Delayed outcomes (settles later) | IMPLEMENTED | `snapshot_status` `future_settle` → pending. |
 | Delivery (event) date vs report date vs settle date | IMPLEMENTED | `Delivery.date`, `reported_on`, `settles_on` are separate fields. Ingestion time is not in the data (N/A). |
-| Future-dated records | IMPLEMENTED (filtered) + Phase 2 report | `is_visible`; `integrity.future_records` (info). |
+| Future-dated records | IMPLEMENTED (filtered) + Phase 2 report | `is_visible`; check `future_record` (info). |
 | Overlapping or mismatched windows | PARTIAL → IMPLEMENTED (Phase 5) | Benchmarks reject a different window (`benchmark.peer_benchmarks`); pools now check too. |
 | Historical vs current caps | IMPLEMENTED | `retrieve.active_limits` (`effective_on`); `test_active_limits_excludes_future`. |
 
@@ -103,7 +103,7 @@ The guiding rule is that the config is the contract. The runtime never guesses a
 | Capability | Status | Where |
 | --- | --- | --- |
 | Missing, pending and unavailable evidence | IMPLEMENTED | Status rules in `[status_rule]`; blockers in `reason.Blocker`. |
-| Completeness and freshness made explicit | PARTIAL → IMPLEMENTED (Phase 5) | Per-request summary of evidence completeness and age in the trace (`integrity.evidence_summary`). |
+| Completeness and freshness made explicit | PARTIAL → IMPLEMENTED (Phase 5) | Per-request evidence completeness (confirmed, pending, missing) and the age of the oldest snapshot used, in `evaluation/data_quality.json` (`evidence`) and summarized in `data_quality.md`. Not in the trace. |
 | Attribution models (first/last touch, linear, …) | N/A | Rule 6: the data has no touch paths. Outcomes are already attributed per delivery by the source. |
 | Cross-source checks | IMPLEMENTED | `consistency`, `parts` conflicts, `sum_check`. |
 
@@ -155,7 +155,7 @@ All N/A by Rule 6. Outputs report historical results, and rationales avoid causa
 | Configurable eligibility, caps, constraints, hold policy | IMPLEMENTED | `[caps]`, `[[constraints]]`, `[policy]`. |
 | One evaluation interface with provenance | PARTIAL → IMPLEMENTED (Phase 7) | `agent/policy.py` lists every rule with its source and checks conflicts. Evaluation stays in `reason.build_candidates` (behavior unchanged). |
 | Policy versioning | MISSING → IMPLEMENTED (Phase 7) | `policy.version` is written to every trace. |
-| Conflict detection | MISSING → IMPLEMENTED (Phase 7) | `policy.lint`. |
+| Conflict detection | MISSING → IMPLEMENTED (Phase 7) | `policy.lint` (duplicates, invalid amounts, requires-vs-exclusive conflicts, inconsistent `min_outcomes`) and `policy.lint_against_store` (unknown ids); `tests/test_policy.py`. |
 
 ## 15–16. Robustness and verification
 
@@ -171,8 +171,8 @@ All N/A by Rule 6. Outputs report historical results, and rationales avoid causa
 | Capability | Status | Where |
 | --- | --- | --- |
 | Renamed columns, formats, units, ids, encodings | IMPLEMENTED | 107 equivalence variants and 62 negatives (`tools/variants*.py`, `tests/fuzz`). |
-| Reordered rows in every entity | PARTIAL → IMPLEMENTED (Phase 8) | Before: only `shuffled_requests`. Added `shuffled_all_rows`. |
-| Duplicates, conflicting sources, mixed windows, dangling references | PARTIAL → IMPLEMENTED (Phase 8) | Negatives `neg_snapshot_tie`, `neg_duplicate_delivery_content`, `neg_mixed_windows`. |
+| Reordered rows in every entity | PARTIAL → IMPLEMENTED (Phase 8) | Before: only `shuffled_requests`. Added `reversed_report_rows`. |
+| Duplicates, conflicting sources, mixed windows, dangling references | PARTIAL → IMPLEMENTED (Phase 8) | Integrity negatives `ineg_snapshot_tie`, `ineg_duplicate_delivery`, `ineg_mixed_windows` (contract accepts, profile stops); config negatives `neg_semantics_mismatch`, `neg_constraint_conflict`, `neg_quality_severity`. |
 | Several-arm comparison | MISSING → IMPLEMENTED (Phase 8) | `tests/test_experiment_stats.py`. |
 
 ## Duplication and weaknesses found
@@ -181,3 +181,13 @@ All N/A by Rule 6. Outputs report historical results, and rationales avoid causa
 - `outcome_state` broke same-date ties by file order without saying so. This is now reported (Phase 2).
 - The significance check used the minimum p-value over arms without correction. The CSV wording is unchanged; the corrected pairwise statistics are in the trace (Phase 6).
 - `tools/variants.py` and `variants_more.py` share helpers by import, not by copying.
+
+## Postponed on purpose, and known limits
+
+- **Several secondary constraints per request.** The request schema and output carry one secondary metric. Supporting more changes the output contract.
+- **Primary-metric significance.** Outcomes per dollar is not a proportion, and no distribution is declared for it, so `experiment_stats` tests only the binomial secondary metric. The primary comparison stays the recomputed rule.
+- **Whether a randomized split was clean.** Arms that share a scope are listed as `shared_scopes` without a verdict, because the assignment method is only given in free text.
+- **Incremental or cumulative-sum data.** `[semantics]` can declare it, but the engine implements only `snapshot` / `latest_then_sum` and `ratio_of_sums`. Other declarations stop the run instead of being guessed. `metric_engine` has the ops, so adding them means changing `metrics.pool` and adding tests.
+- **Duplicate-delivery check.** It uses (scope, ad, date, spend). Two real flights with identical values would be stopped as an error. Set the severity to `warning` in config if such data is expected; the report still lists them.
+- **Outliers, source reliability, attribution models, forecasting, diminishing returns, audio.** N/A by the HARD RULES (no declared model or validated tool).
+- **Relationship discovery in `suggest_config`.** It uses value containment, which is evidence, not proof. Every suggestion still needs review.
