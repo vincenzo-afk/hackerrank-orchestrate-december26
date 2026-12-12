@@ -1,6 +1,16 @@
-# ARCHITECTURE
+# ARCHITECTURE (v2: config is the contract)
 
-Implements [CONTRACT.md](CONTRACT.md). Pure Python ≥3.11, standard library only at runtime (`sqlite3`, `csv`, `json`, `re`, `dataclasses`, `tomllib`); `pytest` pinned for tests. No network, no model calls.
+Implements [CONTRACT.md](CONTRACT.md).
+- **Runtime:** pure Python 3.11 or later, standard library only (`sqlite3`, `csv`, `json`, `re`, `dataclasses`, `tomllib`).
+- **Optional dependencies:** `pyarrow==26.0.1` for the Parquet adapter; `pytest==9.1.1` for tests.
+- **Model use:** narration of the `rationale` text only.
+
+v1 discovered columns by synonyms and sample statistics, and broke ties by the digits inside IDs. v2 removes every guess:
+- the schema (`code/config/schema.json`) declares every field;
+- the config binds every field, declares every unit and raw word, and classifies every metric;
+- a startup check stops the run with one message listing every problem.
+
+[HARDCODED_ASSUMPTIONS.md](HARDCODED_ASSUMPTIONS.md) is the audit that drove this change. [SCHEMA.md](SCHEMA.md) is generated from the schema.
 
 ---
 
@@ -8,139 +18,88 @@ Implements [CONTRACT.md](CONTRACT.md). Pure Python ≥3.11, standard library onl
 
 ```text
 code/
-├── main.py                    # thin entry: python code/main.py  → cli.main()
-├── README.md
-├── requirements.txt           # pinned (pytest==8.3.4); runtime is stdlib-only
-├── pyproject.toml             # requires-python >=3.11
-├── configs/
-│   └── default.toml           # binds the supplied dataset to logical roles
+├── main.py                    # python code/main.py [run|check] → agent.cli.main()
+├── config/
+│   ├── schema.json            # SOURCE OF TRUTH: fields, types, units, enums, config sections, output keys
+│   └── default.toml           # the December dataset's contract
 ├── agent/
-│   ├── config.py              # load + validate TOML config → Config dataclass
-│   ├── ingest/
-│   │   ├── base.py            # Source protocol: tables() -> dict[str, list[dict]]
-│   │   ├── csv_source.py
-│   │   ├── sqlite_source.py
-│   │   ├── json_source.py
-│   │   ├── http_source.py     # offline stub: serves fixtures dir, raises on real URL
-│   │   └── markdown_source.py # briefs: front-matter-ish key extraction
-│   ├── normalize.py           # role mapping + schema discovery → typed records
-│   ├── model.py               # dataclasses: Request, Scope, Delivery, Snapshot, Ad, AdLimit, Comparison, Segment, Store
-│   ├── retrieve.py            # cutoff-aware queries over Store (per request)
-│   ├── compare.py             # analyze completed comparisons; design proposed tests
-│   ├── reason.py              # candidate metrics, ranking, allocation, creative recs, rationale
-│   ├── question.py            # regex extraction of parameters from free-text question
-│   ├── validate.py            # hard-constraint checks (CONTRACT §3); raises PlanViolation
-│   ├── emit.py                # deterministic CSV + JSON trace writers
-│   ├── logtxt.py              # append AGENTS.md-format entries to log.txt
-│   └── cli.py                 # argparse: run | evaluate | validate-config
-├── evaluate/
-│   ├── checks.py              # independent re-derivation of each constraint
-│   ├── report.py              # evaluation.md + usage_report.md writers
-│   └── main.py                # python -m evaluate.main --config ...
-├── evaluation/                # generated: evaluation.md, usage_report.md
-├── traces/                    # generated: <request_id>.json per scored request
-└── tests/                     # one test module per agent module; synthetic fixtures
+│   ├── schema.py              # schema.json accessors
+│   ├── config.py              # strict loader; one ConfigError listing every missing/invalid key
+│   ├── vocab.py               # enums (MetricKind, Op, Status, CapKind), Cap, word maps, number/date/unit/cap parsers
+│   ├── ingest/                # self-registering adapters: csv, sqlite, json, ndjson, parquet, http(offline), markdown_dir
+│   ├── contract.py            # startup contract check + normalization → Store; one ContractError listing every problem
+│   ├── model.py               # frozen records, each carrying its source `order`; Store indexes in source order
+│   ├── context.py             # RunContext: patterns, status rules, output operator words, allocation step
+│   ├── retrieve.py            # cutoff filter (only here), status rules, active limits by cap kind
+│   ├── metrics.py             # pooling; primary value by MetricKind; Op-based limit test
+│   ├── question.py            # config regexes over free text ({ad_id} placeholder; number words and months from config)
+│   ├── compare.py             # completed-comparison analysis; proposed-test design
+│   ├── reason.py              # candidates, Blocker enum, cap-kind-aware allocation, plan assembly (internal form)
+│   ├── validate.py            # hard constraints incl. every cap kind; raises PlanViolation
+│   ├── emit.py                # output contract Codec (keys, words, units, decimals) + its inverse decode_row
+│   ├── narrate.py             # Groq narrator with number guard and prompt-hash cache
+│   ├── logtxt.py, cli.py
+├── evaluate/                  # independent checks over decoded output; reports
+├── tools/                     # synth, generalize, variants, fuzz_report, suggest_config, gen_schema_doc, tomlw, package
+└── tests/, tests/fuzz/
 ```
 
-(The empty starter `code/evaluation/main.py` becomes a shim calling `evaluate.main`.)
+## 2. Data flow and contracts
 
----
+| Step | Input | Output | Fails with |
+| --- | --- | --- | --- |
+| `load_config` | TOML + `schema.json` | `Config` (bindings, units, vocab, status rules, metrics, caps, patterns, narration, output contract) | `ConfigError`, listing every missing or invalid key (`missing config: run.decimals`) |
+| `read_source` | entity kind, location, options | raw rows with physical names, in source order | `SourceError` (unknown kind, missing option, unreadable file, real network URL) |
+| `contract.build_store` | `Config` + raw rows | `Store` of typed records in internal units (USD, percent, days, ms), internal enum words and typed `Cap`s | `ContractError`, listing every problem: missing columns, unparseable values (row, column, value), unmapped words, unclassified metrics, duplicates, broken references, cross-entity ID collisions |
+| `retrieve` → `reason` / `compare` | `Store`, request | `Plan` in internal form (internal keys, enum values, internal units) | — |
+| `validate.enforce` | plans | — | `PlanViolation` (exit 3); nothing is written |
+| `emit.render_csv` | plans + output contract | CSV in the configured output form | `OutputContractError` if an internal key has no mapping |
+| evaluator | CSV → `decode_row` → internal form | independent verdicts | — |
 
-## 2. Data contracts between modules
+## 3. Normalization rules (all from config)
 
-| Producer → Consumer | Contract |
+| Kind | Rule |
 | --- | --- |
-| `config` → all | `Config`: `sources` (name → {kind, path/url, table}), `roles` (logical entity → {logical field → physical column or list of candidates}), `objectives` (raw value → canonical enum), `output` (path, header list, column-role order), `paths` (traces, evaluation, log). |
-| `ingest` → `normalize` | `RawTable = list[dict[str, Any]]` keyed by physical column names, row order preserved; plus source metadata (kind, location). |
-| `normalize` → `retrieve` | `Store` of typed, frozen dataclasses with dict indexes (by request, scope, delivery, ad). Unknown extra columns preserved in `extra: dict`. |
-| `retrieve` → `reason`/`compare` | `Evidence` bundle per request: request, brief, scopes (own + peer), candidate deliveries, latest-visible snapshots, limits, comparisons, segments, ads — each item carrying its source ID. |
-| `reason`/`compare` → `validate` | `Plan` dataclass (allocations, unallocated, metrics, creatives, comparisons, refs, rationale) + `Trace` (ordered step list). |
-| `validate` → `emit` | Same `Plan`, only if no violation; otherwise `PlanViolation` with request id and rule. |
-| `emit` → `evaluate` | CSV + traces on disk; evaluator re-reads raw sources itself (does not trust agent objects). |
+| Units | Each money, rate or duration field declares its unit (`[entities.X.units]`). Values convert to the internal unit at ingest and back to `output.money_unit` / `output.rate_unit` at emit. Amounts inside ad-limit reason prose declare their own unit on the pattern. |
+| Booleans, operators, ad source, stage, status | Raw words map through `[vocab.*]` to internal enums. An unmapped word stops the run and names the word and the table to add it to. |
+| Metrics | Every objective and secondary metric name must appear in `[metrics]` with a kind (`cost`, `count`, `value`, `rate`). Ranking direction comes from the kind, never from the name. |
+| Caps | A number becomes `amount`, or `zero` when it is 0. Text becomes `uncapped`, `zero`, `indivisible` or `amount` via `caps.text_patterns`. An empty cap follows `caps.null_policy`. A matching limit reason may retype the cap to `inactive` or `indivisible`. An unrecognized cap stops the run. |
+| Status | A declared status word wins. Otherwise `[status_rule]` decides: null value, future settle date, no snapshot, zero denominator, or every snapshot excluded. |
+| Dates | Parsed with `[dates].formats` (`iso8601` or strptime patterns). Datetimes with an offset are converted to UTC first. |
+| IDs | Opaque strings, compared only for equality; free-text patterns use `{ad_id}` instead of assuming an ID shape. Every ordering and tie-break uses source order. |
 
----
+## 4. Decision algorithm (reason / compare)
 
-## 3. Control flow
+1. Candidates are (own scope × ad) pairs with at least one visible delivery, in source order.
+2. Outcome snapshots whose measurement definition matches `patterns.exclude_definition` are excluded and cited.
+3. Primary value by kind:
+   - cost: spend ÷ outcomes, lower is better;
+   - count: outcomes, ranked by outcomes per $;
+   - value: outcomes × (unit value − incentive) − spend, ranked per $.
 
-```text
-cli run --config C
-  1 load Config                       (fail: unknown keys, missing sources)
-  2 ingest every source               (fail: unreadable, empty, unsupported kind)
-  3 normalize: resolve roles          (fail: missing/ambiguous required column,
-                                       row that cannot be typed → error with row no.)
-  4 for request in sorted(requests):
-       e = retrieve(store, request)   # cutoff filter applied here only
-       cands = reason.candidates(e)   # metrics per (scope, ad), comparability filter
-       analyzed = compare.analyze(e)  # completed comparisons touching candidates
-       alloc = reason.allocate(cands, request)
-       proposed = compare.propose(e, alloc, params) if needed
-       plan = reason.assemble(...)
-       validate.check(plan, e)        # raise → whole run aborts, nothing written
-       collect plan, trace
-  5 validate.check_run(plans, requests)  # coverage, header
-  6 emit CSV (atomic: temp file + rename) and traces
-  7 append log.txt run entry (optional flag)
-```
+   The secondary metric is 100 × numerator ÷ denominator, tested with `Op.holds`, where equality passes for `le` and `ge`.
+4. Blockers are a typed enum: ineligible scope, not a client ad, outcome pending or unavailable, primary undefined, secondary pending, unavailable or missing the limit, no spend room.
+5. Allocation is greedy by rank (ties broken by ad, then scope source order), in `run.allocation_step` increments:
+   - room = min(budget left, scope cap room left, every active limit's room);
+   - an indivisible cap receives exactly its amount or nothing;
+   - a zero cap receives nothing.
+6. Completed comparisons are analyzed (element credit only when every `isolation_required` word is held fixed).
+7. A test is proposed when budget is held, the question asks for one, or a later video segment out-engages the opening. Its feasibility is costed against `budget − allocated`.
 
-Evaluator: `evaluate --config C` → reload sources, re-derive every check per row, rerun the agent twice in-process to temp dirs and compare bytes, write reports.
+## 5. Determinism
 
----
+- No randomness.
+- Plans are produced in request source order, and every index list is in source order.
+- Floats are rounded to `run.decimals`; JSON is compact; the CSV is UTF-8 with LF line endings; no timestamps in outputs.
+- The narration cache keeps exactly the responses a run used.
+- The evaluator checks a SHA-256 match across two reruns.
+- A test proves that narration on and off yield plans identical in every field except `rationale`.
 
-## 4. Schema discovery
+## 6. Extensibility
 
-1. Config gives each logical field either an explicit column or nothing.
-2. If nothing, heuristics score candidate columns: normalized name match against a synonym list (case/underscore/space-insensitive), type compatibility (date parse, numeric, id pattern `prefix_N`), and foreign-key overlap (e.g. a column whose values are ⊆ known delivery IDs).
-3. Exactly one best candidate above threshold → bind and record in trace; zero or a tie → `SchemaError` naming the field and candidates. Required vs optional fields are declared per entity.
-4. Every row of every bound table must normalize; failures are collected and raised together (no silent drops). Rows excluded *by logic* (e.g. after cutoff) are counted in traces.
-
-Metric names, events, channels and objectives are never matched by literal string in code — they come from request rows or config maps.
-
----
-
-## 5. Decision algorithm (reason / compare)
-
-1. Candidates = own-scope × client-ad pairs with ≥1 visible delivery.
-2. Comparability: drop outcome snapshots whose `measurement_definition` is non-null (configurable predicate list), cite as excluded.
-3. Metrics per CONTRACT §2; statuses from snapshot state.
-4. Fundable = eligible ∧ cap>0 ∧ primary confirmed ∧ secondary confirmed ∧ meets_limit.
-5. Rank by primary in objective direction (cost asc; outcomes-per-dollar desc; net-value-per-dollar desc); tie-break by `(ad_id, scope_id)` natural sort.
-6. Greedy: walk ranked list; give `floor(min(budget_left, scope_room, ad_cap))`. Stop at budget exhaustion.
-7. Comparisons: for each completed comparison whose deliveries touch the request's scopes, compute both arms' metrics at cutoff and write a finding; claim element credit only if held_fixed covers audience, placement, offer.
-8. Proposed test emitted when: no fundable candidate, a pending candidate could beat the winner, the question mentions test/experiment, or video segment data shows a later segment with higher CTA rate (→ reorder opening, with timestamp). Feasibility uses question-extracted per-arm price/fees vs `budget − allocated`; timing uses window days vs deadline.
-
----
-
-## 6. Determinism plan
-
-- No randomness in decision logic; a fixed `SEED = 0` is set for any library that might use it (none at runtime) and recorded in traces.
-- All iterations over dicts/sets go through `sorted(..., key=natural_key)`.
-- Floats rounded with `round(x, 2)` and serialized via `json.dumps(separators=(",",":"), ensure_ascii=False, sort_keys=False)` with fixed key order from dataclass fields.
-- CSV writer: `lineterminator="\n"`, UTF-8 without BOM, `QUOTE_MINIMAL`.
-- No wall-clock timestamps in output.csv or traces (timestamps only in log.txt and usage report header).
-- Pinned deps in `requirements.txt`; stdlib-only runtime removes version drift.
-- Evaluator asserts byte-identical output across two runs (SHA-256).
-
----
-
-## 7. Failure modes
-
-| Failure | Behaviour |
+| To add | What it takes |
 | --- | --- |
-| Missing source / unreadable file / HTTP URL that is not an offline fixture | `SourceError`, exit 2 |
-| Required role unresolved or ambiguous | `SchemaError` listing candidates, exit 2 |
-| Row fails typing / FK reference to missing entity | `DataError` aggregated with row locations, exit 2 |
-| Duplicate request IDs | `DataError` |
-| Unknown objective value or operator | `DataError` (add to config map to fix) |
-| Plan violates a hard constraint | `PlanViolation`, exit 3, no CSV written |
-| Question parameter regex finds conflicting values | parameter marked ambiguous, ignored, noted in trace |
-| Media file missing | recorded in trace; creative rec cites copy only |
-
----
-
-## 8. Extensibility
-
-- **New source kind:** implement `Source` protocol, register in `ingest/__init__.py` mapping.
-- **New dataset:** new TOML in `configs/`; zero code changes expected (Phase 5 proves this).
-- **New objective:** add canonical enum + scoring function in a registry dict in `reason.py`; map raw names in config.
-- **New request type:** question patterns live in `question.py` registry; proposed-test triggers are a list of predicate functions.
-- **Optional LLM layer:** `reason` exposes a `Narrator` protocol (default: template); an LLM implementation could rewrite rationale only, never numbers, and would be counted by the usage report.
+| A source format | One file in `agent/ingest/` decorated with `@register("kind")`, picked up automatically. Parquet and NDJSON were added this way. |
+| A dataset or style | A new TOML. 26 style variants of the kickoff data and 3 synthetic datasets run with config changes only ([GENERALIZATION_V2.md](GENERALIZATION_V2.md)). |
+| A field | Add it to `schema.json` and bind it in config. The startup check, adapters and `docs/SCHEMA.md` follow automatically. |
+| An output style | Remap `[output.keys]`, the words, and the money and rate units. The evaluator decodes through the same contract. |

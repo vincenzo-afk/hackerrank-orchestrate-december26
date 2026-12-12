@@ -1,5 +1,7 @@
 # Generalization proof (Phase 5)
 
+> Superseded for v2 by [GENERALIZATION_V2.md](GENERALIZATION_V2.md). The three synthetic datasets below still pass 40/40, 80/80 and 25/25 under the strict v2 config, with every column bound explicitly.
+
 The same `code/agent` and `code/evaluate` ran end to end on three synthetic datasets that differ from the kickoff data in every surface detail. Each dataset has its own generated `config.toml`. Nothing in `agent/` branches on a dataset.
 
 Reproduce: `python code/tools/generalize.py --out synthetic_runs`. It generates all three datasets, runs the agent, runs the evaluator (including the two-run byte-identity check) and prints a summary.
