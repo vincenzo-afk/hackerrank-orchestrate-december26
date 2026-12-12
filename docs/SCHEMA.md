@@ -282,7 +282,7 @@ Declared per entity under `[entities.<entity>]`. An unknown option stops at conf
 | `status_rule.no_snapshot` | status enum | True |  |
 | `status_rule.zero_denominator` | status enum | True |  |
 | `status_rule.excluded_only` | status enum | True | status when every snapshot was excluded by patterns.exclude_definition |
-| `metrics` | table metric name -> metric_kind, or {kind = 'ratio', direction = 'higher'|'lower', derived = '<a> / <b>'} with a, b in spend, outcomes, value | True |  |
+| `metrics` | table metric name -> metric_kind, or {kind = 'ratio', direction = 'higher'|'lower', derived = '<a> / <b>'} with a, b in spend, outcomes, value; a table form may add version = '<id>' (metric-definition version: the run manifest fingerprints each definition and verify/compat flag a changed definition whose version was not bumped) | True |  |
 | `caps.null_policy.scope` | cap_kind (uncapped|zero) or 'error' | True |  |
 | `caps.null_policy.ad_limit` | cap_kind (uncapped|zero) or 'error' | True |  |
 | `caps.text_patterns` | list of {kind, pattern}; amount/indivisible patterns need a named group 'amount' | True |  |

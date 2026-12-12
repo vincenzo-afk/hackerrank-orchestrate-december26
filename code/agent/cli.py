@@ -137,7 +137,7 @@ def _write_diagnostics(path: str | None, exc: BaseException) -> None:
 def main(argv: Sequence[str] | None = None) -> int:
     """Entry point. Exit codes: 0 ok, 2 config/contract error, 3 plan violation."""
     ap = argparse.ArgumentParser(prog="campaign-agent")
-    ap.add_argument("command", nargs="?", default="run", choices=["run", "check", "profile", "verify"])
+    ap.add_argument("command", nargs="?", default="run", choices=["run", "check", "profile", "verify", "compat"])
     ap.add_argument("--config", default=str(DEFAULT_CONFIG))
     ap.add_argument("--requests", help="override the request source path")
     ap.add_argument("--output", help="override the output CSV path")
@@ -165,6 +165,19 @@ def main(argv: Sequence[str] | None = None) -> int:
                 _, _, _, t = run_agent(cfg, narration, vision_on=vision_on)
                 return t if isinstance(t, bytes) else t.encode(cfg.output_opts["encoding"])
             return manifest.main_verify(cfg, cfg.evaluation_dir / "run_manifest.json", rerun)
+        if a.command == "compat":
+            from . import compat
+            mpath = cfg.evaluation_dir / "run_manifest.json"
+            base = json.loads(mpath.read_text(encoding="utf-8")).get("schema_snapshot") if mpath.is_file() else None
+            if base is None:
+                print(f"no schema baseline in {mpath} (run once to record one)", file=sys.stderr)
+                return 2
+            diffs = compat.compare(base, compat.snapshot(cfg))
+            for d in diffs:
+                print(f"{d['kind']:10} {d['where']}: {d['message']}")
+            breaking = sum(d["kind"] == "breaking" for d in diffs)
+            print(f"{len(diffs)} difference(s), {breaking} breaking")
+            return 2 if breaking else 0
         if a.command == "profile":
             prof = integrity.profile(build_store(cfg), cfg)
             print(integrity.report_markdown(prof), end="")

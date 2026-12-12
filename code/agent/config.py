@@ -267,6 +267,11 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
     metric_specs: dict[str, dict[str, Any]] = {}
     for k, v in raw.get("metrics", {}).items():
         spec = dict(v) if isinstance(v, dict) else {"kind": str(v)}
+        if "version" in spec and (not isinstance(spec["version"], (str, int)) or str(spec["version"]) == ""):
+            errs.append(f"metrics.{k}.version must be a non-empty string or integer")
+        for bad in sorted(set(spec) - {"kind", "direction", "derived", "version"}):
+            errs.append(f"metrics.{k}.{bad}: unknown metric key (kind, direction, derived, version)")
+        spec.pop("version", None)
         kind = str(spec.get("kind"))
         metrics[str(k)], metric_specs[str(k)] = kind, spec
         if kind not in schema.enum_values("metric_kind"):

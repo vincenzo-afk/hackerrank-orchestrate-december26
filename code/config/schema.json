@@ -1069,7 +1069,7 @@
    "note": "status when every snapshot was excluded by patterns.exclude_definition"
   },
   "metrics": {
-   "type": "table metric name -> metric_kind, or {kind = 'ratio', direction = 'higher'|'lower', derived = '<a> / <b>'} with a, b in spend, outcomes, value",
+   "type": "table metric name -> metric_kind, or {kind = 'ratio', direction = 'higher'|'lower', derived = '<a> / <b>'} with a, b in spend, outcomes, value; a table form may add version = '<id>' (metric-definition version: the run manifest fingerprints each definition and verify/compat flag a changed definition whose version was not bumped)",
    "required": true
   },
   "caps.null_policy.scope": {

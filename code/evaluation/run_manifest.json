@@ -3,10 +3,10 @@
   "groq_narration.json": "125368cce21367916477d5b6aa6ffbee99c97a7fd2539868734c4d0eeaa95f52",
   "vision_cache.json": "2492b56205b45130bf3c13aba9ced35ab6d84e851a2cc646f2a9ad0d086d6541"
  },
- "code_sha256": "333331f547f9f6b94ce0dee832f66516ade31c7c1555b25e35e8c5ed6a23b0d4",
+ "code_sha256": "d9009c9802da36eef623f827f5675c54e4b93f72e15092f4ace771ab146d58be",
  "config": {
   "file": "default.toml",
-  "sha256": "c25c38aa68ad80a28d1788a25139aeeb820d5820d520591ce86ed66180b505d4"
+  "sha256": "33b64868d7077bd95e238ea7ba48728b05f74d3bc8d76e8b0c3d9e3fae8a9d1b"
  },
  "inputs": {
   "ab_tests.sqlite": {
@@ -176,7 +176,576 @@
    "sha256": "4147beba210407cb33615c5b8570c2648fe12ab40db421f85281c9c7c7e87677"
   }
  },
- "run_id": "ea1ae3810db5a4d0",
+ "run_id": "f02d632af701f146",
+ "schema_snapshot": {
+  "entities": {
+   "ad": {
+    "bound": [
+     "ad_copy",
+     "ad_id",
+     "ad_source",
+     "brand",
+     "campaign_id",
+     "cta",
+     "media_path"
+    ],
+    "columns": [
+     "ad_copy",
+     "ad_id",
+     "ad_source",
+     "brand",
+     "campaign_id",
+     "cta",
+     "media_path"
+    ],
+    "rows": 221,
+    "types": {
+     "ad_copy": "text",
+     "ad_id": "text",
+     "ad_source": "text",
+     "brand": "text",
+     "campaign_id": "text",
+     "cta": "text",
+     "media_path": "text"
+    }
+   },
+   "ad_limit": {
+    "bound": [
+     "ad_id",
+     "effective_on",
+     "limit_id",
+     "max_spend_usd",
+     "reason",
+     "remaining_capacity",
+     "reported_on",
+     "scope_id"
+    ],
+    "columns": [
+     "ad_id",
+     "effective_on",
+     "limit_id",
+     "max_spend_usd",
+     "reason",
+     "remaining_capacity",
+     "reported_on",
+     "scope_id"
+    ],
+    "rows": 792,
+    "types": {
+     "ad_id": "text",
+     "effective_on": "date",
+     "limit_id": "text",
+     "max_spend_usd": "number",
+     "reason": "text",
+     "remaining_capacity": "int",
+     "reported_on": "date",
+     "scope_id": "text"
+    }
+   },
+   "brief": {
+    "bound": [],
+    "columns": [
+     "file",
+     "text"
+    ],
+    "rows": 30,
+    "types": {}
+   },
+   "comparison": {
+    "bound": [
+     "arm_id",
+     "assignment_method",
+     "changed_element",
+     "comparison_id",
+     "delivery_id",
+     "held_fixed",
+     "reported_on"
+    ],
+    "columns": [
+     "arm_id",
+     "assignment_method",
+     "changed_element",
+     "comparison_id",
+     "delivery_id",
+     "held_fixed",
+     "reported_on"
+    ],
+    "rows": 210,
+    "types": {
+     "arm_id": "text",
+     "assignment_method": "text",
+     "changed_element": "text",
+     "comparison_id": "text",
+     "delivery_id": "text",
+     "held_fixed": "text",
+     "reported_on": "date"
+    }
+   },
+   "delivery": {
+    "bound": [
+     "ad_id",
+     "delivery_date",
+     "delivery_id",
+     "scope_id",
+     "spend_usd"
+    ],
+    "columns": [
+     "ad_id",
+     "clicks",
+     "delivery_date",
+     "delivery_id",
+     "impressions",
+     "interactions",
+     "scope_id",
+     "spend_usd",
+     "video_starts"
+    ],
+    "rows": 2155,
+    "types": {
+     "ad_id": "text",
+     "delivery_date": "date",
+     "delivery_id": "text",
+     "scope_id": "text",
+     "spend_usd": "number"
+    }
+   },
+   "outcome": {
+    "bound": [
+     "count",
+     "delivery_id",
+     "event",
+     "measurement_definition",
+     "report_id",
+     "reported_on",
+     "settles_on",
+     "stage"
+    ],
+    "columns": [
+     "count",
+     "delivery_id",
+     "event",
+     "measurement_definition",
+     "report_id",
+     "reported_on",
+     "settles_on",
+     "stage"
+    ],
+    "rows": 4571,
+    "types": {
+     "count": "int",
+     "delivery_id": "text",
+     "event": "text",
+     "measurement_definition": "empty",
+     "report_id": "text",
+     "reported_on": "date",
+     "settles_on": "empty",
+     "stage": "text"
+    }
+   },
+   "request": {
+    "bound": [
+     "as_of",
+     "budget_usd",
+     "campaign_id",
+     "case_id",
+     "decision_deadline",
+     "incentive_cost_usd",
+     "objective",
+     "outcome_value_usd",
+     "question",
+     "secondary_limit_pct",
+     "secondary_metric",
+     "secondary_operator",
+     "success_event"
+    ],
+    "columns": [
+     "as_of",
+     "budget_usd",
+     "campaign_id",
+     "case_id",
+     "decision_deadline",
+     "incentive_cost_usd",
+     "objective",
+     "outcome_value_usd",
+     "question",
+     "secondary_limit_pct",
+     "secondary_metric",
+     "secondary_operator",
+     "success_event"
+    ],
+    "rows": 500,
+    "types": {
+     "as_of": "date",
+     "budget_usd": "int",
+     "campaign_id": "text",
+     "case_id": "text",
+     "decision_deadline": "date",
+     "incentive_cost_usd": "number",
+     "objective": "text",
+     "outcome_value_usd": "number",
+     "question": "text",
+     "secondary_limit_pct": "int",
+     "secondary_metric": "text",
+     "secondary_operator": "text",
+     "success_event": "text"
+    }
+   },
+   "scope": {
+    "bound": [
+     "case_id",
+     "eligible",
+     "max_spend_usd",
+     "scope_id"
+    ],
+    "columns": [
+     "age_band",
+     "audience",
+     "case_id",
+     "channel",
+     "country",
+     "device",
+     "eligible",
+     "language",
+     "max_spend_usd",
+     "os",
+     "platform",
+     "region",
+     "scope_id"
+    ],
+    "rows": 1239,
+    "types": {
+     "case_id": "text",
+     "eligible": "int",
+     "max_spend_usd": "number",
+     "scope_id": "text"
+    }
+   },
+   "secondary": {
+    "bound": [
+     "delivery_id",
+     "denominator",
+     "metric",
+     "numerator",
+     "report_id",
+     "reported_on",
+     "settles_on",
+     "window_days"
+    ],
+    "columns": [
+     "delivery_id",
+     "denominator",
+     "metric",
+     "numerator",
+     "report_id",
+     "reported_on",
+     "settles_on",
+     "window_days"
+    ],
+    "rows": 2193,
+    "types": {
+     "delivery_id": "text",
+     "denominator": "int",
+     "metric": "text",
+     "numerator": "int",
+     "report_id": "text",
+     "reported_on": "date",
+     "settles_on": "date",
+     "window_days": "int"
+    }
+   },
+   "segment": {
+    "bound": [
+     "cta_clicks",
+     "delivery_id",
+     "playbacks_at_end",
+     "playbacks_at_start",
+     "reported_on",
+     "segment_end_ms",
+     "segment_report_id",
+     "segment_start_ms"
+    ],
+    "columns": [
+     "cta_clicks",
+     "delivery_id",
+     "playbacks_at_end",
+     "playbacks_at_start",
+     "reported_on",
+     "segment_end_ms",
+     "segment_report_id",
+     "segment_start_ms"
+    ],
+    "rows": 594,
+    "types": {
+     "cta_clicks": "int",
+     "delivery_id": "text",
+     "playbacks_at_end": "int",
+     "playbacks_at_start": "int",
+     "reported_on": "date",
+     "segment_end_ms": "int",
+     "segment_report_id": "text",
+     "segment_start_ms": "int"
+    }
+   }
+  },
+  "metrics": {
+   "ai_factory_guide_delivery_success_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "air_monarch_return_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "approved_poster_share_of_qr_entries": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "coastal_collection_return_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "compatible_case_return_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "correct_practice_org_share_of_workflow_starts": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "cost_per_outcome": {
+    "sha256": "db00c7aea5f483cb",
+    "version": null
+   },
+   "dealer_no_show_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "demo_error_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "eligible_air_monarch_iv_return_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "eligible_case_return_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "eligible_fold8_return_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "eligible_soundgear_clips_return_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "failed_guide_delivery_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "featured_bar_substitution_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "first_attempt_assigned_test_link_share": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "first_delivery_failure_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "first_exercise_test_failure_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "first_order_delivery_failure_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "first_sandbox_publish_failure_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "first_session_eligibility_rejection_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "fold8_switcher_return_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "gift_claim_rejection_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "guide_delivery_failure_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "install_eligibility_rejection_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "intended_audience_share_of_delivered_guides": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "invalid_campaign_code_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "invalid_enquiry_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "invalid_estimate_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "kit_eligibility_rejection_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "kit_request_rejection_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "late_fulfillment_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "late_gift_delivery_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "late_gift_fulfillment_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "live_mode_misrouting_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "max_confirmed_outcomes": {
+    "sha256": "55e9b0f47f844012",
+    "version": null
+   },
+   "multipack_stock_cancellation_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "net_value": {
+    "sha256": "217dbb73ccfd4c66",
+    "version": null
+   },
+   "number_transfer_failure_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "order_cancellation_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "paid_pickup_cancellation_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "parlour_code_rejection_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "payment_failure_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "pickup_cancellation_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "playset_return_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "port_completion_failure_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "post_publish_verification_failure_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "published_workflow_verification_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "qualified_demo_no_show_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "rejected_eligible_area_claim_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "return_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "sandbox_publish_verification_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "seven_day_uninstall_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "soundgear_clips_return_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "starter_review_test_failure_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "stock_related_cancellation_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "substitution_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "target_company_share_of_booked_demos": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "test_checkout_misrouting_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "test_drive_no_show_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "trade_in_estimate_disqualification_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "two_channel_publication_failure_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "two_channel_publish_success_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   },
+   "workflow_verification_failure_rate": {
+    "sha256": "cb92ee7920b88b77",
+    "version": null
+   }
+  }
+ },
  "versions": {
   "dependencies": "stdlib only",
   "policy": "2026-12-13.1",

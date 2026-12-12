@@ -97,7 +97,8 @@ def build(cfg: Config, output: bytes, traces_dir: Path) -> dict[str, Any]:
     names = sorted(traces_dir.glob("*.json")) if traces_dir.is_dir() else []
     for p in names:
         th.update(p.name.encode() + b"\0" + p.read_bytes())
-    return {"run_id": run_id(fp), **fp,
+    from . import compat
+    return {"run_id": run_id(fp), **fp, "schema_snapshot": compat.snapshot(cfg),
             "outputs": {"output": {"file": cfg.output_path.name, "sha256": hashlib.sha256(output).hexdigest()},
                         "traces": {"count": len(names), "sha256": th.hexdigest()}}}
 
@@ -123,6 +124,10 @@ def verify(cfg: Config, manifest: dict[str, Any], rerun_output: bytes | None) ->
     for k in ("schema", "policy", "semantics_sha256"):
         if now["versions"].get(k) != manifest["versions"].get(k):
             diffs.append(f"{k} version changed: {manifest['versions'].get(k)} -> {now['versions'].get(k)}")
+    if "schema_snapshot" in manifest:
+        from . import compat
+        diffs += [f"schema {d['kind']}: {d['where']}: {d['message']}"
+                  for d in compat.compare(manifest["schema_snapshot"], compat.snapshot(cfg)) if d["kind"] == "breaking"]
     if rerun_output is not None:
         got = hashlib.sha256(rerun_output).hexdigest()
         if got != manifest["outputs"]["output"]["sha256"]:
