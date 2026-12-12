@@ -1,0 +1,136 @@
+# Binds the supplied kickoff dataset to the logical roles in docs/CONTRACT.md.
+# Paths are relative to data_root (itself relative to this file).
+# Column bindings are omitted where schema discovery resolves them unambiguously.
+
+data_root = "../../dataset"
+
+[entities.request]
+kind = "csv"
+path = "marketing_requests.csv"
+
+[entities.brief]
+kind = "markdown_dir"
+path = "campaign_briefs"
+id_pattern = 'Campaign ID\*\*\s*`([^`]+)`'
+
+[entities.ad]
+kind = "sqlite"
+path = "ads.sqlite"
+media_root = "."
+
+[entities.scope]
+kind = "sqlite"
+path = "case_scopes.sqlite"
+label_fields = ["region", "channel", "os"]
+
+[entities.delivery]
+kind = "sqlite"
+path = "delivery_report.sqlite"
+
+[entities.outcome]
+kind = "sqlite"
+path = "outcome_reports.sqlite"
+
+[entities.secondary]
+kind = "sqlite"
+path = "secondary_reports.sqlite"
+
+[entities.ad_limit]
+kind = "sqlite"
+path = "ad_limits.sqlite"
+
+[entities.comparison]
+kind = "sqlite"
+path = "ab_tests.sqlite"
+
+[entities.segment]
+kind = "sqlite"
+path = "video_segment_metrics.sqlite"
+
+[values]
+client_source = ["campaign"]
+outcome_stage = ["outcome"]
+
+[objectives]
+cost_per_outcome = "minimize_cost_per_outcome"
+max_confirmed_outcomes = "maximize_outcomes"
+net_value = "maximize_net_value"
+
+# Free-text patterns. Dataset language lives here, never in code.
+[patterns]
+# Outcome snapshots whose measurement definition matches any of these are not
+# the client's qualifying outcome and are excluded from ranking (cited instead).
+exclude_definition = [
+  "(?i)still open", "(?i)placeholder", "(?i)outbound clicks", "(?i)tracked starts",
+  "(?i)engaged sessions", "(?i)denominator", "(?i)numerator", "(?i)planning attribution",
+  "(?i)dashboard", "(?i)provisional", "(?i)pending", "(?i)counted interactions",
+  "(?i)installations\\.?$", "(?i)partial export", "(?i)request submissions",
+  "(?i)booking per business", "(?i)delivery attempts",
+]
+# Limit reasons that describe a not-yet-approved or superseded term.
+inactive_limit = ["(?i)not approved", "(?i)supersedes it", "(?i)^earlier provisional"]
+# An indivisible block: group 1 = total block price.
+indivisible_block = ['(?i)indivisible booking[^$]*\$(\d+(?:\.\d+)?) total']
+# Per-unit contribution in limit terms: group 1 = value per qualifying outcome.
+unit_value_terms = ['(?i)contribution is \$(\d+(?:\.\d+)?) per qualifying']
+# Per-ad unit value in the question: group 1 = value, group 2 = ad id.
+unit_value_question = ['\$(\d+(?:\.\d+)?) (?:per qualifying unit )?for (\w+)']
+# Test pricing (question or limit terms).
+per_arm_cost = ['(?i)\$(\d+(?:\.\d+)?) (?:of media )?(?:for each|per|each) arm', '(?i)\$(\d+(?:\.\d+)?)-per-arm', '(?i)media floor is \$(\d+(?:\.\d+)?) for each arm', '(?i)media is \$(\d+(?:\.\d+)?) per arm']
+setup_fee = ['(?i)setup is \$(\d+(?:\.\d+)?)', '(?i)\$(\d+(?:\.\d+)?) (?:one-time |setup |readout )?fee', '(?i)fee of \$(\d+(?:\.\d+)?)']
+per_arm_needed = ['(?i)book (\d+) distinct', '(?i)takes (\d+) unique', '(?i)(\d+) (?:eligible )?(?:people|recipients|users) per arm']
+per_arm_per_day = ['(?i)(\d+) assigned per arm per day', '(?i)assign (\d+) per arm each day', '(?i)(\d+) per arm (?:each|per) day']
+review_days = ['(?i)allow (\w+) days? after delivery']
+test_start = ['(?i)test slot is (\w+ \d{1,2})', '(?i)begins (\d{4}-\d{2}-\d{2})', '(?i)test (?:starts|begins) (?:on )?(\w+ \d{1,2}|\d{4}-\d{2}-\d{2})']
+result_deadline = ['(?i)report by (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})', '(?i)results? (?:by|before) (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})', '(?i)settle by (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})']
+# Question words that ask for a creative recommendation / a test.
+creative_trigger = ["(?i)creative", "(?i)\\bcopy\\b", "(?i)message", "(?i)wording", "(?i)opening", "(?i)timestamp", "(?i)\\bcut\\b", "(?i)headline", "(?i)\\bline\\b", "(?i)still", "(?i)image", "(?i)video", "(?i)\\bedit\\b", "(?i)brief"]
+test_trigger = ["(?i)\\btest\\b", "(?i)experiment", "(?i)follow-up", "(?i)\\barms?\\b", "(?i)isolate"]
+# Comparison prose parsing.
+changed_from = ['(?i)the ([a-z][^.]*? changed from [^.]+)']
+held_fixed_list = ['(?i)shared ([^.]+)']
+isolation_required = ["audience", "placement", "offer"]
+
+[narrator]
+kind = "template"            # "template" (deterministic) or "groq" (needs GROQ_API_KEY)
+model = "openai/gpt-oss-120b"   # llama-3.3-70b-versatile is not available to this account
+
+[narrator.params]               # extra request fields passed to the chat completion
+reasoning_effort = "low"
+max_tokens = 700                # room for hidden reasoning tokens plus <=3 sentences
+
+[narrator.pricing]   # estimate in USD per million tokens; verify against the provider price list
+input_usd_per_mtok = 0.15
+output_usd_per_mtok = 0.60
+
+[output]
+path = "../../output.csv"
+traces_dir = "../traces"
+evaluation_dir = "../evaluation"
+cache_dir = "../cache"
+log_path = "../../log.txt"
+
+[[output.columns]]
+role = "request_id"
+name = "case_id"
+[[output.columns]]
+role = "allocations"
+name = "allocations_json"
+[[output.columns]]
+role = "unallocated"
+name = "unallocated_budget_usd"
+[[output.columns]]
+role = "decision_metrics"
+name = "decision_metrics_json"
+[[output.columns]]
+role = "creative_recommendations"
+name = "creative_recommendations_json"
+[[output.columns]]
+role = "comparisons"
+name = "comparisons_json"
+[[output.columns]]
+role = "evidence_refs"
+name = "evidence_refs_json"
+[[output.columns]]
+role = "rationale"
+name = "rationale"
