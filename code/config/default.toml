@@ -544,3 +544,38 @@ primary_value = "primary_value"
 primary_status = "primary_status"
 secondary_value = "secondary_value"
 secondary_status = "secondary_status"
+
+# ---------------------------------------------------------------- data quality (agent/integrity.py)
+[quality]
+# A latest visible outcome snapshot older than this many days before the cutoff is reported (0 = off).
+stale_after_days = 180
+
+[quality.severity]
+# error = stop the run (no decision), warning / info = report only. Every check must be listed.
+snapshot_tie = "error"
+duplicate_delivery_content = "error"
+mixed_windows = "error"
+pooling_mismatch = "error"
+duplicate_snapshot_content = "warning"
+snapshot_decrease = "warning"
+definition_change = "warning"
+settles_before_report = "warning"
+out_of_order = "info"
+future_record = "info"
+unused_parent = "info"
+stale_evidence = "info"
+
+# ---------------------------------------------------------------- declared semantics (agent/metric_engine.py)
+# What each value means and how it combines. The run stops if a declaration differs from what the
+# decision engine implements; meanings are never inferred from names or numbers.
+[semantics.delivery]
+grain = "event"                 # one row = one delivered run; spend adds up
+aggregation = { spend = "sum" }
+
+[semantics.outcome]
+grain = "snapshot"              # each report restates the running count for (delivery, event)
+aggregation = { count = "latest_then_sum" }
+
+[semantics.secondary]
+grain = "snapshot"
+aggregation = { rate = "ratio_of_sums" }

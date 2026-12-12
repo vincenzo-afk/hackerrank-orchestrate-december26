@@ -468,4 +468,19 @@ def _check_model_sections(raw: dict[str, Any], entities: dict[str, Any]) -> list
     for tag, scripts in lang.get("scripts", {}).items():
         if not isinstance(scripts, list) or not all(isinstance(x, str) for x in scripts):
             errs.append(f"language.scripts.{tag} must be a list of Unicode script name prefixes")
+    from .integrity import CHECKS, SEVERITIES  # local import: integrity imports Config
+    from .metric_engine import check_semantics
+    q = raw.get("quality", {})
+    sev = q.get("severity", {})
+    if isinstance(sev, dict) and "severity" in q:
+        for code in CHECKS:
+            if code not in sev:
+                errs.append(f"quality.severity.{code}: missing (every data-quality check needs error, warning or info)")
+            elif sev[code] not in SEVERITIES:
+                errs.append(f"quality.severity.{code}: {sev[code]!r} is not one of {', '.join(SEVERITIES)}")
+        errs += [f"quality.severity.{c}: unknown check (known: {', '.join(CHECKS)})" for c in sev if c not in CHECKS]
+    if "stale_after_days" in q and (not isinstance(q["stale_after_days"], int) or q["stale_after_days"] < 0):
+        errs.append("quality.stale_after_days must be a non-negative integer")
+    if isinstance(raw.get("semantics"), dict):
+        errs += check_semantics(raw["semantics"])
     return errs

@@ -353,6 +353,9 @@ Declared per entity under `[entities.<entity>]`. An unknown option stops at conf
 | `language.scripts` | table language-tag prefix -> list of Unicode script name prefixes | True |  |
 | `policy.min_net_value_per_usd` | number (USD of net value per USD spent) | True |  |
 | `policy.exhaustive_max_candidates` | int (0 disables the exhaustive search) | True |  |
+| `quality.stale_after_days` | int days (0 = off): age of the latest visible outcome snapshot reported as stale_evidence | True |  |
+| `quality.severity` | table: every check in agent/integrity.CHECKS -> error | warning | info (error stops the run) | True |  |
+| `semantics` | table per entity {grain, aggregation = {field = op}}; must equal what the decision engine implements (agent/metric_engine.ENGINE) | True |  |
 | `vision.media_separator` | string separating the files of a multi-card (carousel) ad | True |  |
 
 ## Output contract

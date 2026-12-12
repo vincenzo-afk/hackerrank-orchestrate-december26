@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from . import schema
+from . import integrity, schema
 from .config import Config, ConfigError, _resolve, load_config
 from .context import RunContext
 from .contract import ContractError, build_store
@@ -80,6 +80,7 @@ def run_agent(cfg: Config, narration: bool | None = None, narrator: object | Non
     """
     store = build_store(cfg)
     check_memory(cfg, store)
+    integrity.enforce(integrity.profile(store, cfg))
     ctx = RunContext.from_config(cfg)
     usage = Usage()
     if narrator is None:
@@ -104,8 +105,12 @@ def run_agent(cfg: Config, narration: bool | None = None, narrator: object | Non
     return plans, store, usage, text
 
 
-def write_outputs(cfg: Config, plans: list[Plan], usage: Usage, text: str | bytes) -> None:
-    """Write the output file, traces and the usage record."""
+def write_outputs(cfg: Config, plans: list[Plan], usage: Usage, text: str | bytes, store: Store | None = None) -> None:
+    """Write the output file, traces, the usage record and (with ``store``) the data-quality profile."""
+    if store is not None:
+        prof = integrity.profile(store, cfg)
+        write_atomic(cfg.evaluation_dir / "data_quality.json", integrity.report_json(prof))
+        write_atomic(cfg.evaluation_dir / "data_quality.md", integrity.report_markdown(prof))
     write_bytes(cfg.output_path, text if isinstance(text, bytes) else text.encode(cfg.output_opts["encoding"]))
     write_traces(plans, cfg.traces_dir, cfg)
     usage_d = usage.to_dict() | {"requests": len(plans), "seed": SEED}
@@ -124,7 +129,7 @@ def overrides_from(args: argparse.Namespace) -> dict[str, str]:
 def main(argv: Sequence[str] | None = None) -> int:
     """Entry point. Exit codes: 0 ok, 2 config/contract error, 3 plan violation."""
     ap = argparse.ArgumentParser(prog="campaign-agent")
-    ap.add_argument("command", nargs="?", default="run", choices=["run", "check"])
+    ap.add_argument("command", nargs="?", default="run", choices=["run", "check", "profile"])
     ap.add_argument("--config", default=str(DEFAULT_CONFIG))
     ap.add_argument("--requests", help="override the request source path")
     ap.add_argument("--output", help="override the output CSV path")
@@ -146,9 +151,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"contract OK: {len(store.requests)} requests, {len(store.ads)} ads, {len(store.scopes)} scopes, "
                   f"{len(store.deliveries)} deliveries")
             return 0
+        if a.command == "profile":
+            prof = integrity.profile(build_store(cfg), cfg)
+            print(integrity.report_markdown(prof), end="")
+            return 2 if prof.by_severity("error") else 0
         plans, store, usage, text = run_agent(cfg, narration, vision_on=vision_on, report_all=a.report_all)
-        write_outputs(cfg, plans, usage, text)
-    except (ConfigError, SourceError, ContractError, OutputContractError, MemoryLimitError, VisionError) as exc:
+        write_outputs(cfg, plans, usage, text, store)
+    except (ConfigError, SourceError, ContractError, OutputContractError, MemoryLimitError, VisionError, integrity.IntegrityError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
     except PlanViolation as exc:

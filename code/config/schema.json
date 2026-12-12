@@ -1373,6 +1373,18 @@
    "type": "int (0 disables the exhaustive search)",
    "required": true
   },
+  "quality.stale_after_days": {
+   "type": "int days (0 = off): age of the latest visible outcome snapshot reported as stale_evidence",
+   "required": true
+  },
+  "quality.severity": {
+   "type": "table: every check in agent/integrity.CHECKS -> error | warning | info (error stops the run)",
+   "required": true
+  },
+  "semantics": {
+   "type": "table per entity {grain, aggregation = {field = op}}; must equal what the decision engine implements (agent/metric_engine.ENGINE)",
+   "required": true
+  },
   "vision.media_separator": {
    "type": "string separating the files of a multi-card (carousel) ad",
    "required": true
