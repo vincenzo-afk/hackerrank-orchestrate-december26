@@ -62,6 +62,7 @@ class GroqNarrator:
     def __post_init__(self) -> None:
         self.usage.provider, self.usage.model = "groq", self.model
         self._cache: dict[str, str] = {}
+        self._used: set[str] = set()
         if self.cache_path.is_file():
             self._cache = json.loads(self.cache_path.read_text(encoding="utf-8"))
 
@@ -92,6 +93,7 @@ class GroqNarrator:
                    "messages": [{"role": "system", "content": SYSTEM_PROMPT},
                                 {"role": "user", "content": f"Facts:\n{facts}"}]}
         key = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+        self._used.add(key)
         if key in self._cache:
             self.usage.cache_hits += 1
             text = self._cache[key]
@@ -116,7 +118,8 @@ class GroqNarrator:
         return " ".join(text.split())
 
     def save(self) -> None:
-        """Persist the response cache (sorted keys for stable bytes)."""
+        """Persist the responses used by this run (sorted keys for stable bytes); stale entries are dropped."""
         self.cache_path.parent.mkdir(parents=True, exist_ok=True)
-        self.cache_path.write_text(json.dumps(self._cache, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
+        used = {k: v for k, v in self._cache.items() if k in self._used}
+        self.cache_path.write_text(json.dumps(used, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
                                    encoding="utf-8")

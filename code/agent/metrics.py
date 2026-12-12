@@ -6,9 +6,16 @@ from typing import Sequence
 
 from .model import Delivery, Request, Store
 from .retrieve import outcome_state, secondary_state
+from .vocab import MetricKind, Op
 
-UNITS = {"minimize_cost_per_outcome": "USD", "maximize_outcomes": "count", "maximize_net_value": "USD"}
-_STATUS_ORDER = {"confirmed": 0, "unavailable": 1, "pending": 2}
+# Unit family of the primary value per metric kind (output words come from config [output.unit_words]).
+PRIMARY_UNIT = {MetricKind.COST: "money", MetricKind.COUNT: "count", MetricKind.VALUE: "money",
+                MetricKind.RATIO: "ratio"}
+
+
+def lower_is_better(kind: MetricKind, spec: dict | None = None) -> bool:
+    """Direction of a primary metric: cost and 'lower' ratios are minimized."""
+    return kind is MetricKind.COST or (kind is MetricKind.RATIO and (spec or {}).get("direction") == "lower")
 
 
 @dataclass
@@ -47,10 +54,10 @@ def worst_status(statuses: Sequence[str]) -> str:
 
 
 def pool(store: Store, request: Request, deliveries: Sequence[Delivery],
-         exclude: Sequence[str]) -> Pooled:
+         exclude: Sequence[str], rules: dict[str, str]) -> Pooled:
     """Pool spend, qualifying outcomes and secondary counts across deliveries."""
-    ostates = [outcome_state(store, d.id, request.success_event, request.cutoff, exclude) for d in deliveries]
-    sstates = [secondary_state(store, d.id, request.secondary_metric, request.cutoff) for d in deliveries]
+    ostates = [outcome_state(store, d.id, request.success_event, request.cutoff, rules, exclude) for d in deliveries]
+    sstates = [secondary_state(store, d.id, request.secondary_metric, request.cutoff, rules) for d in deliveries]
     ost = worst_status([o.status for o in ostates])
     sst = worst_status([s.status for s in sstates])
     pending_until = [f"{o.report_id} settles {o.settles_on}" for o in ostates if o.settles_on]
@@ -71,40 +78,54 @@ def pool(store: Store, request: Request, deliveries: Sequence[Delivery],
     )
 
 
-def meets_limit(rate: float | None, operator: str, limit: float) -> bool | None:
-    """Apply the request operator; None if the rate is unknown. Equality passes for <=/>=."""
+def meets_limit(rate: float | None, op: Op, limit: float) -> bool | None:
+    """Apply the request operator; None if the rate is unknown. Equality passes for le/ge."""
     if rate is None:
         return None
-    r = round(rate, 6)
-    return {"<=": r <= limit, ">=": r >= limit, "<": r < limit, ">": r > limit}[operator]
+    return op.holds(round(rate, 6), limit)
 
 
-def primary_value(objective: str, p: Pooled, unit_value: float | None,
-                  incentive: float | None) -> tuple[float | None, float | None]:
-    """Return (reported primary value, rank score where higher is better)."""
+def primary_value(kind: MetricKind, p: Pooled, unit_value: float | None,
+                  incentive: float | None, spec: dict | None = None) -> tuple[float | None, float | None]:
+    """Return (reported primary value, rank score where higher is better) for a metric kind.
+
+    A ``ratio`` metric divides two pooled sources declared in config (spend, outcomes, value);
+    its rank follows the declared direction. An undefined ratio (zero denominator) has no value.
+    """
     if p.outcome_status != "confirmed" or p.outcomes is None:
         return None, None
-    if objective == "minimize_cost_per_outcome":
+    if kind is MetricKind.RATIO:
+        spec = spec or {}
+        src = {"spend": p.spend, "outcomes": float(p.outcomes),
+               "value": None if unit_value is None else p.outcomes * (unit_value - (incentive or 0.0))}
+        num, den = src.get(spec.get("num", "")), src.get(spec.get("den", ""))
+        if num is None or not den:
+            return None, None
+        v = num / den
+        return v, (-v if spec.get("direction") == "lower" else v)
+    if kind is MetricKind.COST:
         if p.outcomes == 0:
             return None, None
         v = p.spend / p.outcomes
         return v, -v
-    if objective == "maximize_outcomes":
+    if kind is MetricKind.COUNT:
         return float(p.outcomes), (p.outcomes / p.spend if p.spend else None)
-    if objective == "maximize_net_value":
+    if kind is MetricKind.VALUE:
         if unit_value is None:
             return None, None
         v = p.outcomes * (unit_value - (incentive or 0.0)) - p.spend
         return v, (v / p.spend if p.spend else None)
-    raise ValueError(f"unknown objective {objective}")
+    raise ValueError(f"metric kind {kind} cannot be a primary objective")
 
 
-def fmt_primary(objective: str, value: float | None) -> str:
-    """Short human text for a primary value."""
+def fmt_primary(kind: MetricKind, value: float | None) -> str:
+    """Short human text for a primary value (narration only)."""
     if value is None:
         return "no settled primary value"
-    if objective == "minimize_cost_per_outcome":
+    if kind is MetricKind.COST:
         return f"${value:.2f} per qualifying outcome"
-    if objective == "maximize_outcomes":
+    if kind is MetricKind.COUNT:
         return f"{value:.0f} confirmed outcomes"
+    if kind is MetricKind.RATIO:
+        return f"ratio {value:.4g}"
     return f"${value:.2f} net value"

@@ -7,10 +7,12 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any, Sequence
 
-from .metrics import fmt_primary, meets_limit, pool, primary_value
-from .model import Delivery, natural_key
+from .context import RunContext
+from .metrics import fmt_primary, lower_is_better, meets_limit, pool, primary_value
+from .model import Delivery, by_order
 from .question import Terms
 from .retrieve import Evidence, visible_arms, visible_segments
+from .vocab import MetricKind, Op
 
 
 @dataclass(frozen=True)
@@ -64,29 +66,26 @@ def parse_design(changed: Sequence[str | None], held: Sequence[str | None],
     return varied or ["full ad (arms differ in more than one element)"], fixed
 
 
-def analyze_comparisons(ev: Evidence, patterns: dict[str, Any]) -> tuple[list[dict], list[dict]]:
+def analyze_comparisons(ev: Evidence, ctx: RunContext) -> tuple[list[dict], list[dict]]:
     """Analyze completed comparisons touching this request's deliveries.
 
-    Returns (comparison entries, evidence refs).
+    Returns (comparison entries, evidence refs). Arms are listed in source order.
     """
-    req, store = ev.request, ev.store
-    exclude = patterns.get("exclude_definition", [])
+    req, store, patterns = ev.request, ev.store, ctx.patterns
     own = [d.id for ds in ev.deliveries.values() for d in ds]
     comps, refs = [], []
     for cid, rows in visible_arms(store, own, req.cutoff).items():
         by_arm: dict[str, list] = {}
-        for a in rows:
+        for a in by_order(rows):
             by_arm.setdefault(a.arm, []).append(a)
         arm_results, parts = [], []
-        for arm_id in sorted(by_arm, key=natural_key):
+        for arm_id in by_arm:
             dels: list[Delivery] = [store.deliveries[a.delivery] for a in by_arm[arm_id]]
-            p = pool(store, req, dels, exclude)
-            ad_ids = sorted({d.ad for d in dels}, key=natural_key)
-            uv = None
-            if req.objective == "maximize_net_value":
-                uv = req.outcome_value
-            pv, _ = primary_value(req.objective, p, uv, req.incentive_cost)
-            ok = meets_limit(p.rate, req.secondary_operator, req.secondary_limit)
+            p = pool(store, req, dels, ctx.exclude, ctx.rules)
+            ad_ids = [a.id for a in by_order({store.ads[d.ad] for d in dels})]
+            uv = req.outcome_value if req.objective_kind in (MetricKind.VALUE, MetricKind.RATIO) else None
+            pv, _ = primary_value(req.objective_kind, p, uv, req.incentive_cost, ctx.metric_spec(req.objective))
+            ok = meets_limit(p.rate, req.secondary_op, req.secondary_limit)
             arm_results.append({
                 "arm_id": arm_id, "ad_variant_ids": ad_ids, "delivery_ids": p.delivery_ids,
                 "spend_usd": p.spend, "qualifying_outcomes": p.outcomes,
@@ -95,11 +94,11 @@ def analyze_comparisons(ev: Evidence, patterns: dict[str, Any]) -> tuple[list[di
                 "secondary_status": p.sec_status, "meets_limit": ok,
             })
             sec_txt = (f"{p.sec_num}/{p.sec_den} = {p.rate:.2f}% ({'meets' if ok else 'misses'} "
-                       f"{req.secondary_operator} {req.secondary_limit:g}%)") if p.rate is not None \
+                       f"{ctx.op(req.secondary_op)} {req.secondary_limit:g}%)") if p.rate is not None \
                 else f"secondary {p.sec_status}"
             parts.append(f"{arm_id} ({', '.join(ad_ids)}): ${p.spend:g} spend, "
                          f"{p.outcomes if p.outcomes is not None else 'pending'} outcomes, "
-                         f"{fmt_primary(req.objective, pv)}; {sec_txt}")
+                         f"{fmt_primary(req.objective_kind, pv)}; {sec_txt}")
             for rid in p.outcome_ids + p.sec_ids:
                 refs.append({"source_id": rid, "detail": f"{cid} {arm_id} evidence"})
         varied, held = parse_design([a.changed for a in rows], [a.held_fixed for a in rows], patterns)
@@ -107,9 +106,16 @@ def analyze_comparisons(ev: Evidence, patterns: dict[str, Any]) -> tuple[list[di
         held_txt = " ".join(held).lower()
         isolates = bool(need) and all(w.lower() in held_txt for w in need)
         passing = [r for r in arm_results if r["meets_limit"] and r["primary_value"] is not None]
-        if passing:
-            sign = 1 if req.objective == "minimize_cost_per_outcome" else -1
-            best = min(passing, key=lambda r: (sign * r["primary_value"], natural_key(r["arm_id"])))
+        alpha = ctx.min_significance
+        pvals = [a.p_value for a in rows if a.p_value is not None]
+        significant = alpha is None or (bool(pvals) and min(pvals) <= alpha)
+        if passing and not significant:
+            verdict = (f"The comparison is not significant at the configured level {alpha:g} "
+                       f"(p = {min(pvals):g})" if pvals else f"No p-value is reported for the configured level {alpha:g}")
+            verdict += ", so no arm is named the winner."
+        elif passing:
+            sign = 1 if lower_is_better(req.objective_kind, ctx.metric_spec(req.objective)) else -1
+            best = min(passing, key=lambda r: sign * r["primary_value"])
             verdict = f"Among arms meeting the limit, {best['arm_id']} wins on the primary metric."
         else:
             verdict = "No arm has a settled primary result that also meets the secondary limit."
@@ -118,18 +124,20 @@ def analyze_comparisons(ev: Evidence, patterns: dict[str, Any]) -> tuple[list[di
                   "The arms differ in more than the named element, so compare them as full ads only.")
         comps.append({
             "status": "analyzed", "comparison_id": cid,
-            "arms": sorted(by_arm, key=natural_key), "varied": varied, "held_fixed": held,
+            "arms": list(by_arm), "varied": varied, "held_fixed": held,
             "finding": " ".join(["; ".join(parts) + ".", verdict, credit]),
             "arm_results": arm_results, "isolates_element": isolates,
         })
-        refs.insert(0, {"source_id": cid, "detail": f"Completed comparison: {', '.join(varied)}"})
+        stated = next((a.finding for a in rows if a.finding), None)
+        refs.insert(0, {"source_id": cid, "detail": f"Completed comparison: {', '.join(varied)}"
+                        + (f"; stated finding (cited, recomputed above): {stated[:90]}" if stated else "")})
     return comps, refs
 
 
 def find_segment_idea(ev: Evidence, ad_ids: Sequence[str]) -> SegmentIdea | None:
     """Best later video segment (CTA clicks per 100 starts) beating the opening, for given ads."""
     best: SegmentIdea | None = None
-    for sid in sorted(ev.deliveries, key=natural_key):
+    for sid in ev.deliveries:
         for d in ev.deliveries[sid]:
             if d.ad not in ad_ids:
                 continue
@@ -146,8 +154,17 @@ def find_segment_idea(ev: Evidence, ad_ids: Sequence[str]) -> SegmentIdea | None
     return best
 
 
+# Prose for the proposed-test decision rule (narration text, not a contract value).
+OP_PROSE = {Op.LE: "at or below", Op.LT: "below", Op.GE: "at or above", Op.GT: "above"}
+GOAL_PROSE = {MetricKind.COST: "lowers cost per qualifying outcome",
+              MetricKind.COUNT: "raises confirmed qualifying outcomes per dollar",
+              MetricKind.VALUE: "raises net value per dollar",
+              MetricKind.RATIO: "improves the primary ratio"}
+
+
 def propose_test(ev: Evidence, terms: Terms, base_ad: str | None, alt_ad: str | None,
-                 allocated: float, idea: SegmentIdea | None, scope_label: str) -> dict:
+                 allocated: float, idea: SegmentIdea | None, scope_label: str,
+                 test_cap: float | None = None, deadline_from_request: bool = False) -> dict:
     """Design one proposed A/B test with decision rule and feasibility fields."""
     req = ev.request
     if idea is not None:
@@ -165,10 +182,8 @@ def propose_test(ev: Evidence, terms: Terms, base_ad: str | None, alt_ad: str | 
     held = [f"audience ({scope_label})", "placement", "offer", "CTA", "spend per arm"]
     if varied == ["copy line"]:
         held.insert(1, "visual")
-    op_word = {"<=": "at or below", "<": "below", ">=": "at or above", ">": "above"}[req.secondary_operator]
-    goal = {"minimize_cost_per_outcome": "lowers cost per qualifying outcome",
-            "maximize_outcomes": "raises confirmed qualifying outcomes per dollar",
-            "maximize_net_value": "raises net value per dollar"}[req.objective]
+    op_word = OP_PROSE[req.secondary_op]
+    goal = GOAL_PROSE[req.objective_kind]
     out: dict[str, Any] = {
         "status": "proposed", "comparison_id": None, "arms": arms, "varied": varied, "held_fixed": held,
         "decision_rule": (f"Switch if the {arms[1]} arm {goal} ({req.success_event}) and "
@@ -177,6 +192,8 @@ def propose_test(ev: Evidence, terms: Terms, base_ad: str | None, alt_ad: str | 
     if terms.per_arm_cost is not None:
         est = round(2 * terms.per_arm_cost + (terms.setup_fee or 0.0), 2)
         avail = round(req.budget - allocated, 2)
+        if test_cap is not None:
+            avail = round(min(avail, test_cap), 2)
         out["estimated_cost_usd"] = est
         out["available_for_test_usd"] = avail
         out["fits_budget"] = est <= avail
@@ -191,6 +208,7 @@ def propose_test(ev: Evidence, terms: Terms, base_ad: str | None, alt_ad: str | 
             result = terms.test_start + timedelta(days=days + (terms.review_days or 0))
             out["test_start"] = terms.test_start.isoformat()
             out["estimated_result_date"] = result.isoformat()
-            if terms.result_deadline is not None:
-                out["fits_deadline"] = result <= terms.result_deadline
+            deadline = terms.result_deadline or (req.deadline if deadline_from_request else None)
+            if deadline is not None:
+                out["fits_deadline"] = result <= deadline
     return out

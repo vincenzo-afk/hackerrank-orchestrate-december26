@@ -1,25 +1,27 @@
-"""Typed, immutable records for every logical entity (see docs/CONTRACT.md)."""
+"""Typed, immutable records for every logical entity (see config/schema.json).
+
+Every record carries ``order``: its position in its source. Source order is
+the only tie-break used anywhere; no meaning is read from an ID's text.
+"""
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Any
+from typing import Any, Iterable, TypeVar
 
-_NUM_SPLIT = re.compile(r"(\d+)")
+from .vocab import Cap, MetricKind, Op
+
+T = TypeVar("T")
 
 
-def natural_key(value: Any) -> tuple:
-    """Sort key that orders ``ad_2`` before ``ad_10`` and is total over mixed types."""
-    if value is None:
-        return ((0, ""),)
-    parts = _NUM_SPLIT.split(str(value))
-    return tuple((1, int(p)) if p.isdigit() else (2, p) for p in parts)
+def by_order(records: Iterable[T]) -> list[T]:
+    """Records sorted by source order."""
+    return sorted(records, key=lambda r: r.order)  # type: ignore[attr-defined]
 
 
 @dataclass(frozen=True)
 class Request:
-    """One client decision."""
+    """One client decision. Money is internal USD, rates internal percent."""
 
     id: str
     campaign: str
@@ -28,14 +30,14 @@ class Request:
     deadline: date | None
     budget: float
     objective: str
+    objective_kind: MetricKind
     success_event: str
     outcome_value: float | None
     incentive_cost: float | None
     secondary_metric: str
-    secondary_operator: str
+    secondary_op: Op
     secondary_limit: float
-    extra: dict[str, Any] = field(default_factory=dict, compare=False)
-    objective_label: str = ""
+    order: int = 0
 
 
 @dataclass(frozen=True)
@@ -45,6 +47,7 @@ class Brief:
     id: str
     text: str
     file: str
+    order: int = 0
 
 
 @dataclass(frozen=True)
@@ -56,8 +59,14 @@ class Ad:
     copy: str | None
     cta: str | None
     media: str | None
-    is_client: bool
+    source: str  # ad_source enum value
     brand: str | None
+    order: int = 0
+
+    @property
+    def is_client(self) -> bool:
+        """True iff the ad belongs to the client (fundable source)."""
+        return self.source == "client"
 
 
 @dataclass(frozen=True)
@@ -67,14 +76,13 @@ class Scope:
     id: str
     request: str | None
     eligible: bool | None
-    max_spend: float | None
-    extra: dict[str, Any] = field(default_factory=dict, compare=False)
-    label_fields: tuple[str, ...] = ()
+    cap: Cap
+    label_values: tuple[str, ...] = ()
+    order: int = 0
 
     def label(self) -> str:
-        """Human-readable descriptor from configured label columns (else all descriptive columns)."""
-        keys = self.label_fields or tuple(sorted(self.extra))
-        vals = [str(self.extra[k]) for k in keys if self.extra.get(k) not in (None, "")]
+        """Human-readable descriptor from the configured label columns."""
+        vals = [v for v in self.label_values if v]
         return f"{self.id} ({' / '.join(vals[:4])})" if vals else self.id
 
 
@@ -87,7 +95,7 @@ class Delivery:
     ad: str
     date: date | None
     spend: float
-    extra: dict[str, Any] = field(default_factory=dict, compare=False)
+    order: int = 0
 
 
 @dataclass(frozen=True)
@@ -99,9 +107,11 @@ class OutcomeSnapshot:
     event: str
     is_outcome: bool
     count: int | None
+    status: str | None
     reported_on: date
     settles_on: date | None
     definition: str | None
+    order: int = 0
 
 
 @dataclass(frozen=True)
@@ -113,23 +123,26 @@ class SecondarySnapshot:
     metric: str
     numerator: int | None
     denominator: int | None
-    window: int | None
+    window: float | None
+    status: str | None
     reported_on: date
     settles_on: date | None
+    order: int = 0
 
 
 @dataclass(frozen=True)
 class AdLimit:
-    """Ad-specific cap in a scope."""
+    """Ad-specific cap in a scope (cap kind already resolved from value and reason)."""
 
     id: str
     scope: str
     ad: str
-    max_spend: float | None
+    cap: Cap
     capacity: int | None
     effective_on: date | None
     reported_on: date
     reason: str | None
+    order: int = 0
 
 
 @dataclass(frozen=True)
@@ -143,6 +156,11 @@ class ComparisonArm:
     changed: str | None
     held_fixed: str | None
     reported_on: date
+    order: int = 0
+    status: str = "completed"     # comparison_input_status: completed | proposed
+    p_value: float | None = None
+    sample_size: int | None = None
+    finding: str | None = None
 
 
 @dataclass(frozen=True)
@@ -157,11 +175,12 @@ class Segment:
     end_count: int
     cta_clicks: int | None
     reported_on: date
+    order: int = 0
 
 
 @dataclass
 class Store:
-    """All normalized records with lookup indexes."""
+    """All normalized records with lookup indexes (each index list in source order)."""
 
     requests: dict[str, Request]
     briefs: dict[str, Brief]
@@ -173,38 +192,29 @@ class Store:
     limits: dict[str, AdLimit]
     arms: list[ComparisonArm]
     segments: dict[str, Segment]
-    bindings: dict[str, dict[str, str]] = field(default_factory=dict)
+    extra: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        self.scopes_by_request: dict[str, list[Scope]] = {}
-        for s in self.scopes.values():
-            if s.request is not None:
-                self.scopes_by_request.setdefault(s.request, []).append(s)
-        self.deliveries_by_scope: dict[str, list[Delivery]] = {}
-        for d in self.deliveries.values():
-            self.deliveries_by_scope.setdefault(d.scope, []).append(d)
-        self.outcomes_by_delivery: dict[str, list[OutcomeSnapshot]] = {}
-        for o in self.outcomes.values():
-            self.outcomes_by_delivery.setdefault(o.delivery, []).append(o)
-        self.secondaries_by_delivery: dict[str, list[SecondarySnapshot]] = {}
-        for s2 in self.secondaries.values():
-            self.secondaries_by_delivery.setdefault(s2.delivery, []).append(s2)
-        self.limits_by_scope: dict[str, list[AdLimit]] = {}
-        for lim in self.limits.values():
-            self.limits_by_scope.setdefault(lim.scope, []).append(lim)
-        self.arms_by_delivery: dict[str, list[ComparisonArm]] = {}
-        self.arms_by_comparison: dict[str, list[ComparisonArm]] = {}
-        for a in self.arms:
-            self.arms_by_delivery.setdefault(a.delivery, []).append(a)
-            self.arms_by_comparison.setdefault(a.comparison, []).append(a)
-        self.segments_by_delivery: dict[str, list[Segment]] = {}
-        for seg in self.segments.values():
-            self.segments_by_delivery.setdefault(seg.delivery, []).append(seg)
-        for idx in (self.scopes_by_request, self.deliveries_by_scope, self.outcomes_by_delivery,
-                    self.secondaries_by_delivery, self.limits_by_scope, self.arms_by_delivery,
-                    self.arms_by_comparison, self.segments_by_delivery):
-            for k in idx:
-                idx[k].sort(key=lambda r: natural_key(getattr(r, "id", None) or (r.comparison, r.arm, r.delivery)))
+        def index(records: Iterable[Any], key: str) -> dict[str, list[Any]]:
+            out: dict[str, list[Any]] = {}
+            for r in by_order(records):
+                k = getattr(r, key)
+                if k is not None:
+                    out.setdefault(k, []).append(r)
+            return out
+        self.scopes_by_request = index(self.scopes.values(), "request")
+        self.deliveries_by_scope = index(self.deliveries.values(), "scope")
+        self.outcomes_by_delivery = index(self.outcomes.values(), "delivery")
+        self.secondaries_by_delivery = index(self.secondaries.values(), "delivery")
+        self.limits_by_scope = index(self.limits.values(), "scope")
+        self.arms_by_delivery = index(self.arms, "delivery")
+        self.arms_by_comparison = index(self.arms, "comparison")
+        self.segments_by_delivery = index(self.segments.values(), "delivery")
+        self.comparison_order = {c: rows[0].order for c, rows in self.arms_by_comparison.items()}
+
+    def request_ids(self) -> list[str]:
+        """Request IDs in source order."""
+        return [r.id for r in by_order(self.requests.values())]
 
     def known_ids(self) -> set[str]:
         """Every citable source ID in the store."""

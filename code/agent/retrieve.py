@@ -11,7 +11,9 @@ from datetime import date
 from typing import Sequence
 
 from .model import (AdLimit, Brief, ComparisonArm, Delivery, Request, Scope, SecondarySnapshot,
-                    Segment, Store, natural_key)
+                    Segment, Store, by_order)
+from .vocab import CapKind, Status
+
 
 
 @dataclass(frozen=True)
@@ -46,6 +48,7 @@ class Evidence:
     deliveries: dict[str, list[Delivery]]
     store: Store
     log: list[str] = field(default_factory=list)
+    brief_found: bool = False
 
 
 def is_visible(reported_on: date | None, cutoff: date) -> bool:
@@ -58,54 +61,69 @@ def matches_any(patterns: Sequence[str], text: str | None) -> bool:
     return bool(text) and any(re.search(p, text) for p in patterns)
 
 
-def outcome_state(store: Store, delivery_id: str, event: str, cutoff: date,
+def snapshot_status(value: int | None, declared: str | None, settles_on: date | None, cutoff: date,
+                    rules: dict[str, str]) -> str:
+    """Status of one visible snapshot: a declared status word wins, else the configured rules."""
+    if settles_on is not None and settles_on > cutoff:
+        return rules["future_settle"]
+    if value is None:
+        return rules["null_value"]
+    if declared is not None:
+        return declared
+    return Status.CONFIRMED.value
+
+
+def outcome_state(store: Store, delivery_id: str, event: str, cutoff: date, rules: dict[str, str],
                   exclude: Sequence[str] = ()) -> OutcomeState:
-    """Latest visible, comparable qualifying-outcome snapshot for a delivery."""
+    """Latest visible, comparable qualifying-outcome snapshot for a delivery (ties: source order)."""
     snaps = [o for o in store.outcomes_by_delivery.get(delivery_id, [])
              if o.event == event and o.is_outcome and is_visible(o.reported_on, cutoff)]
-    snaps.sort(key=lambda o: (o.reported_on, natural_key(o.id)))
-    excluded = tuple((o.id, o.definition or "") for o in snaps if matches_any(exclude, o.definition))
-    usable = [o for o in snaps if not matches_any(exclude, o.definition)]
+    snaps.sort(key=lambda o: (o.reported_on, o.order))
+    def is_excluded(o) -> bool:
+        return o.status == Status.EXCLUDED.value or matches_any(exclude, o.definition)
+    excluded = tuple((o.id, o.definition or "declared status: excluded") for o in snaps if is_excluded(o))
+    usable = [o for o in snaps if not is_excluded(o)]
     if not usable:
-        status = "pending" if excluded else "unavailable"
+        status = rules["excluded_only"] if excluded else rules["no_snapshot"]
         return OutcomeState(None, status, excluded[-1][0] if excluded else None, excluded)
     last = usable[-1]
-    if last.count is None or (last.settles_on is not None and last.settles_on > cutoff):
-        return OutcomeState(None, "pending", last.id, excluded, last.settles_on)
-    return OutcomeState(last.count, "confirmed", last.id, excluded)
+    status = snapshot_status(last.count, last.status, last.settles_on, cutoff, rules)
+    if status != Status.CONFIRMED.value:
+        return OutcomeState(None, status, last.id, excluded, last.settles_on)
+    return OutcomeState(last.count, status, last.id, excluded)
 
 
-def secondary_state(store: Store, delivery_id: str, metric: str, cutoff: date) -> SecondaryState:
-    """Latest visible secondary snapshot for a delivery."""
+def secondary_state(store: Store, delivery_id: str, metric: str, cutoff: date,
+                    rules: dict[str, str]) -> SecondaryState:
+    """Latest visible secondary snapshot for a delivery (ties: source order)."""
     snaps: list[SecondarySnapshot] = [
         s for s in store.secondaries_by_delivery.get(delivery_id, [])
-        if s.metric == metric and is_visible(s.reported_on, cutoff)]
+        if s.metric == metric and is_visible(s.reported_on, cutoff) and s.status != Status.EXCLUDED.value]
     if not snaps:
-        return SecondaryState(None, None, "unavailable", None)
-    last = max(snaps, key=lambda s: (s.reported_on, natural_key(s.id)))
-    if last.numerator is None or (last.settles_on is not None and last.settles_on > cutoff):
-        return SecondaryState(None, last.denominator, "pending", last.id, last.settles_on)
+        return SecondaryState(None, None, rules["no_snapshot"], None)
+    last = max(snaps, key=lambda s: (s.reported_on, s.order))
+    status = snapshot_status(last.numerator, last.status, last.settles_on, cutoff, rules)
+    if status != Status.CONFIRMED.value:
+        return SecondaryState(None, last.denominator, status, last.id, last.settles_on)
     if not last.denominator:
-        return SecondaryState(last.numerator, last.denominator, "unavailable", last.id)
-    return SecondaryState(last.numerator, last.denominator, "confirmed", last.id)
+        return SecondaryState(last.numerator, last.denominator, rules["zero_denominator"], last.id)
+    return SecondaryState(last.numerator, last.denominator, status, last.id)
 
 
-def active_limits(store: Store, scope_id: str, ad_id: str, cutoff: date,
-                  inactive: Sequence[str] = ()) -> list[AdLimit]:
+def active_limits(store: Store, scope_id: str, ad_id: str, cutoff: date) -> list[AdLimit]:
     """Ad limits in force at the cutoff for (scope, ad).
 
-    Visible, effective by the cutoff, not flagged inactive; of those, the most
-    recent (effective_on, reported_on) group wins.
+    Visible, effective by the cutoff, cap kind not ``inactive``; of those, the
+    most recent (effective_on, reported_on) group wins (source order within it).
     """
     cands = [lim for lim in store.limits_by_scope.get(scope_id, [])
              if lim.ad == ad_id and is_visible(lim.reported_on, cutoff)
              and (lim.effective_on is None or lim.effective_on <= cutoff)
-             and not matches_any(inactive, lim.reason)]
+             and lim.cap.kind is not CapKind.INACTIVE]
     if not cands:
         return []
     key = max((lim.effective_on or lim.reported_on, lim.reported_on) for lim in cands)
-    return sorted((lim for lim in cands if (lim.effective_on or lim.reported_on, lim.reported_on) == key),
-                  key=lambda lim: natural_key(lim.id))
+    return by_order(lim for lim in cands if (lim.effective_on or lim.reported_on, lim.reported_on) == key)
 
 
 def visible_limit_texts(store: Store, scope_ids: Sequence[str], cutoff: date) -> list[tuple[str, str]]:
@@ -115,7 +133,7 @@ def visible_limit_texts(store: Store, scope_ids: Sequence[str], cutoff: date) ->
         for lim in store.limits_by_scope.get(sid, []):
             if is_visible(lim.reported_on, cutoff) and lim.reason:
                 out.append((lim.id, lim.reason))
-    return sorted(out, key=lambda t: natural_key(t[0]))
+    return [(lim.id, lim.reason or "") for lim in by_order(store.limits[i] for i, _ in out)]
 
 
 def visible_arms(store: Store, delivery_ids: Sequence[str], cutoff: date) -> dict[str, list[ComparisonArm]]:
@@ -125,8 +143,10 @@ def visible_arms(store: Store, delivery_ids: Sequence[str], cutoff: date) -> dic
         for a in store.arms_by_delivery.get(d, []):
             comps.add(a.comparison)
     out: dict[str, list[ComparisonArm]] = {}
-    for c in sorted(comps, key=natural_key):
+    for c in sorted(comps, key=lambda c: store.comparison_order[c]):
         rows = store.arms_by_comparison[c]
+        if any(a.status == "proposed" for a in rows):
+            continue
         if all(is_visible(a.reported_on, cutoff) for a in rows):
             out[c] = rows
     return out
@@ -135,18 +155,19 @@ def visible_arms(store: Store, delivery_ids: Sequence[str], cutoff: date) -> dic
 def visible_segments(store: Store, delivery_id: str, cutoff: date) -> list[Segment]:
     """Video segments for a delivery visible at the cutoff, ordered by start time."""
     segs = [s for s in store.segments_by_delivery.get(delivery_id, []) if is_visible(s.reported_on, cutoff)]
-    return sorted(segs, key=lambda s: (s.start_ms, natural_key(s.id)))
+    return sorted(segs, key=lambda s: (s.start_ms, s.order))
 
 
 def evidence_for(store: Store, request: Request) -> Evidence:
     """Retrieve the brief, own scopes and their visible-date deliveries for a request."""
-    scopes = sorted(store.scopes_by_request.get(request.id, []), key=lambda s: natural_key(s.id))
+    scopes = list(store.scopes_by_request.get(request.id, []))
     deliveries: dict[str, list[Delivery]] = {}
     for s in scopes:
         ds = [d for d in store.deliveries_by_scope.get(s.id, [])
               if d.date is None or d.date <= request.cutoff]
-        deliveries[s.id] = sorted(ds, key=lambda d: natural_key(d.id))
+        deliveries[s.id] = ds
     ev = Evidence(request, store.briefs.get(request.campaign), scopes, deliveries, store)
+    ev.brief_found = ev.brief is not None
     ev.log.append(f"retrieved brief={'yes' if ev.brief else 'no'} scopes={[s.id for s in scopes]} "
                   f"deliveries={sum(len(v) for v in deliveries.values())}")
     return ev

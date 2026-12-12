@@ -1,87 +1,116 @@
-"""Configuration loading and validation.
+"""Strict configuration loading.
 
-A config file (TOML) binds a concrete dataset to the logical roles in
-``docs/CONTRACT.md``. Paths inside the config are resolved relative to the
-config file's own directory so the same code can run on any dataset.
+The config (TOML) is the contract between a dataset and the agent. Every key
+the schema marks as required must be present; nothing falls back to a default.
+All problems found are reported together in one :class:`ConfigError`.
 """
 from __future__ import annotations
 
+import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-ENTITY_NAMES: tuple[str, ...] = (
-    "request", "brief", "ad", "scope", "delivery", "outcome",
-    "secondary", "ad_limit", "comparison", "segment",
-)
-REQUIRED_ENTITIES: tuple[str, ...] = (
-    "request", "ad", "scope", "delivery", "outcome", "secondary",
-)
-OUTPUT_ROLES: tuple[str, ...] = (
-    "request_id", "allocations", "unallocated", "decision_metrics",
-    "creative_recommendations", "comparisons", "evidence_refs", "rationale",
-)
-OBJECTIVES: tuple[str, ...] = (
-    "minimize_cost_per_outcome", "maximize_outcomes", "maximize_net_value",
-)
+from . import schema
+from .vocab import NumberFormat, ParseError, ambiguous_formats, clean, parse_offset
+
+OUTPUT_FORMATS = ("csv", "json", "jsonl", "sqlite")
+RATIO_SOURCES = ("spend", "outcomes", "value")
 
 
 class ConfigError(ValueError):
-    """Raised when a config file is missing, malformed or inconsistent."""
+    """The config is missing keys or contains invalid values."""
 
 
 @dataclass(frozen=True)
 class EntitySource:
-    """Where one logical entity is read from and how its columns bind."""
+    """Where an entity is read from, and how its columns and units bind."""
 
     entity: str
     kind: str
     location: str
     table: str | None
     columns: dict[str, str]
+    absent: tuple[str, ...]
+    units: dict[str, str]
     options: dict[str, Any]
 
 
 @dataclass(frozen=True)
+class OutputContract:
+    """How internal plan values are written out."""
+
+    columns: list[tuple[str, str]]
+    keys: dict[str, str]
+    status_words: dict[str, str]
+    operator_words: dict[str, str]
+    unit_words: dict[str, str]
+    money_unit: str
+    rate_unit: str
+
+
+@dataclass(frozen=True)
 class Config:
-    """Fully resolved runtime configuration."""
+    """Fully validated runtime configuration."""
 
     path: Path
     entities: dict[str, EntitySource]
-    values: dict[str, list[str]]
-    objectives: dict[str, str]
-    patterns: dict[str, Any]
-    output_columns: list[tuple[str, str]]
     output_path: Path
     traces_dir: Path
     evaluation_dir: Path
     cache_dir: Path
     log_path: Path | None
-    narrator: str = "template"
-    narrator_model: str = ""
-    narrator_params: dict[str, Any] = field(default_factory=dict)
-    extra: dict[str, Any] = field(default_factory=dict)
+    allocation_step: float
+    decimals: int
+    date_formats: tuple[str, ...]
+    number_format: NumberFormat
+    vocab: dict[str, dict[str, list[str]]]
+    status_rule: dict[str, str]
+    metrics: dict[str, str]
+    caps: dict[str, Any]
+    patterns: dict[str, Any]
+    narration: dict[str, Any]
+    output: OutputContract
+    raw: dict[str, Any] = field(default_factory=dict, compare=False)
+    metric_specs: dict[str, dict[str, Any]] = field(default_factory=dict)
+    missing: tuple[str, ...] = ()
+    default_tz: str | None = None
+    fiscal_start: int = 1
+    fx: dict[str, float] = field(default_factory=dict)
+    constraints: tuple[dict[str, Any], ...] = ()
+    comparisons: dict[str, Any] = field(default_factory=dict)
+    run_opts: dict[str, Any] = field(default_factory=dict)
+    output_opts: dict[str, Any] = field(default_factory=dict)
 
     @property
     def header(self) -> list[str]:
-        """Return the output CSV header in configured order."""
-        return [name for _, name in self.output_columns]
+        """Output CSV header in configured order."""
+        return [name for _, name in self.output.columns]
+
+    @property
+    def output_columns(self) -> list[tuple[str, str]]:
+        """(role, column name) pairs in output order."""
+        return self.output.columns
+
+
+def _get(raw: dict[str, Any], dotted: str) -> Any:
+    cur: Any = raw
+    for part in dotted.split("."):
+        if not isinstance(cur, dict) or part not in cur:
+            raise KeyError(dotted)
+        cur = cur[part]
+    return cur
 
 
 def _resolve(base: Path, value: str) -> str:
-    """Resolve a filesystem path relative to ``base``; leave URLs untouched."""
     if "://" in value:
         return value
     return str((base / value).resolve())
 
 
 def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Config:
-    """Load, validate and resolve a TOML config.
-
-    ``overrides`` maps ``entity.location``-style keys (e.g. ``request.path``)
-    to replacement values, applied before path resolution.
-    """
+    """Load and validate a config; raise ConfigError listing every problem."""
     cfg_path = Path(path).resolve()
     if not cfg_path.is_file():
         raise ConfigError(f"config not found: {cfg_path}")
@@ -90,68 +119,288 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
             raw = tomllib.load(fh)
     except tomllib.TOMLDecodeError as exc:
         raise ConfigError(f"{cfg_path}: invalid TOML: {exc}") from exc
-    base = cfg_path.parent
-    data_root = base / raw.get("data_root", ".")
-
-    ents_raw = raw.get("entities")
-    if not isinstance(ents_raw, dict):
-        raise ConfigError("config needs an [entities] table")
-    unknown = set(ents_raw) - set(ENTITY_NAMES)
-    if unknown:
-        raise ConfigError(f"unknown entities in config: {sorted(unknown)}")
-    missing = [e for e in REQUIRED_ENTITIES if e not in ents_raw]
-    if missing:
-        raise ConfigError(f"config is missing required entities: {missing}")
-
     overrides = overrides or {}
-    entities: dict[str, EntitySource] = {}
-    for name, spec in sorted(ents_raw.items()):
-        if not isinstance(spec, dict) or "kind" not in spec or "path" not in spec:
-            raise ConfigError(f"entity '{name}' needs 'kind' and 'path'")
-        loc = overrides.get(f"{name}.path", spec["path"])
-        options = {k: (_resolve(data_root, str(v)) if k.endswith("_dir") else v)
-                   for k, v in spec.items() if k not in {"kind", "path", "table", "columns"}}
-        entities[name] = EntitySource(
-            entity=name,
-            kind=str(spec["kind"]),
-            location=_resolve(data_root, str(loc)),
-            table=spec.get("table"),
-            columns={str(k): str(v) for k, v in spec.get("columns", {}).items()},
-            options=options,
-        )
+    errs: list[str] = []
 
-    objectives = {str(k): str(v) for k, v in raw.get("objectives", {}).items()}
-    bad = {v for v in objectives.values() if v not in OBJECTIVES}
-    if bad:
-        raise ConfigError(f"objective map targets unknown objectives: {sorted(bad)}")
+    for key in schema.required_config_paths():
+        try:
+            _get(raw, key)
+        except KeyError:
+            errs.append(f"missing config: {key}")
+    if "schema_version" in raw and raw["schema_version"] != schema.schema_version():
+        errs.append(f"config targets schema_version {raw['schema_version']}; this agent implements "
+                    f"{schema.schema_version()} (see docs/SCHEMA.md)")
+    base = cfg_path.parent
+    data_root = base / str(raw.get("data_root", ""))
+    allowed_opts = schema.option_names() | {"kind", "path", "table", "columns", "absent", "units", "key"}
+
+    # ---- entities
+    ents_raw = raw.get("entities", {})
+    entities: dict[str, EntitySource] = {}
+    for name in schema.entity_names():
+        spec = schema.entity_spec(name)
+        if name not in ents_raw:
+            if spec["required"]:
+                errs.append(f"missing config: entities.{name}")
+            continue
+        e = ents_raw[name]
+        for k in ("kind", "path"):
+            if k not in e:
+                errs.append(f"missing config: entities.{name}.{k}")
+        cols = {str(k): str(v) for k, v in e.get("columns", {}).items()}
+        absent = tuple(str(x) for x in e.get("absent", []))
+        units = {str(k): str(v) for k, v in e.get("units", {}).items()}
+        for f in schema.fields(name):
+            if name == "brief":
+                continue
+            if f.name in cols and f.name in absent:
+                errs.append(f"entities.{name}: field '{f.name}' is both bound and listed absent")
+            elif f.name not in cols:
+                if f.required:
+                    errs.append(f"missing config: entities.{name}.columns.{f.name}")
+                elif f.name not in absent:
+                    errs.append(f"missing config: entities.{name}.columns.{f.name} "
+                                f"(bind it, or list it in entities.{name}.absent)")
+            if f.name in cols and f.unit_type and f.name not in units and f.name not in e.get("unit_column", {}):
+                errs.append(f"missing config: entities.{name}.units.{f.name} "
+                            f"(one of {sorted(schema.unit_factors(f.unit_type))})")
+            if f.name in units and f.unit_type and units[f.name] not in schema.unit_factors(f.unit_type) \
+                    and not (f.unit_type == "money" and f"{units[f.name]}_USD" in raw.get("fx", {})):
+                errs.append(f"entities.{name}.units.{f.name}: unknown unit '{units[f.name]}' "
+                            f"(one of {sorted(schema.unit_factors(f.unit_type))})")
+        known = {f.name for f in schema.fields(name)}
+        for bad in sorted((set(cols) | set(absent) | set(units)) - known):
+            errs.append(f"entities.{name}: '{bad}' is not a field in schema.json")
+        if name == "brief" and "id_pattern" not in e:
+            errs.append("missing config: entities.brief.id_pattern (regex with named group 'id')")
+        for bad in sorted(set(e) - allowed_opts):
+            errs.append(f"entities.{name}.{bad}: unknown option (documented options: docs/SCHEMA.md, entity options)")
+        options = {k: (_resolve(data_root, str(v)) if k.endswith("_dir") else v) for k, v in e.items()
+                   if k not in {"kind", "path", "table", "columns", "absent", "units"}}
+        if "parts" in options:
+            parts = []
+            for i, part in enumerate(options["parts"]):
+                if not isinstance(part, dict) or not {"kind", "path", "key"} <= set(part):
+                    errs.append(f"entities.{name}.parts[{i}]: needs kind, path and key")
+                    continue
+                parts.append(dict(part) | {"_location": _resolve(data_root, str(part["path"]))})
+            options["parts"] = parts
+            if "key" not in e:
+                errs.append(f"missing config: entities.{name}.key (main source column the parts join on)")
+        if name == "request" and "cutoff_relative" in e:
+            cr = e["cutoff_relative"]
+            if not isinstance(cr, dict) or cr.get("to") != "deadline" or not isinstance(cr.get("offset_days"), int):
+                errs.append("entities.request.cutoff_relative: needs to = \"deadline\" and integer offset_days")
+            elif "deadline" not in cols:
+                errs.append("entities.request.cutoff_relative needs columns.deadline bound")
+        for fld, words in dict(e.get("missing", {})).items():
+            if fld not in cols:
+                errs.append(f"entities.{name}.missing.{fld}: field is not bound")
+        for fld, ucol in dict(e.get("unit_column", {})).items():
+            if fld not in cols or not schema.fields(name) or fld not in {f.name: f for f in schema.fields(name)} \
+                    or not {f.name: f for f in schema.fields(name)}[fld].unit_type:
+                errs.append(f"entities.{name}.unit_column.{fld}: needs a bound field with a unit family")
+        for fld, fmts in dict(e.get("date_formats", {})).items():
+            for a, b in ambiguous_formats(list(fmts)):
+                errs.append(f"entities.{name}.date_formats.{fld}: formats {a!r} and {b!r} read the same text as "
+                            f"different dates; list only one")
+        loc = overrides.get(f"{name}.path", e.get("path", ""))
+        entities[name] = EntitySource(name, str(e.get("kind", "")), _resolve(data_root, str(loc)),
+                                      e.get("table"), cols, absent, units, options)
+    for extra in sorted(set(ents_raw) - set(schema.entity_names())):
+        errs.append(f"entities.{extra}: not an entity in schema.json")
+
+    # ---- enumerated sections
+    vocab = {str(k): {str(i): [str(w) for w in ws] for i, ws in v.items()} for k, v in raw.get("vocab", {}).items()}
+    for vname, enum in (("operators", "operator"), ("ad_source", "ad_source"), ("stage", "stage"), ("status", "status")):
+        for internal in vocab.get(vname, {}):
+            if internal not in schema.enum_values(enum):
+                errs.append(f"vocab.{vname}: '{internal}' is not one of {schema.enum_values(enum)}")
+    if set(vocab.get("boolean", {})) - {"true", "false"}:
+        errs.append("vocab.boolean: keys must be 'true' and 'false'")
+    status_bound = any("status" in s.columns for s in entities.values())
+    if status_bound and "status" not in vocab:
+        errs.append("missing config: vocab.status (a status column is bound)")
+    status_rule = {str(k): str(v) for k, v in raw.get("status_rule", {}).items()}
+    for k, v in status_rule.items():
+        if v not in schema.enum_values("status"):
+            errs.append(f"status_rule.{k}: '{v}' is not one of {schema.enum_values('status')}")
+    metrics: dict[str, str] = {}
+    metric_specs: dict[str, dict[str, Any]] = {}
+    for k, v in raw.get("metrics", {}).items():
+        spec = dict(v) if isinstance(v, dict) else {"kind": str(v)}
+        kind = str(spec.get("kind"))
+        metrics[str(k)], metric_specs[str(k)] = kind, spec
+        if kind not in schema.enum_values("metric_kind"):
+            errs.append(f"metrics.{k}: kind '{kind}' is not one of {schema.enum_values('metric_kind')}")
+        elif kind == "ratio":
+            if spec.get("direction") not in ("higher", "lower"):
+                errs.append(f"metrics.{k}: kind 'ratio' needs direction = \"higher\" or \"lower\"")
+            parts = [x.strip() for x in str(spec.get("derived", "")).split("/")]
+            if len(parts) != 2 or not all(x in RATIO_SOURCES for x in parts):
+                errs.append(f"metrics.{k}.derived: {spec.get('derived')!r} must be '<a> / <b>' with a, b in "
+                            f"{list(RATIO_SOURCES)}")
+            else:
+                spec["num"], spec["den"] = parts
+
+    caps = dict(raw.get("caps", {}))
+    for ent, pol in caps.get("null_policy", {}).items():
+        if pol not in ("uncapped", "zero", "error"):
+            errs.append(f"caps.null_policy.{ent}: '{pol}' must be uncapped, zero or error")
+    for sect in ("text_patterns", "reason_patterns"):
+        for i, p in enumerate(caps.get(sect, [])):
+            if not isinstance(p, dict) or "kind" not in p or "pattern" not in p:
+                errs.append(f"caps.{sect}[{i}]: needs kind and pattern")
+                continue
+            if p["kind"] not in schema.enum_values("cap_kind"):
+                errs.append(f"caps.{sect}[{i}]: kind '{p['kind']}' is not one of {schema.enum_values('cap_kind')}")
+            if sect == "reason_patterns" and p["kind"] in ("amount", "indivisible") \
+                    and p.get("unit") not in schema.unit_factors("money"):
+                errs.append(f"missing config: caps.{sect}[{i}].unit (money unit of the amount written in the "
+                            f"reason text; one of {sorted(schema.unit_factors('money'))})")
+            try:
+                rx = re.compile(p["pattern"])
+                if p["kind"] in ("amount", "indivisible") and "amount" not in rx.groupindex:
+                    errs.append(f"caps.{sect}[{i}]: pattern for '{p['kind']}' needs a named group 'amount'")
+            except re.error as exc:
+                errs.append(f"caps.{sect}[{i}]: invalid regex: {exc}")
+    for ent in caps.get("null_policy", {}):
+        if ent not in ("scope", "ad_limit"):
+            errs.append(f"caps.null_policy.{ent}: not an entity with a cap field")
+
+    patterns = dict(raw.get("patterns", {}))
+    for key, pats in patterns.items():
+        for p in pats if isinstance(pats, list) else []:
+            try:
+                rx = re.compile(p.replace("{ad_id}", "x"))
+                if key == "unit_value_question" and not {"value", "ad"} <= set(rx.groupindex):
+                    errs.append(f"patterns.{key}: '{p}' needs named groups 'value' and 'ad'")
+                if key == "unit_value_terms" and "value" not in rx.groupindex:
+                    errs.append(f"patterns.{key}: '{p}' needs a named group 'value'")
+            except re.error as exc:
+                errs.append(f"patterns.{key}: invalid regex '{p}': {exc}")
+
+    narration = dict(raw.get("narration", {}))
+    if narration.get("provider") not in (None, "template", "groq"):
+        errs.append("narration.provider must be 'template' or 'groq'")
+    if narration.get("provider") == "groq" and not narration.get("model"):
+        errs.append("missing config: narration.model (provider is groq)")
 
     out = raw.get("output", {})
-    cols = out.get("columns", [])
-    output_columns = [(str(c["role"]), str(c["name"])) for c in cols]
-    roles = [r for r, _ in output_columns]
-    if sorted(roles) != sorted(OUTPUT_ROLES):
-        raise ConfigError(f"output.columns must cover roles {list(OUTPUT_ROLES)} exactly; got {roles}")
+    columns = [(str(c.get("role")), str(c.get("name"))) for c in out.get("columns", [])]
+    if sorted(r for r, _ in columns) != sorted(schema.output_roles()):
+        errs.append(f"output.columns must cover roles {schema.output_roles()} exactly")
+    keys = {str(k): str(v) for k, v in out.get("keys", {}).items()}
+    missing_keys = [k for k in schema.output_keys() if k not in keys]
+    if missing_keys:
+        errs.append(f"missing config: output.keys.{{{', '.join(missing_keys)}}}")
+    sw = {str(k): str(v) for k, v in out.get("status_words", {}).items()}
+    for k in [x for x in schema.enum_values("status") if x != "excluded"] + schema.enum_values("comparison_status"):
+        if k not in sw:
+            errs.append(f"missing config: output.status_words.{k}")
+    ow = {str(k): str(v) for k, v in out.get("operator_words", {}).items()}
+    for k in schema.enum_values("operator"):
+        if k not in ow:
+            errs.append(f"missing config: output.operator_words.{k}")
+    uw = {str(k): str(v) for k, v in out.get("unit_words", {}).items()}
+    for k in ("money", "rate", "count"):
+        if k not in uw:
+            errs.append(f"missing config: output.unit_words.{k}")
+    if out.get("money_unit") is not None and out["money_unit"] not in schema.unit_factors("money"):
+        errs.append(f"output.money_unit: unknown unit '{out['money_unit']}'")
+    if out.get("rate_unit") is not None and out["rate_unit"] not in schema.unit_factors("rate"):
+        errs.append(f"output.rate_unit: unknown unit '{out['rate_unit']}'")
 
-    def p(key: str, default: str) -> Path:
-        return Path(_resolve(base, str(out.get(key, default))))
+    # ---- missing words, dates, fx, constraints, comparisons, run/output extras
+    missing = tuple(clean(w) for w in raw.get("missing", {}).get("values", []))
+    for vname, table in vocab.items():
+        words = {" ".join(clean(w).lower().split()) for ws in table.values() for w in ws}
+        for m in missing:
+            if " ".join(m.lower().split()) in words:
+                errs.append(f"word {m!r} is both a [missing] value and a vocab.{vname} word; remove it from one")
+    dates_raw = raw.get("dates", {})
+    for a, b in ambiguous_formats(list(dates_raw.get("formats", []))):
+        errs.append(f"dates.formats: {a!r} and {b!r} read the same text as different dates (e.g. 03/04); list only one")
+    default_tz = dates_raw.get("default_tz")
+    if default_tz is not None:
+        try:
+            parse_offset(str(default_tz))
+        except ParseError as exc:
+            errs.append(f"dates.default_tz: {exc}")
+    fiscal_start = int(dates_raw.get("fiscal_year_start", 0) or 0)
+    uses_fq = "fiscal_quarter" in dates_raw.get("formats", []) or any(
+        "fiscal_quarter" in fm for e in ents_raw.values() for fm in dict(e.get("date_formats", {})).values())
+    if uses_fq and not 1 <= fiscal_start <= 12:
+        errs.append("missing config: dates.fiscal_year_start (month 1-12; 'fiscal_quarter' is a date format)")
+    fx_raw = dict(raw.get("fx", {}))
+    fx = {k: float(v) for k, v in fx_raw.items() if k.endswith("_USD")}
+    if fx and not {"source", "as_of"} <= set(fx_raw):
+        errs.append("fx: declare source and as_of next to the rates (rates are never fetched)")
+    constraints = []
+    known = schema.load_schema()["enums"]["constraint_kind"]
+    need = {"min_spend": ("amount",), "exclusive": ("members",), "requires": ("ad", "needs"),
+            "min_outcomes": ("n",), "max_test_budget": ("amount",), "test_deadline": ()}
+    for i, c in enumerate(raw.get("constraints", [])):
+        kind = c.get("kind")
+        if kind not in known:
+            errs.append(f"unknown constraint: {kind!r} in constraints[{i}] (known: {', '.join(known)})")
+            continue
+        for k in need[kind]:
+            if k not in c:
+                errs.append(f"missing config: constraints[{i}].{k} (kind {kind})")
+        if "unit" in c and c["unit"] not in schema.unit_factors("money"):
+            errs.append(f"constraints[{i}].unit: unknown money unit {c['unit']!r}")
+        constraints.append(dict(c))
+    comparisons = dict(raw.get("comparisons", {}))
+    if "min_significance" in comparisons:
+        ms = comparisons["min_significance"]
+        if not isinstance(ms, (int, float)) or not 0 < ms <= 1:
+            errs.append("comparisons.min_significance must be a number in (0, 1]")
+        if "p_value" not in entities.get("comparison", EntitySource("", "", "", None, {}, (), {}, {})).columns:
+            errs.append("comparisons.min_significance needs entities.comparison.columns.p_value bound")
+    cmp_src = entities.get("comparison")
+    if cmp_src and "status" in cmp_src.columns and "comparison_input_status" not in vocab:
+        errs.append("missing config: vocab.comparison_input_status (comparison.status is bound)")
+    run_raw = dict(raw.get("run", {}))
+    run_opts = {"max_cell_bytes": int(run_raw.get("max_cell_bytes", 1_000_000)),
+                "max_memory_mb": int(run_raw.get("max_memory_mb", 0)),
+                "progress_every": int(run_raw.get("progress_every", 0))}
+    out_raw = dict(raw.get("output", {}))
+    output_opts = {"format": out_raw.get("format", "csv"), "rationale": out_raw.get("rationale", "required"),
+                   "granularity": out_raw.get("granularity", "request"), "include": out_raw.get("include", "all"),
+                   "encoding": out_raw.get("encoding", "utf-8"), "delimiter": out_raw.get("delimiter", ","),
+                   "newline": out_raw.get("newline", "\n"), "escape_formulas": bool(out_raw.get("escape_formulas", False)),
+                   "flatten": bool(out_raw.get("flatten", False))}
+    for k, allowed in (("format", OUTPUT_FORMATS), ("rationale", ("required", "optional", "omit")),
+                       ("granularity", ("request", "allocation")), ("include", ("all", "funded")),
+                       ("newline", ("\n", "\r\n"))):
+        if output_opts[k] not in allowed:
+            errs.append(f"output.{k}: {output_opts[k]!r} is not one of {list(allowed)}")
+    if any(k == "ratio" for k in metrics.values()) and "ratio" not in dict(out_raw.get("unit_words", {})):
+        errs.append("missing config: output.unit_words.ratio (a ratio metric is configured)")
 
-    log_raw = out.get("log_path")
-    values = {str(k): [str(x) for x in v] for k, v in raw.get("values", {}).items()}
-    narr = raw.get("narrator", {})
+    if errs:
+        raise ConfigError(f"{cfg_path.name}: {len(errs)} config problem(s):\n  - " + "\n  - ".join(errs))
+
+    run = raw["run"]
+    numbers = raw["numbers"]
+    log_raw = str(overrides.get("run.log_path", run["log_path"]))
+
+    def p(key: str) -> Path:
+        return Path(overrides.get(f"run.{key}") or _resolve(base, str(run[key])))
+
     return Config(
-        path=cfg_path,
-        entities=entities,
-        values=values,
-        objectives=objectives,
-        patterns=dict(raw.get("patterns", {})),
-        output_columns=output_columns,
-        output_path=Path(overrides.get("output.path", str(p("path", "output.csv")))),
-        traces_dir=Path(overrides.get("output.traces_dir", str(p("traces_dir", "traces")))),
-        evaluation_dir=Path(overrides.get("output.evaluation_dir", str(p("evaluation_dir", "evaluation")))),
-        cache_dir=p("cache_dir", "cache"),
-        log_path=Path(_resolve(base, str(log_raw))) if log_raw else None,
-        narrator=str(narr.get("kind", "template")),
-        narrator_model=str(narr.get("model", "")),
-        narrator_params=dict(narr.get("params", {})),
-        extra=dict(raw.get("extra", {})),
+        path=cfg_path, entities=entities,
+        output_path=p("output_path"), traces_dir=p("traces_dir"), evaluation_dir=p("evaluation_dir"),
+        cache_dir=p("cache_dir"), log_path=Path(_resolve(base, log_raw)) if log_raw else None,
+        allocation_step=float(run["allocation_step"]), decimals=int(run["decimals"]),
+        date_formats=tuple(raw["dates"]["formats"]),
+        number_format=NumberFormat(str(numbers["decimal_separator"]), str(numbers["thousands_separator"]),
+                                   tuple(str(s) for s in numbers["strip_symbols"]),
+                                   str(numbers.get("grouping", "thousands")), str(numbers.get("digits", "ascii"))),
+        vocab=vocab, status_rule=status_rule, metrics=metrics, caps=caps, patterns=patterns,
+        narration=narration,
+        output=OutputContract(columns, keys, sw, ow, uw, str(out["money_unit"]), str(out["rate_unit"])),
+        raw=raw, metric_specs=metric_specs, missing=missing, default_tz=default_tz, fiscal_start=fiscal_start or 1,
+        fx=fx, constraints=tuple(constraints), comparisons=comparisons, run_opts=run_opts, output_opts=output_opts,
     )
