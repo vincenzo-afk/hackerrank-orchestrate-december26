@@ -84,6 +84,8 @@ def verify(zip_path: Path, n_cases: int) -> list[str]:
         problems.append(f"expected {n_cases} traces, found {len(traces)}")
     problems += [f"nested archive {n}" for n in names if n.endswith(".zip")]
     problems += [f"dataset file {n}" for n in names if n.startswith("dataset/")]
+    problems += [f"unsafe member name {n}" for n in names
+                 if n.startswith("/") or ".." in n.replace("\\", "/").split("/") or ":" in n.split("/")[0]]
     return problems
 
 

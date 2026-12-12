@@ -270,7 +270,7 @@ def _sqlite_writer(recs: list[dict[str, Any]], cfg: Config) -> bytes:
     with tempfile.TemporaryDirectory() as d:
         path = Path(d) / "out.sqlite"
         con = sqlite3.connect(path)
-        cols = ", ".join('"' + c + '" text' for c in cfg.header)
+        cols = ", ".join('"' + c.replace('"', '""') + '" text' for c in cfg.header)
         con.execute(f"create table plans ({cols})")
         con.executemany(f"insert into plans values ({', '.join('?' * len(cfg.header))})",
                         [[v if isinstance(v, str) or v is None else to_json(v) for v in r.values()] for r in recs])

@@ -42,6 +42,19 @@ def register(kind: str) -> Callable[[Reader], Reader]:
     return deco
 
 
+def quote_ident(name: str) -> str:
+    """Quote an SQL identifier: double embedded quotes; refuse NUL and non-strings."""
+    if not isinstance(name, str) or not name or "\x00" in name:
+        raise SourceError(f"invalid SQL identifier {name!r}")
+    return '"' + name.replace('"', '""') + '"'
+
+
+def safe_member(name: str) -> bool:
+    """True when an archive member name is relative and cannot climb out of its folder."""
+    n = name.replace("\\", "/")
+    return bool(n) and not n.startswith("/") and ":" not in n.split("/")[0] and ".." not in n.split("/")
+
+
 def require_file(location: str) -> Path:
     """Return ``location`` as a Path, raising SourceError if it is not a file."""
     path = Path(location)
@@ -71,6 +84,8 @@ def read_bytes(location: str, options: dict[str, Any]) -> bytes:
                               f"check entities.<entity>.compression") from exc
     if comp == "zip":
         member = require_option(options, "member", "zip compression")
+        if not safe_member(str(member)):
+            raise SourceError(f"{path.name}: zip member '{member}' is absolute or climbs with '..'; refused")
         try:
             with zipfile.ZipFile(path) as zf:
                 if member not in zf.namelist():

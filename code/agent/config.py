@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 import tomllib
 from dataclasses import dataclass, field
+import glob as globmod
+import os
 from pathlib import Path
 from typing import Any
 
@@ -114,6 +116,23 @@ def _resolve(base: Path, value: str) -> str:
     return str((base / value).resolve())
 
 
+def _contained(root: Path, location: str, label: str, errs: list[str]) -> str:
+    """Refuse a data location whose real path (symlinks followed, globs expanded) leaves ``data_root``."""
+    if "://" in location:
+        return location
+    real_root = Path(os.path.realpath(root))
+    paths = [location]
+    if any(c in location for c in "*?["):
+        paths += sorted(globmod.glob(location))
+    for p in paths:
+        real = Path(os.path.realpath(p))
+        if real != real_root and real_root not in real.parents:
+            errs.append(f"{label}: '{p}' resolves to '{real}', outside data_root '{real_root}' "
+                        f"(path traversal or symlink escape refused)")
+            break
+    return location
+
+
 def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Config:
     """Load and validate a config; raise ConfigError listing every problem."""
     cfg_path = Path(path).resolve()
@@ -185,7 +204,8 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
             errs.append("missing config: entities.brief.id_pattern (regex with named group 'id')")
         for bad in sorted(set(e) - allowed_opts):
             errs.append(f"entities.{name}.{bad}: unknown option (documented options: docs/SCHEMA.md, entity options)")
-        options = {k: (_resolve(data_root, str(v)) if k.endswith("_dir") else v) for k, v in e.items()
+        options = {k: (_contained(data_root, _resolve(data_root, str(v)), f"entities.{name}.{k}", errs)
+                       if k.endswith("_dir") else v) for k, v in e.items()
                    if k not in {"kind", "path", "table", "columns", "absent", "units"}}
         if "parts" in options:
             parts = []
@@ -196,7 +216,8 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
                 if part.get("on_conflict", "error") not in ("error", "prefer_main", "prefer_part"):
                     errs.append(f"entities.{name}.parts[{i}].on_conflict: {part.get('on_conflict')!r} must be "
                                 f"error, prefer_main or prefer_part")
-                parts.append(dict(part) | {"_location": _resolve(data_root, str(part["path"]))})
+                parts.append(dict(part) | {"_location": _contained(
+                    data_root, _resolve(data_root, str(part["path"])), f"entities.{name}.parts[{i}].path", errs)})
             options["parts"] = parts
             if "key" not in e:
                 errs.append(f"missing config: entities.{name}.key (main source column the parts join on)")
@@ -218,7 +239,8 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
                 errs.append(f"entities.{name}.date_formats.{fld}: formats {a!r} and {b!r} read the same text as "
                             f"different dates; list only one")
         loc = overrides.get(f"{name}.path", e.get("path", ""))
-        entities[name] = EntitySource(name, str(e.get("kind", "")), _resolve(data_root, str(loc)),
+        entities[name] = EntitySource(name, str(e.get("kind", "")),
+                                      _contained(data_root, _resolve(data_root, str(loc)), f"entities.{name}.path", errs),
                                       e.get("table"), cols, absent, units, options)
     sec = entities.get("secondary")
     if sec and "numerator" not in sec.columns and "value" not in sec.columns:

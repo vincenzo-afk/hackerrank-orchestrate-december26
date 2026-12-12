@@ -4,7 +4,7 @@ from __future__ import annotations
 import sqlite3
 from typing import Any
 
-from .base import SourceError, register, require_file
+from .base import SourceError, quote_ident, register, require_file
 
 
 @register("sqlite")
@@ -31,12 +31,12 @@ def read_sqlite(location: str, table: str | None = None,
             without_rowid = con.execute("select sql from sqlite_master where name = ?", (table,)).fetchone()[0] or ""
             if "WITHOUT ROWID" in without_rowid.upper():
                 raise SourceError(f"{location}: table '{table}' is WITHOUT ROWID; set entities.<entity>.order_by")
-            cur = con.execute(f'select * from "{table}" order by rowid')
+            cur = con.execute(f"select * from {quote_ident(table)} order by rowid")
         else:
-            cols = [r[1] for r in con.execute(f'pragma table_info("{table}")')]
+            cols = [r[1] for r in con.execute(f"pragma table_info({quote_ident(table)})")]
             if order_by not in cols:
                 raise SourceError(f"{location}: order_by column '{order_by}' not in table '{table}' (have {cols})")
-            cur = con.execute(f'select * from "{table}" order by "{order_by}"')
+            cur = con.execute(f"select * from {quote_ident(table)} order by {quote_ident(order_by)}")
         cols = [d[0] for d in cur.description]
         return [dict(zip(cols, row)) for row in cur.fetchall()]
     finally:
