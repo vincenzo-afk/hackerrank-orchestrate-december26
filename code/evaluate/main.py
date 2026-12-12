@@ -1,0 +1,105 @@
+"""Evaluator CLI.
+
+``python code/evaluate/main.py [--config C] [--output CSV] [--skip-determinism]``
+
+Reads the agent's output CSV and traces, runs independent checks per case,
+reruns the agent twice into temporary folders to prove byte-identical output,
+and writes ``evaluation.md`` and ``usage_report.md``.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import sys
+import tempfile
+import tomllib
+from pathlib import Path
+from typing import Sequence
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from agent.cli import DEFAULT_CONFIG, run_agent  # noqa: E402
+from agent.config import load_config  # noqa: E402
+from agent.emit import write_atomic  # noqa: E402
+from agent.model import natural_key  # noqa: E402
+from agent.normalize import build_store  # noqa: E402
+from evaluate.checks import CaseResult, check_case  # noqa: E402
+from evaluate.report import evaluation_markdown, usage_markdown  # noqa: E402
+
+
+def sha(text: str) -> str:
+    """SHA-256 hex of UTF-8 text."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def evaluate(config: str, output: str | None = None, skip_determinism: bool = False,
+             narrator: str | None = None, overrides: dict[str, str] | None = None) -> tuple[list[CaseResult], dict]:
+    """Evaluate a generated output file; return per-case results and run facts."""
+    cfg = load_config(config, overrides)
+    store = build_store(cfg)
+    out_path = Path(output) if output else cfg.output_path
+    raw = out_path.read_bytes()
+    text = raw.decode("utf-8")
+    rows = list(csv.DictReader(text.splitlines()))
+    header = next(csv.reader(text.splitlines()))
+    roles = {role: name for role, name in cfg.output_columns}
+    ids = [r[roles["request_id"]] for r in rows]
+    facts = {
+        "requests_file": Path(cfg.entities["request"].location).name,
+        "header_ok": header == cfg.header,
+        "coverage_ok": len(ids) == len(set(ids)) and sorted(ids, key=natural_key) == sorted(store.requests, key=natural_key),
+        "sha256": sha(text), "narrator": narrator or cfg.narrator, "deterministic": "skipped",
+        "lf_only": b"\r" not in raw,
+    }
+    if not skip_determinism:
+        a = run_agent(cfg, narrator)[3]
+        b = run_agent(cfg, narrator)[3]
+        facts["deterministic"] = a == b and a == text
+        if a != text:
+            facts["deterministic_note"] = "rerun differs from the evaluated file"
+    results = []
+    for r in sorted(rows, key=lambda r: natural_key(r[roles["request_id"]])):
+        tp = cfg.traces_dir / f"{r[roles['request_id']]}.json"
+        trace = json.loads(tp.read_text(encoding="utf-8"))["trace"] if tp.is_file() else None
+        results.append(check_case(r, roles, store, cfg.patterns, trace))
+    missing = sorted(set(store.requests) - set(ids), key=natural_key)
+    for m in missing:
+        cr = CaseResult(m)
+        cr.decision.append("no plan in output")
+        results.append(cr)
+    return results, facts
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the evaluator and write both reports. Exit 1 if any case fails."""
+    ap = argparse.ArgumentParser(prog="campaign-evaluator")
+    ap.add_argument("--config", default=str(DEFAULT_CONFIG))
+    ap.add_argument("--output", help="CSV to evaluate (default: config output path)")
+    ap.add_argument("--requests", help="override the request source path")
+    ap.add_argument("--traces-dir")
+    ap.add_argument("--evaluation-dir")
+    ap.add_argument("--narrator", choices=["template", "groq"])
+    ap.add_argument("--skip-determinism", action="store_true")
+    a = ap.parse_args(argv)
+    ov = {k: v for k, v in {"request.path": a.requests, "output.traces_dir": a.traces_dir,
+                            "output.evaluation_dir": a.evaluation_dir}.items() if v}
+    if a.output:
+        ov["output.path"] = a.output
+    results, facts = evaluate(a.config, a.output, a.skip_determinism, a.narrator, ov)
+    cfg = load_config(a.config, ov)
+    write_atomic(cfg.evaluation_dir / "evaluation.md", evaluation_markdown(results, facts))
+    usage_file = cfg.evaluation_dir / "run_usage.json"
+    usage = json.loads(usage_file.read_text(encoding="utf-8")) if usage_file.is_file() else {"requests": len(results)}
+    with open(cfg.path, "rb") as fh:
+        pricing = tomllib.load(fh).get("narrator", {}).get("pricing", {})
+    write_atomic(cfg.evaluation_dir / "usage_report.md", usage_markdown(usage, pricing))
+    passed = sum(r.verdict == "PASS" for r in results)
+    print(f"evaluated {len(results)} cases: {passed} PASS, {len(results) - passed} FAIL; "
+          f"header_ok={facts['header_ok']} coverage_ok={facts['coverage_ok']} deterministic={facts['deterministic']}")
+    return 0 if passed == len(results) and facts["header_ok"] and facts["coverage_ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
