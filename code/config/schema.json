@@ -962,6 +962,16 @@
      "default": "none: must be bound",
      "on_null": "stop: empty value in a non-nullable field",
      "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+    },
+    "outcomes": {
+     "type": "count",
+     "required": false,
+     "nullable": true,
+     "binding": "entities.segment.columns.outcomes",
+     "default": "absent: list 'outcomes' in entities.segment.absent (then segments are ranked by the CTA-click hint)",
+     "on_null": "null: that segment has no outcome count (click hint used for the case)",
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format",
+     "note": "qualifying outcomes attributed to viewers who reached this segment"
     }
    }
   }
@@ -1238,6 +1248,122 @@
    "type": "bool",
    "required": false,
    "note": "flatten nested objects to '<key>.<subkey>' (e.g. 'scope.scope_id'); default false"
+  },
+  "narration.endpoint": {
+   "type": "url",
+   "required": true
+  },
+  "narration.api_key_env": {
+   "type": "environment variable name (the key itself is never in config)",
+   "required": true
+  },
+  "narration.system_prompt": {
+   "type": "string",
+   "required": true
+  },
+  "narration.forbidden_new_claims": {
+   "type": "list of words/phrases a rewrite may not add",
+   "required": true
+  },
+  "vision.enabled": {
+   "type": "bool",
+   "required": true
+  },
+  "vision.provider": {
+   "type": "'mistral' (OpenAI-compatible chat completions with image_url)",
+   "required": true
+  },
+  "vision.endpoint": {
+   "type": "url",
+   "required": true
+  },
+  "vision.api_key_env": {
+   "type": "environment variable name",
+   "required": true
+  },
+  "vision.model": {
+   "type": "pinned model id",
+   "required": true
+  },
+  "vision.prompt_version": {
+   "type": "string; part of the cache key",
+   "required": true
+  },
+  "vision.prompt": {
+   "type": "system prompt naming exactly the vision_fields keys",
+   "required": true
+  },
+  "vision.user_prompt": {
+   "type": "string",
+   "required": true
+  },
+  "vision.max_tokens": {
+   "type": "int",
+   "required": true
+  },
+  "vision.confidence_words": {
+   "type": "list: low, medium, high",
+   "required": true
+  },
+  "vision.usable_confidence": {
+   "type": "subset of confidence_words that may ground a claim",
+   "required": true
+  },
+  "vision.frame_tool": {
+   "type": "executable used to grab video frames (ffmpeg); required only on a cache miss",
+   "required": true
+  },
+  "vision.video_suffixes": {
+   "type": "list of file suffixes treated as video",
+   "required": true
+  },
+  "vision.cache_file": {
+   "type": "file name inside run.cache_dir",
+   "required": true
+  },
+  "vision.pricing": {
+   "type": "{input_usd_per_mtok, output_usd_per_mtok}",
+   "required": true
+  },
+  "brief.enabled": {
+   "type": "bool",
+   "required": true
+  },
+  "brief.prompt_version": {
+   "type": "string",
+   "required": true
+  },
+  "brief.system_prompt": {
+   "type": "string",
+   "required": true
+  },
+  "brief.max_tokens": {
+   "type": "int",
+   "required": true
+  },
+  "policy.hold_requires_test": {
+   "type": "bool: true = every held budget needs a proposed test",
+   "required": true
+  },
+  "benchmarks.enabled": {
+   "type": "bool",
+   "required": true
+  },
+  "benchmarks.match_attributes": {
+   "type": "list of entities.scope.attribute_columns that must be equal for a peer benchmark",
+   "required": true
+  },
+  "language.scope_attribute": {
+   "type": "scope attribute holding the audience language tag",
+   "required": true
+  },
+  "language.element_patterns": {
+   "type": "regexes that mark a comparison's varied element as language",
+   "required": true
+  },
+  "language.scripts": {
+   "type": "table language-tag prefix -> list of Unicode script name prefixes",
+   "required": true
   }
  },
  "output": {
@@ -1398,6 +1524,17 @@
   "correction": "{column, value, target}: correction rows replace the non-empty cells of the row whose id = target",
   "cutoff_relative": "request only: {to = 'deadline', offset_days = n} when no cutoff column exists",
   "glob, id_pattern": "markdown_dir: file glob and regex with named group 'id'",
-  "boolean_presence": "[fields]: boolean fields where any non-empty cell is true and an empty cell is false (must be declared; otherwise empty means missing)"
+  "boolean_presence": "[fields]: boolean fields where any non-empty cell is true and an empty cell is false (must be declared; otherwise empty means missing)",
+  "attribute_columns": "optional list of unbound source columns read as named scope attributes (peer benchmark matching, language check); a missing column stops the run"
+ },
+ "vision_fields": {
+  "headline_text": "string|null",
+  "product": "string|null",
+  "person": "string|null",
+  "background": "string|null",
+  "offer": "string|null",
+  "cta": "string|null",
+  "other_visible_text": "list[string]",
+  "confidence": "confidence"
  }
 }

@@ -74,6 +74,8 @@ kind = "sqlite"
 path = "case_scopes.sqlite"
 table = "case_scopes"
 label_columns = ["region", "channel", "os"]
+# Unbound scope columns read as named attributes (peer benchmark matching, language check).
+attribute_columns = ["country", "region", "audience", "platform", "channel", "device", "os", "language", "age_band"]
 [entities.scope.columns]
 id = "scope_id"
 request = "case_id"
@@ -161,6 +163,7 @@ reported_on = "reported_on"
 kind = "sqlite"
 path = "video_segment_metrics.sqlite"
 table = "video_segment_metrics"
+absent = ["outcomes"]           # this dataset reports no per-segment outcomes; ranking uses the click hint
 [entities.segment.columns]
 id = "segment_report_id"
 delivery = "delivery_id"
@@ -334,17 +337,31 @@ test_start = ['(?i)test slot is (\w+ \d{1,2})', '(?i)begins (\d{4}-\d{2}-\d{2})'
 result_deadline = ['(?i)report by (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})', '(?i)results? (?:by|before) (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})', '(?i)settle by (\w+ \d{1,2}|\d{4}-\d{2}-\d{2})']
 # Question words that ask for a creative recommendation / a test.
 creative_trigger = ["(?i)creative", "(?i)\\bcopy\\b", "(?i)message", "(?i)wording", "(?i)opening", "(?i)timestamp", "(?i)\\bcut\\b", "(?i)headline", "(?i)\\bline\\b", "(?i)still", "(?i)image", "(?i)video", "(?i)\\bedit\\b", "(?i)brief"]
+# Question words that ask for a NEW creative (a brief is produced); scene words pick image vs video.
+new_creative_trigger = ["(?i)\\bbrief for (?:one |a )?new\\b", "(?i)\\bcreates? a new (?:still|image|video|ad)\\b", "(?i)\\brevise the next creative\\b"]
+# Question words that ask for a peer benchmark (peer results are cited, never used to allocate).
+benchmark_trigger = ["(?i)\\bbenchmark", "(?i)\\bpeers?\\b", "(?i)\\bcan we use [^?.]{1,40}? to set\\b"]
+brief_image_words = ["(?i)\\bstill\\b", "(?i)\\bimage\\b", "(?i)\\bphoto\\b"]
+brief_video_words = ["(?i)\\bvideo\\b", "(?i)\\bcut\\b", "(?i)\\breel\\b"]
 test_trigger = ["(?i)\\btest\\b", "(?i)experiment", "(?i)follow-up", "(?i)\\barms?\\b", "(?i)isolate"]
 # Comparison prose parsing.
 changed_from = ['(?i)the ([a-z][^.]*? changed from [^.]+)']
 held_fixed_list = ['(?i)shared ([^.]+)']
-isolation_required = ["audience", "placement", "offer"]
+# An element is credited only when every dimension below is stated as held fixed. Each dimension
+# lists the words that name it; sentences that say a dimension differed are ignored (negations).
+isolation_negations = ["(?i)\\b(?:differ|differs|differed|different|changed|varied|varies|not (?:shared|held|the same))\\b"]
+isolation_required = { audience = ["audience", "audiences", "targeting", "target group", "same people", "same users", "viewers"], placement = ["placement", "placements", "same feed", "same surface", "inventory", "same position"], offer = ["offer", "offers", "promotion", "promo", "discount", "deal"] }
 # Small number words and month names that may appear in free text.
 number_words = { zero = 0, one = 1, two = 2, three = 3, four = 4, five = 5, six = 6, seven = 7, eight = 8, nine = 9, ten = 10 }
 month_names = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 
 # ---------------------------------------------------------------- narration
 [narration]
+endpoint = "https://api.groq.com/openai/v1/chat/completions"
+api_key_env = "GROQ_API_KEY"
+system_prompt = "You rewrite a campaign budget rationale for a marketing client in at most 3 short sentences. Use only the facts given. Keep every number, ad ID and percentage exactly as written. Do not add claims. Output plain text only."
+# A rewrite is rejected if it adds any of these words/phrases that the draft does not contain.
+forbidden_new_claims = ["because of", "outperform", "outperforms", "outperformed", "proves", "proven", "caused", "causes", "guarantee", "guarantees", "drives", "drove", "due to"]
 enabled = true                  # false = deterministic template text; plan decisions are identical either way
 provider = "groq"               # "template" or "groq" (needs GROQ_API_KEY unless every prompt is cached)
 model = "openai/gpt-oss-120b"
@@ -354,6 +371,71 @@ max_tokens = 700
 [narration.pricing]             # estimate in USD per million tokens; verify against the provider price list
 input_usd_per_mtok = 0.15
 output_usd_per_mtok = 0.60
+
+# ---------------------------------------------------------------- vision (describes media only)
+[vision]
+enabled = true                  # false = no media descriptions; creative text falls back to copy/results
+provider = "mistral"
+endpoint = "https://api.mistral.ai/v1/chat/completions"
+api_key_env = "MISTRAL_API_KEY"
+model = "mistral-small-2603"
+prompt_version = "v1"
+prompt = "You describe exactly what is visible in one advertising image or video frame. Reply with one JSON object with exactly these keys: headline_text (largest promotional text, verbatim, or null), product (the product shown, or null), person (who is shown and what they do, or null), background (setting, or null), offer (price, discount or deal text visible, verbatim, or null), cta (call-to-action text visible, verbatim, or null), other_visible_text (list of other readable text, verbatim), confidence (low, medium or high). Use null when something is not visible. Never guess brand claims or text you cannot read."
+user_prompt = "Describe this ad image as the JSON object."
+max_tokens = 400
+confidence_words = ["low", "medium", "high"]
+usable_confidence = ["medium", "high"]   # a low-confidence description never grounds a claim
+frame_tool = "ffmpeg"
+video_suffixes = [".mp4", ".mov", ".webm", ".m4v"]
+cache_file = "vision_cache.json"
+[vision.pricing]                # price assumed 0 (free tier); verify against the provider price list
+input_usd_per_mtok = 0.0
+output_usd_per_mtok = 0.0
+
+# ---------------------------------------------------------------- new-creative briefs (model writes text only)
+[brief]
+enabled = true                  # model-written brief when narration is on; deterministic template otherwise
+prompt_version = "v1"
+system_prompt = "You write a short creative brief for a new ad as one JSON object with exactly these keys: scene_type (image or video), scene (one sentence describing what is shown), headline (at most 8 words), copy (at most 25 words), cta (at most 4 words), evidence_ids (list of source ids from the evidence that support the brief). Use only the evidence given. Do not state any number that is not in the evidence. Use only source ids that appear in the evidence."
+max_tokens = 600
+
+# ---------------------------------------------------------------- policies
+[policy]
+# false: budget may be held without a proposed test when no test would change the decision
+# (docs/DECISIONS.md). true: every held budget must come with a proposed test.
+hold_requires_test = false
+
+[benchmarks]
+# Peer results are benchmarks only and never a basis for allocation. A peer is used
+# only when every attribute below, the outcome event, and the measurement window match.
+enabled = true
+match_attributes = ["country", "audience", "platform", "channel", "language", "age_band"]
+
+[language]
+# Language comparisons credit the language only when the ad copy's script matches the
+# audience language setting (scope attribute below). Unknown script => no credit.
+scope_attribute = "language"
+element_patterns = ["(?i)\\blanguage\\b"]
+[language.scripts]              # language-tag prefix -> Unicode script name prefixes of its letters
+en = ["LATIN"]
+es = ["LATIN"]
+fr = ["LATIN"]
+de = ["LATIN"]
+pt = ["LATIN"]
+vi = ["LATIN"]
+id = ["LATIN"]
+hi = ["DEVANAGARI"]
+mr = ["DEVANAGARI"]
+bn = ["BENGALI"]
+ta = ["TAMIL"]
+te = ["TELUGU"]
+kn = ["KANNADA"]
+gu = ["GUJARATI"]
+ko = ["HANGUL"]
+ja = ["HIRAGANA", "KATAKANA", "CJK"]
+zh = ["CJK"]
+ar = ["ARABIC"]
+th = ["THAI"]
 
 # ---------------------------------------------------------------- output contract
 [output]
