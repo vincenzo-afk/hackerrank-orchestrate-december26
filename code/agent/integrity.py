@@ -47,6 +47,10 @@ CHECKS = {
     "stale_evidence": "the latest visible snapshot used for a request is older than quality.stale_after_days",
     "source_conflict_resolved": "two sources disagreed on a value and a declared on_conflict precedence chose one",
     "constraint_unknown_id": "a configured constraint names a request or ad id that the data does not contain",
+    "report_before_delivery": "an outcome or secondary report is dated before the delivery it measures",
+    "campaign_mismatch": "a delivery runs an ad from a different campaign than the request its scope belongs to",
+    "rate_over_one": "a secondary snapshot reports a numerator larger than its denominator",
+    "limit_without_delivery": "an ad limit names a (scope, ad) pair that no delivery ever ran",
 }
 
 
@@ -204,6 +208,26 @@ def profile(store: Store, cfg: Config) -> Profile:
     used_scopes = {d.scope for d in store.deliveries.values()}
     unused_ads = sorted(set(store.ads) - used_ads)
     unused_scopes = sorted(set(store.scopes) - used_scopes)
+
+    # cross-entity consistency: relations between files that each pass their own contract
+    for ent, coll in (("outcome", store.outcomes), ("secondary", store.secondaries)):
+        early = [r.id for r in coll.values() if r.delivery in store.deliveries
+                 and store.deliveries[r.delivery].date is not None and r.reported_on < store.deliveries[r.delivery].date]
+        if early:
+            add("report_before_delivery", ent, early, f"{len(early)} report(s) dated before their delivery")
+    mism = [d.id for d in store.deliveries.values()
+            if d.ad in store.ads and d.scope in store.scopes and store.scopes[d.scope].request in store.requests
+            and store.ads[d.ad].campaign != store.requests[store.scopes[d.scope].request].campaign]
+    if mism:
+        add("campaign_mismatch", "delivery", mism, f"{len(mism)} delivery(ies) run an ad of another campaign")
+    over = [s.id for s in store.secondaries.values()
+            if s.numerator is not None and s.denominator is not None and s.numerator > s.denominator]
+    if over:
+        add("rate_over_one", "secondary", over, f"{len(over)} snapshot(s) with numerator > denominator")
+    ran = {(d.scope, d.ad) for d in store.deliveries.values()}
+    idle = [lim.id for lim in store.limits.values() if (lim.scope, lim.ad) not in ran]
+    if idle:
+        add("limit_without_delivery", "ad_limit", idle, f"{len(idle)} ad limit(s) on pairs never delivered")
     if unused_ads:
         add("unused_parent", "ad", unused_ads, f"{len(unused_ads)} ad(s) have no delivery")
     if unused_scopes:
