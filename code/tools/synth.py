@@ -249,7 +249,8 @@ UNITS = {"request": {"budget": "USD", "outcome_value": "USD", "incentive_cost": 
          "ad_limit": {"max_spend": "USD"}, "segment": {"start_ms": "ms", "end_ms": "ms"}}
 KIND_OF_OBJECTIVE = {"minimize_cost_per_outcome": "cost", "maximize_outcomes": "count", "maximize_net_value": "value"}
 SCHEMA_FIELDS_ABSENT = {"outcome": ["status"], "secondary": ["status", "value"],
-                        "comparison": ["status", "p_value", "sample_size", "finding"]}
+                        "comparison": ["status", "p_value", "sample_size", "finding"],
+                        "segment": ["outcomes"]}
 
 
 def base_config() -> dict[str, Any]:
@@ -304,7 +305,10 @@ def config_dict(spec: SynthSpec) -> dict[str, Any]:
             **{k: cfg[k] for k in ("dates", "numbers", "vocab", "status_rule", "caps")},
             "metrics": metrics, "entities": entities, "patterns": cfg["patterns"],
             "narration": cfg["narration"], "output": cfg["output"],
-            **{k: cfg[k] for k in ("vision", "brief", "policy", "benchmarks", "language")}}
+            **{k: cfg[k] for k in ("brief", "policy", "language")},
+            "vision": cfg["vision"] | {"enabled": False},  # synthetic media paths point at no real files
+            # synthetic scopes declare no attribute columns, so no peer benchmark can match
+            "benchmarks": {"enabled": False, "match_attributes": []}}
 
 
 def _write_config(out_dir: Path, spec: SynthSpec) -> Path:

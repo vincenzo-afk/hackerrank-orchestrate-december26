@@ -375,10 +375,10 @@ output_usd_per_mtok = 0.60
 # ---------------------------------------------------------------- vision (describes media only)
 [vision]
 enabled = true                  # false = no media descriptions; creative text falls back to copy/results
-provider = "mistral"
-endpoint = "https://api.mistral.ai/v1/chat/completions"
-api_key_env = "MISTRAL_API_KEY"
-model = "mistral-small-2603"
+provider = "openai_compatible"    # UnoRouter gateway to Mistral (OpenAI-compatible chat completions)
+endpoint = "https://api.unorouter.com/v1/chat/completions"
+api_key_env = "UNOROUTER_API_KEY"  # the key lives only in the environment
+model = "mistral-small"
 prompt_version = "v1"
 prompt = "You describe exactly what is visible in one advertising image or video frame. Reply with one JSON object with exactly these keys: headline_text (largest promotional text, verbatim, or null), product (the product shown, or null), person (who is shown and what they do, or null), background (setting, or null), offer (price, discount or deal text visible, verbatim, or null), cta (call-to-action text visible, verbatim, or null), other_visible_text (list of other readable text, verbatim), confidence (low, medium or high). Use null when something is not visible. Never guess brand claims or text you cannot read."
 user_prompt = "Describe this ad image as the JSON object."
@@ -506,6 +506,8 @@ proposed_change = "proposed_change"
 reference = "reference"
 reason = "reason"
 source_id = "source_id"
+action = "action"
+evidence_ids = "evidence_ids"
 comparison_id = "comparison_id"
 arms = "arms"
 varied = "varied"

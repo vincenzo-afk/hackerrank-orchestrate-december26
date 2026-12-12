@@ -13,7 +13,7 @@ from .context import RunContext
 from .metrics import effective_kind, meets_limit, pool
 from .model import Store
 from .reason import Plan
-from .retrieve import active_limits, is_visible
+from .retrieve import active_limits, evidence_for, is_visible
 from .vocab import Cap, CapKind, MetricKind
 
 EPS = 1e-9
@@ -112,8 +112,9 @@ def check_plan(plan: Plan, store: Store, ctx: RunContext) -> list[str]:
             v.append(f"{req.id}: analyzed comparison {c.get('comparison_id')} does not exist")
         if c.get("status") == "proposed" and (c.get("comparison_id") is not None or not c.get("decision_rule")):
             v.append(f"{req.id}: proposed comparison must have null id and a decision rule")
-    if not plan.allocations and req.budget > 0 and not any(c.get("status") == "proposed" for c in plan.comparisons):
-        v.append(f"{req.id}: budget held with no proposed test")
+    if ctx.policy.get("hold_requires_test") and not plan.allocations and req.budget > 0 \
+            and not any(c.get("status") == "proposed" for c in plan.comparisons):
+        v.append(f"{req.id}: budget held with no proposed test (policy.hold_requires_test = true)")
     # Primary direction: within a scope, an unfunded fundable candidate must not beat a funded one
     # while budget is left. Only cost-kind values are directly comparable (count/value report totals).
     if effective_kind(req.objective_kind, ctx.metric_spec(req.objective)) is MetricKind.COST:
@@ -130,6 +131,55 @@ def check_plan(plan: Plan, store: Store, ctx: RunContext) -> list[str]:
                 if fk[0] == key[0] and fm["primary"]["value"] is not None \
                         and fm["primary"]["value"] > m["primary"]["value"] and plan.unallocated >= 1:
                     v.append(f"{req.id}: funded {fk[1]} over better {key[1]} in {key[0]} with budget left")
+    return v
+
+
+def _delivery_of(store: Store, sid: str) -> str | None:
+    for coll in (store.outcomes, store.secondaries, store.segments):
+        if sid in coll:
+            return coll[sid].delivery
+    return sid if sid in store.deliveries else None
+
+
+def scope_problems(plan: Plan, store: Store, ctx: RunContext) -> list[str]:
+    """Every cited id must be in the request's scope: its own scopes, an ad of its campaign or delivered in
+    its scopes, a comparison touching its deliveries (and that comparison's arm evidence), or a peer report
+    that passes the benchmark match (recomputed here)."""
+    from .benchmark import peer_benchmarks
+    req = store.requests[plan.request_id]
+    own_scopes = {s.id for s in store.scopes_by_request.get(req.id, [])}
+    own_dels = {d.id for sid in own_scopes for d in store.deliveries_by_scope.get(sid, [])}
+    comps = {a.comparison for d in own_dels for a in store.arms_by_delivery.get(d, [])}
+    comp_dels = {a.delivery for c in comps for a in store.arms_by_comparison.get(c, [])}
+    ads_ok = {store.deliveries[d].ad for d in own_dels | comp_dels}
+    bench: set[str] | None = None
+    v = []
+    for r in plan.evidence_refs:
+        sid = r["source_id"]
+        if sid == req.id or sid in own_scopes or sid in comps:
+            continue
+        if sid in store.briefs:
+            if store.briefs[sid].campaign != req.campaign if hasattr(store.briefs[sid], "campaign") else False:
+                v.append(f"{req.id}: cited brief {sid} is not this campaign's")
+            continue
+        if sid in store.ads:
+            if store.ads[sid].campaign != req.campaign and sid not in ads_ok:
+                v.append(f"{req.id}: cited ad {sid} is outside the request's scope")
+            continue
+        if sid in store.limits:
+            if store.limits[sid].scope not in own_scopes:
+                v.append(f"{req.id}: cited ad limit {sid} belongs to another scope")
+            continue
+        did = _delivery_of(store, sid)
+        if did is None:
+            continue  # unknown ids are reported by the existence check
+        if did in own_dels or did in comp_dels:
+            continue
+        if bench is None:
+            used, _ = peer_benchmarks(evidence_for(store, req), ctx)
+            bench = {x for b in used for x in b.report_ids}
+        if sid not in bench:
+            v.append(f"{req.id}: cited {sid} ({did}) is outside the request's scopes and is not a matched peer benchmark")
     return v
 
 
@@ -185,12 +235,17 @@ def check_run(plans: Sequence[Plan], store: Store, header: list[str], expected_h
     return v
 
 
-def enforce(plans: Sequence[Plan], store: Store, ctx: RunContext, header: list[str]) -> None:
-    """Raise PlanViolation listing every violation across all plans."""
+def enforce(plans: Sequence[Plan], store: Store, ctx: RunContext, header: list[str], limit: int | None = 60) -> None:
+    """Raise PlanViolation listing every violation across all plans (all of them when ``limit`` is None)."""
     errs = check_run(plans, store, header, header)
     known = store.known_ids()
     for p in plans:
         errs.extend(check_plan(p, store, ctx))
+        errs.extend(scope_problems(p, store, ctx))
         errs.extend(trace_problems(p, known))
     if errs:
-        raise PlanViolation(f"{len(errs)} violations:\n" + "\n".join(errs[:60]))
+        cases = sorted({e.split(":", 1)[0] for e in errs})
+        shown = errs if limit is None else errs[:limit]
+        more = "" if len(shown) == len(errs) else f"\n... {len(errs) - len(shown)} more (use --report-all)"
+        raise PlanViolation(f"{len(errs)} violations in {len(cases)} case(s) [{', '.join(cases)}]:\n"
+                            + "\n".join(shown) + more)

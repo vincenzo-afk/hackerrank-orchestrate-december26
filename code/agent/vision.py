@@ -161,12 +161,12 @@ class VisionClient:
     def _ask(self, image: bytes, mime: str) -> dict[str, Any]:
         """One JSON-forced call with one retry on an invalid answer; else the unavailable marker."""
         url = f"data:{mime};base64,{base64.b64encode(image).decode()}"
-        payload = {"model": self.model, "temperature": 0, "random_seed": 0,
+        payload = {"model": self.model, "temperature": 0,
                    "response_format": {"type": "json_object"},
                    "max_tokens": int(self.settings.get("max_tokens", 400)),
                    "messages": [{"role": "system", "content": str(self.settings["prompt"])},
                                 {"role": "user", "content": [{"type": "text", "text": str(self.settings["user_prompt"])},
-                                                             {"type": "image_url", "image_url": url}]}]}
+                                                             {"type": "image_url", "image_url": {"url": url}}]}]}
         for _ in range(2):
             resp = self._http(payload)
             self.usage.calls += 1

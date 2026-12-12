@@ -69,7 +69,7 @@ def make_vision(cfg: Config, enabled: bool | None) -> VisionClient | None:
 
 
 def run_agent(cfg: Config, narration: bool | None = None, narrator: object | None = None,
-              vision: VisionClient | None = None, vision_on: bool | None = None
+              vision: VisionClient | None = None, vision_on: bool | None = None, report_all: bool = False
               ) -> tuple[list[Plan], Store, Usage, str]:
     """Run the full pipeline; return (plans, store, usage, rendered output). Raises on any violation.
 
@@ -93,7 +93,7 @@ def run_agent(cfg: Config, narration: bool | None = None, narrator: object | Non
         plans.append(plan_request(evidence_for(store, store.requests[rid]), ctx, narrator, vision))  # type: ignore[arg-type]
         if every and (i % every == 0 or i == len(ids)):
             print(f"planned {i}/{len(ids)} requests", file=sys.stderr, flush=True)
-    enforce(plans, store, ctx, cfg.header)
+    enforce(plans, store, ctx, cfg.header, limit=None if report_all else 60)
     data = render(plans, cfg)
     text: str | bytes = data if cfg.output_opts["format"] == "sqlite" else data.decode(cfg.output_opts["encoding"])
     if isinstance(narrator, GroqNarrator):
@@ -132,9 +132,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--evaluation-dir", help="override the evaluation directory")
     ap.add_argument("--cache-dir", help="override the narration cache directory")
     ap.add_argument("--narration", choices=["on", "off"], help="override config narration.enabled")
+    ap.add_argument("--vision", choices=["on", "off"], help="override config vision.enabled")
+    ap.add_argument("--report-all", action="store_true",
+                    help="on a plan violation, list every violation of every case (nothing is written either way)")
     ap.add_argument("--no-log", action="store_true", help="do not append a run entry to log.txt")
     a = ap.parse_args(argv)
     narration = None if a.narration is None else a.narration == "on"
+    vision_on = None if a.vision is None else a.vision == "on"
     try:
         cfg = load_config(a.config, overrides_from(a))
         if a.command == "check":
@@ -142,9 +146,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"contract OK: {len(store.requests)} requests, {len(store.ads)} ads, {len(store.scopes)} scopes, "
                   f"{len(store.deliveries)} deliveries")
             return 0
-        plans, store, usage, text = run_agent(cfg, narration)
+        plans, store, usage, text = run_agent(cfg, narration, vision_on=vision_on, report_all=a.report_all)
         write_outputs(cfg, plans, usage, text)
-    except (ConfigError, SourceError, ContractError, OutputContractError, MemoryLimitError) as exc:
+    except (ConfigError, SourceError, ContractError, OutputContractError, MemoryLimitError, VisionError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
     except PlanViolation as exc:

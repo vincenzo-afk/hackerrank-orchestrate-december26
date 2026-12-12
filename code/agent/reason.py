@@ -371,6 +371,13 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
         bits.append(f"${unallocated:g} stays unallocated because caps or evidence do not support more spend.")
     if any(x["status"] == "proposed" for x in comps):
         bits.append("A follow-up test is proposed; its cost is not deducted from the rollout.")
+    if terms.wants_benchmark:
+        if benches:
+            bits.append(f"{len(benches)} matched peer result(s) are cited as benchmarks only, not as a basis for allocation.")
+        else:
+            why = next((r["reason"] for r in bench_rejects if not r["reason"].startswith("audience")), None)
+            bits.append("No peer result is used as a benchmark: " + (why if why else "no peer placement matches the "
+                        "audience") + ".")
     draft = " ".join(bits)
     facts = "\n".join(bits)
     rationale = narrator.narrate(req.id, facts, draft)

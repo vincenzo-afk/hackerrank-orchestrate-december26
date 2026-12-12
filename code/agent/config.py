@@ -439,8 +439,8 @@ def _check_model_sections(raw: dict[str, Any], entities: dict[str, Any]) -> list
     v, n = raw.get("vision", {}), raw.get("narration", {})
     if not all(k in v for k in ("provider", "prompt", "confidence_words", "usable_confidence")):
         return errs  # missing keys are already reported by the required-path check
-    if v["provider"] != "mistral":
-        errs.append(f"vision.provider: {v['provider']!r} is not supported; expected 'mistral'")
+    if v["provider"] not in ("mistral", "openai_compatible"):
+        errs.append(f"vision.provider: {v['provider']!r} is not supported; expected 'mistral' or 'openai_compatible'")
     missing = [k for k in schema.vision_fields() if k not in str(v["prompt"])]
     if missing:
         errs.append(f"vision.prompt must name every vision_fields key; missing {missing}")

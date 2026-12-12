@@ -1270,7 +1270,7 @@
    "required": true
   },
   "vision.provider": {
-   "type": "'mistral' (OpenAI-compatible chat completions with image_url)",
+   "type": "'mistral' or 'openai_compatible' (chat completions with image_url)",
    "required": true
   },
   "vision.endpoint": {
@@ -1423,7 +1423,9 @@
    "primary_value",
    "primary_status",
    "secondary_value",
-   "secondary_status"
+   "secondary_status",
+   "action",
+   "evidence_ids"
   ],
   "money_keys": [
    "allocation_usd",

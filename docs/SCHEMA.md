@@ -156,6 +156,7 @@ Required entity: **False**; may be empty: **True**.
 | `end_count` | count |  | True | False | False |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.segment.columns.end_count` |  |
 | `cta_clicks` | count |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'cta_clicks' in entities.segment.absent (then it is null) | `entities.segment.columns.cta_clicks` |  |
 | `reported_on` | date |  | True | False | False |  |  | `[dates].formats` | stop: empty value in a non-nullable field | none: must be bound | `entities.segment.columns.reported_on` |  |
+| `outcomes` | count |  | False | True | False |  |  |  | null: that segment has no outcome count (click hint used for the case) | absent: list 'outcomes' in entities.segment.absent (then segments are ranked by the CTA-click hint) | `entities.segment.columns.outcomes` | qualifying outcomes attributed to viewers who reached this segment |
 
 ## Field types
 
@@ -241,6 +242,7 @@ Declared per entity under `[entities.<entity>]`. An unknown option stops at conf
 | `cutoff_relative` | request only: {to = 'deadline', offset_days = n} when no cutoff column exists |
 | `glob, id_pattern` | markdown_dir: file glob and regex with named group 'id' |
 | `boolean_presence` | [fields]: boolean fields where any non-empty cell is true and an empty cell is false (must be declared; otherwise empty means missing) |
+| `attribute_columns` | optional list of unbound source columns read as named scope attributes (peer benchmark matching, language check); a missing column stops the run |
 
 ## Internal enums
 
@@ -320,12 +322,41 @@ Declared per entity under `[entities.<entity>]`. An unknown option stops at conf
 | `output.newline` | '\n' | '\r\n' | False | default LF |
 | `output.escape_formulas` | bool | False | prefix cells starting with = + - @ with '; default false |
 | `output.flatten` | bool | False | flatten nested objects to '<key>.<subkey>' (e.g. 'scope.scope_id'); default false |
+| `narration.endpoint` | url | True |  |
+| `narration.api_key_env` | environment variable name (the key itself is never in config) | True |  |
+| `narration.system_prompt` | string | True |  |
+| `narration.forbidden_new_claims` | list of words/phrases a rewrite may not add | True |  |
+| `vision.enabled` | bool | True |  |
+| `vision.provider` | 'mistral' or 'openai_compatible' (chat completions with image_url) | True |  |
+| `vision.endpoint` | url | True |  |
+| `vision.api_key_env` | environment variable name | True |  |
+| `vision.model` | pinned model id | True |  |
+| `vision.prompt_version` | string; part of the cache key | True |  |
+| `vision.prompt` | system prompt naming exactly the vision_fields keys | True |  |
+| `vision.user_prompt` | string | True |  |
+| `vision.max_tokens` | int | True |  |
+| `vision.confidence_words` | list: low, medium, high | True |  |
+| `vision.usable_confidence` | subset of confidence_words that may ground a claim | True |  |
+| `vision.frame_tool` | executable used to grab video frames (ffmpeg); required only on a cache miss | True |  |
+| `vision.video_suffixes` | list of file suffixes treated as video | True |  |
+| `vision.cache_file` | file name inside run.cache_dir | True |  |
+| `vision.pricing` | {input_usd_per_mtok, output_usd_per_mtok} | True |  |
+| `brief.enabled` | bool | True |  |
+| `brief.prompt_version` | string | True |  |
+| `brief.system_prompt` | string | True |  |
+| `brief.max_tokens` | int | True |  |
+| `policy.hold_requires_test` | bool: true = every held budget needs a proposed test | True |  |
+| `benchmarks.enabled` | bool | True |  |
+| `benchmarks.match_attributes` | list of entities.scope.attribute_columns that must be equal for a peer benchmark | True |  |
+| `language.scope_attribute` | scope attribute holding the audience language tag | True |  |
+| `language.element_patterns` | regexes that mark a comparison's varied element as language | True |  |
+| `language.scripts` | table language-tag prefix -> list of Unicode script name prefixes | True |  |
 
 ## Output contract
 
 Column roles: `request_id`, `allocations`, `unallocated`, `decision_metrics`, `creative_recommendations`, `comparisons`, `evidence_refs`, `rationale`.
 
-Internal keys mapped by `[output.keys]`: `ad_variant_id`, `scope`, `scope_id`, `allocation_usd`, `primary`, `secondary`, `name`, `value`, `unit`, `status`, `operator`, `limit`, `meets_limit`, `spend_usd`, `qualifying_outcomes`, `element`, `proposed_change`, `reference`, `reason`, `source_id`, `comparison_id`, `arms`, `varied`, `held_fixed`, `finding`, `decision_rule`, `arm_results`, `isolates_element`, `estimated_cost_usd`, `available_for_test_usd`, `fits_budget`, `budget_gap_usd`, `sample_size_per_arm`, `delivery_days`, `review_days`, `test_start`, `estimated_result_date`, `fits_deadline`, `detail`, `arm_id`, `ad_variant_ids`, `delivery_ids`, `primary_value`, `primary_status`, `secondary_value`, `secondary_status`.
+Internal keys mapped by `[output.keys]`: `ad_variant_id`, `scope`, `scope_id`, `allocation_usd`, `primary`, `secondary`, `name`, `value`, `unit`, `status`, `operator`, `limit`, `meets_limit`, `spend_usd`, `qualifying_outcomes`, `element`, `proposed_change`, `reference`, `reason`, `source_id`, `comparison_id`, `arms`, `varied`, `held_fixed`, `finding`, `decision_rule`, `arm_results`, `isolates_element`, `estimated_cost_usd`, `available_for_test_usd`, `fits_budget`, `budget_gap_usd`, `sample_size_per_arm`, `delivery_days`, `review_days`, `test_start`, `estimated_result_date`, `fits_deadline`, `detail`, `arm_id`, `ad_variant_ids`, `delivery_ids`, `primary_value`, `primary_status`, `secondary_value`, `secondary_status`, `action`, `evidence_ids`.
 
 Money keys: `allocation_usd`, `spend_usd`, `estimated_cost_usd`, `available_for_test_usd`, `budget_gap_usd`. Rate keys: `limit`, `secondary_value`.
 

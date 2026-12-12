@@ -26,6 +26,8 @@ class Terms:
     unit_values: dict[str, float] = field(default_factory=dict)
     wants_creative: bool = False
     wants_test: bool = False
+    wants_new_creative: bool = False
+    wants_benchmark: bool = False
     sources: dict[str, str] = field(default_factory=dict)  # term -> source id
 
 
@@ -114,4 +116,6 @@ def extract_terms(question: str, request_id: str, limit_texts: Sequence[tuple[st
                 t.unit_values.setdefault(ad, float(value))
     t.wants_creative = any_match(patterns.get("creative_trigger", []), question)
     t.wants_test = any_match(patterns.get("test_trigger", []), question)
+    t.wants_new_creative = any_match(patterns.get("new_creative_trigger", []), question)
+    t.wants_benchmark = any_match(patterns.get("benchmark_trigger", []), question)
     return t
