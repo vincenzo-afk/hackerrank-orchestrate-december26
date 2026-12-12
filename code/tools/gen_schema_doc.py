@@ -20,26 +20,44 @@ def render() -> str:
     s = schema.load_schema()
     out = ["# Input schema and config contract", "",
            "Generated from `code/config/schema.json` by `python -m tools.gen_schema_doc`. Do not edit by hand; "
-           "if this file and the code disagree, the schema wins.", "", s["description"], "", "## Entities", ""]
+           "if this file and the code disagree, the schema wins.", "", s["description"], "",
+           f"Schema version: **{s['schema_version']}** (configs must declare `schema_version = {s['schema_version']}`).", "",
+           "## Entities", "",
+           "Every field is bound in config at the location shown under *Binding*, or listed in "
+           "`entities.<entity>.absent` when optional. *On empty* says what an empty cell means; every invalid "
+           "value stops the run in the startup check with file, row, column, value and the expected format.", ""]
     for name in schema.entity_names():
         spec = schema.entity_spec(name)
         out += [f"### `{name}`", "", f"Required entity: **{spec['required']}**; may be empty: "
                 f"**{spec.get('allow_empty', False)}**.", "",
-                "| Field | Type | Unit family | Required | Nullable | Unique | References | Notes |",
-                "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+                "| Field | Type | Unit family | Required | Nullable | Unique | References | Range | Allowed values / format "
+                "| On empty | Default | Binding | Notes |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
         for f in schema.fields(name):
             raw = spec["fields"][f.name]
-            extra = ", ".join(x for x in [f"vocab `{f.vocab}`" if f.vocab else "",
-                                          f"kinds {list(f.kinds)}" if f.kinds else "",
-                                          f"min {f.min}" if f.min is not None else "", raw.get("note", "")] if x)
+            rng = " ".join(x for x in [f">= {f.min:g}" if f.min is not None else "",
+                                       f"<= {f.max:g}" if f.max is not None else ""] if x)
+            allowed = ("words in `[vocab." + f.vocab + "]` → " + ", ".join(f"`{m}`" for m in s["enums"].get(
+                f.vocab if f.vocab in s["enums"] else "", {}))) if f.vocab else \
+                (f"metric names in `[metrics]` of kind {list(f.kinds)}" if f.kinds else
+                 {"date": "`[dates].formats`", "bool": "`[vocab.boolean]` words", "operator": "`[vocab.operators]` words",
+                  "cap": "number or `[caps.text_patterns]`"}.get(f.type, "units: `entities.<e>.units`" if f.unit_type
+                                                                 else ""))
             out.append(f"| `{f.name}` | {f.type} | {f.unit_type or ''} | {f.required} | {f.nullable} | {f.unique} | "
-                       f"{f.references or ''} | {extra} |")
+                       f"{f.references or ''} | {rng} | {allowed} | {raw.get('on_null', '')} | {raw.get('default', '')} | "
+                       f"`{raw.get('binding', '')}` | {raw.get('note', '')} |")
         out.append("")
     out += ["## Field types", "", "| Type | Unit family | Meaning |", "| --- | --- | --- |"]
     out += [f"| `{k}` | {v['unit_type'] or ''} | {v['description']} |" for k, v in s["field_types"].items()]
     out += ["", "## Units", "", "| Family | Internal unit | Accepted units (factor to internal) |", "| --- | --- | --- |"]
     out += [f"| {k} | {v['internal']} | " + ", ".join(f"`{u}` ×{f:g}" for u, f in v["factors"].items()) + " |"
             for k, v in s["unit_types"].items()]
+    out += ["", "## Cross-field rules", "", "| Entity | Rule | Why |", "| --- | --- | --- |"]
+    out += [f"| {r['entity']} | {r['rule']} | {r['why']} |" for r in s["cross_field_rules"]]
+    out += ["", "## Missing values and text clean-up", "", s["missing_values"]["note"], "", s["text_cleanup"]["note"]]
+    out += ["", "## Entity options", "", "Declared per entity under `[entities.<entity>]`. An unknown option "
+            "stops at config load.", "", "| Option | Meaning |", "| --- | --- |"]
+    out += [f"| `{k}` | {v} |" for k, v in s["entity_options"].items()]
     out += ["", "## Internal enums", ""]
     for k, v in s["enums"].items():
         out += [f"- **{k}**: " + "; ".join(f"`{m}` — {d}" for m, d in v.items())]

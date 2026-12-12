@@ -18,6 +18,7 @@ from typing import Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from agent.emit import read_records, request_records  # noqa: E402
 from agent.cli import DEFAULT_CONFIG, narration_on, overrides_from, run_agent  # noqa: E402
 from agent.config import load_config  # noqa: E402
 from agent.contract import build_store  # noqa: E402
@@ -36,7 +37,7 @@ def load_traces(traces_dir: Path) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for f in sorted(traces_dir.glob("*.json")):
         body = json.loads(f.read_text(encoding="utf-8"))
-        out[str(body.get("request_id"))] = body.get("trace", {})
+        out[str(body.get("request_id"))] = dict(body.get("trace", {})) | {"_plan": body.get("plan", {})}
     return out
 
 
@@ -47,21 +48,24 @@ def evaluate(config: str, output: str | None = None, skip_determinism: bool = Fa
     store = build_store(cfg)
     out_path = Path(output) if output else cfg.output_path
     raw = out_path.read_bytes()
-    text = raw.decode("utf-8")
-    rows = list(csv.DictReader(text.splitlines()))
-    header = next(csv.reader(text.splitlines()))
+    header, recs = read_records(raw, cfg)
+    rows = request_records(recs, cfg)
     roles = {role: name for role, name in cfg.output_columns}
-    ids = [r[roles["request_id"]] for r in rows]
+    id_key = "request_id" if cfg.output_opts["granularity"] == "allocation" else roles["request_id"]
+    ids = [r[id_key] for r in rows]
+    expected_ids = set(store.requests) if cfg.output_opts["include"] == "all" else \
+        {r for r in store.requests if r in ids}
     facts = {
         "requests_file": Path(cfg.entities["request"].location).name,
         "header_ok": header == cfg.header,
-        "coverage_ok": len(ids) == len(set(ids)) and set(ids) == set(store.requests),
-        "sha256": sha(text), "deterministic": "skipped",
+        "coverage_ok": len(ids) == len(set(ids)) and set(ids) == expected_ids,
+        "sha256": hashlib.sha256(raw).hexdigest(), "deterministic": "skipped",
         "narrator": (f"{cfg.narration['provider']} ({cfg.narration.get('model', '')})"
                      if narration_on(cfg, narration) and cfg.narration["provider"] != "template"
                      else "off (deterministic template)"),
-        "lf_only": b"\r" not in raw,
+        "lf_only": b"\r" not in raw if cfg.output_opts["newline"] == "\n" else "n/a (CRLF declared)",
     }
+    text: str | bytes = raw if cfg.output_opts["format"] == "sqlite" else raw.decode(cfg.output_opts["encoding"])
     if not skip_determinism:
         a = run_agent(cfg, narration)[3]
         b = run_agent(cfg, narration)[3]
@@ -69,8 +73,8 @@ def evaluate(config: str, output: str | None = None, skip_determinism: bool = Fa
         if a != text:
             facts["deterministic_note"] = "rerun differs from the evaluated file"
     traces = load_traces(cfg.traces_dir)
-    results = [check_case(r, cfg, store, traces.get(r[roles["request_id"]])) for r in rows]
-    missing = [i for i in store.request_ids() if i not in set(ids)]
+    results = [check_case(r, cfg, store, traces.get(r[id_key])) for r in rows]
+    missing = [i for i in store.request_ids() if i not in set(ids) and cfg.output_opts["include"] == "all"]
     for m in missing:
         cr = CaseResult(m)
         cr.decision.append("no plan in output")

@@ -38,6 +38,7 @@ class Usage:
     rejected: int = 0
     failed: int = 0
     retries: int = 0
+    capped: int = 0  # narrations that used the template because narration.max_calls was reached
 
     def to_dict(self) -> dict[str, Any]:
         """Serializable view."""
@@ -58,6 +59,7 @@ class GroqNarrator:
     usage: Usage = field(default_factory=Usage)
     post: Callable[[dict[str, Any]], dict[str, Any]] | None = None
     params: dict[str, Any] = field(default_factory=dict)
+    max_calls: int | None = None
 
     def __post_init__(self) -> None:
         self.usage.provider, self.usage.model = "groq", self.model
@@ -97,6 +99,9 @@ class GroqNarrator:
         if key in self._cache:
             self.usage.cache_hits += 1
             text = self._cache[key]
+        elif self.max_calls is not None and self.usage.calls + self.usage.failed >= self.max_calls:
+            self.usage.capped += 1
+            return draft
         else:
             try:
                 resp = self._post(payload)

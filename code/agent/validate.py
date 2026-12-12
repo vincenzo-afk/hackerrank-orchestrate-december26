@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Sequence
 
 from .context import RunContext
-from .metrics import meets_limit, pool
+from .metrics import effective_kind, meets_limit, pool
 from .model import Store
 from .reason import Plan
 from .retrieve import active_limits, is_visible
@@ -116,7 +116,7 @@ def check_plan(plan: Plan, store: Store, ctx: RunContext) -> list[str]:
         v.append(f"{req.id}: budget held with no proposed test")
     # Primary direction: within a scope, an unfunded fundable candidate must not beat a funded one
     # while budget is left. Only cost-kind values are directly comparable (count/value report totals).
-    if req.objective_kind is MetricKind.COST:
+    if effective_kind(req.objective_kind, ctx.metric_spec(req.objective)) is MetricKind.COST:
         funded = {(a["scope"]["scope_id"], a["ad_variant_id"]) for a in plan.allocations}
         by_key = {(m["scope"]["scope_id"], m["ad_variant_id"]): m for m in plan.decision_metrics}
         for key, m in by_key.items():
@@ -130,6 +130,45 @@ def check_plan(plan: Plan, store: Store, ctx: RunContext) -> list[str]:
                 if fk[0] == key[0] and fm["primary"]["value"] is not None \
                         and fm["primary"]["value"] > m["primary"]["value"] and plan.unallocated >= 1:
                     v.append(f"{req.id}: funded {fk[1]} over better {key[1]} in {key[0]} with budget left")
+    return v
+
+
+def trace_problems(plan: Plan, known: set[str]) -> list[str]:
+    """Every decision must be traceable: a structured record, with existing evidence, for each allocation,
+    each candidate, the held amount and each comparison. Shared by the validator and the evaluator."""
+    v: list[str] = []
+    rid = plan.request_id
+    decisions = plan.trace.get("decisions")
+    if not isinstance(decisions, list):
+        return [f"{rid}: trace has no structured decisions"]
+    funds = {(d.get("scope"), d.get("ad")): d for d in decisions if d.get("decision") == "fund"}
+    for a in plan.allocations:
+        key = (a["scope"]["scope_id"], a["ad_variant_id"])
+        d = funds.pop(key, None)
+        if d is None:
+            v.append(f"{rid}: allocation {key[1]}@{key[0]} has no fund decision in the trace (untraceable)")
+            continue
+        if abs(float(d.get("amount", -1)) - float(a["allocation_usd"])) > EPS:
+            v.append(f"{rid}: trace amount {d.get('amount')} != allocation {a['allocation_usd']} for {key[1]}@{key[0]}")
+        if not d.get("evidence") or not d.get("rule") or not d.get("amount_bounded_by"):
+            v.append(f"{rid}: fund decision {key[1]}@{key[0]} lacks evidence, rule or amount bound")
+    for key in funds:
+        v.append(f"{rid}: trace funds {key[1]}@{key[0]} but the plan does not")
+    cand = {(m["scope"]["scope_id"], m["ad_variant_id"]) for m in plan.decision_metrics}
+    traced = {(d.get("scope"), d.get("ad")) for d in decisions if d.get("decision") in ("fund", "block", "skip")}
+    for key in sorted(cand - traced):
+        v.append(f"{rid}: candidate {key[1]}@{key[0]} has no decision record (untraceable)")
+    for d in decisions:
+        if d.get("decision") == "block" and not d.get("blockers"):
+            v.append(f"{rid}: block decision for {d.get('ad')}@{d.get('scope')} names no blocker")
+        for e in d.get("evidence", []) or []:
+            if e not in known:
+                v.append(f"{rid}: trace evidence {e} does not exist")
+    if plan.unallocated > EPS and not any(d.get("decision") == "hold" for d in decisions):
+        v.append(f"{rid}: {plan.unallocated} held without a hold decision in the trace (untraceable)")
+    n_comp = sum(1 for d in decisions if str(d.get("decision", "")).startswith("comparison_"))
+    if n_comp != len(plan.comparisons):
+        v.append(f"{rid}: {len(plan.comparisons)} comparisons but {n_comp} comparison decisions in the trace")
     return v
 
 
@@ -149,7 +188,9 @@ def check_run(plans: Sequence[Plan], store: Store, header: list[str], expected_h
 def enforce(plans: Sequence[Plan], store: Store, ctx: RunContext, header: list[str]) -> None:
     """Raise PlanViolation listing every violation across all plans."""
     errs = check_run(plans, store, header, header)
+    known = store.known_ids()
     for p in plans:
         errs.extend(check_plan(p, store, ctx))
+        errs.extend(trace_problems(p, known))
     if errs:
         raise PlanViolation(f"{len(errs)} violations:\n" + "\n".join(errs[:60]))

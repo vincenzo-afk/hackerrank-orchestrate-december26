@@ -405,7 +405,10 @@ def apply_cells(entity: str, rows: Rows, opts: dict[str, Any]) -> tuple[Rows, li
 # ---------------------------------------------------------------- 5. unpivot
 
 def apply_unpivot(entity: str, rows: Rows, opts: dict[str, Any]) -> tuple[Rows, list[Problem]]:
-    """Numbered column groups (``metric_1``, ``value_1``, ...) to one row per group index."""
+    """Numbered column groups (``metric_1``, ``value_1``, ...) to one row per group index.
+
+    A group with every cell empty is absent; a present group must have its ``required`` columns.
+    """
     spec = opts.get("unpivot")
     if not spec:
         return rows, []
@@ -428,7 +431,7 @@ def apply_unpivot(entity: str, rows: Rows, opts: dict[str, Any]) -> tuple[Rows, 
             vals = {oc: r.get(pat.format(i=i)) for oc, pat in groups.items()}
             if all(v is None for v in vals.values()):
                 continue
-            missing = [groups[oc].format(i=i) for oc, v in vals.items() if v is None]
+            missing = [groups[oc].format(i=i) for oc in spec.get("required", []) if vals.get(oc) is None]
             if missing:
                 probs.append(_p(f, n, f"{f}: {entity} row {n}: group {i} has "
                                       f"{', '.join(groups[oc].format(i=i) for oc, v in vals.items() if v is not None)}"

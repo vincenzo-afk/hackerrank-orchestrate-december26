@@ -216,10 +216,13 @@ class Store:
         """Request IDs in source order."""
         return [r.id for r in by_order(self.requests.values())]
 
-    def known_ids(self) -> set[str]:
-        """Every citable source ID in the store."""
-        ids: set[str] = set(self.requests) | set(self.briefs) | set(self.ads) | set(self.scopes)
-        ids |= set(self.deliveries) | set(self.outcomes) | set(self.secondaries)
-        ids |= set(self.limits) | set(self.segments)
-        ids |= {a.comparison for a in self.arms}
-        return ids
+    def known_ids(self) -> frozenset[str]:
+        """Every citable source ID in the store (computed once; the store is not mutated after build)."""
+        cached = self.extra.get("_known_ids")
+        if cached is None:
+            ids: set[str] = set(self.requests) | set(self.briefs) | set(self.ads) | set(self.scopes)
+            ids |= set(self.deliveries) | set(self.outcomes) | set(self.secondaries)
+            ids |= set(self.limits) | set(self.segments)
+            ids |= {a.comparison for a in self.arms}
+            cached = self.extra["_known_ids"] = frozenset(ids)
+        return cached  # type: ignore[return-value]

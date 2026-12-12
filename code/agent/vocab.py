@@ -82,7 +82,10 @@ ZERO_WIDTH = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff"))
 
 def clean(s: Any) -> str:
     """Canonical text for parsing (never for free text): NFC, NBSP and other spaces -> ' ', zero-width removed, trimmed."""
-    t = unicodedata.normalize("NFC", str(s)).translate(ZERO_WIDTH)
+    s = str(s)
+    if s.isascii():
+        return s.strip(" \t\r\n\x0b\x0c")
+    t = unicodedata.normalize("NFC", s).translate(ZERO_WIDTH)
     t = "".join(" " if unicodedata.category(ch) == "Zs" else ch for ch in t)
     return t.strip()
 
@@ -363,6 +366,5 @@ def parse_cap(value: Any, fmt: NumberFormat, unit: str, factors: dict[str, float
     try:
         amt = convert(parse_number(text, fmt), unit, factors, "money")
     except ParseError:
-        raise ParseError(f"unrecognized cap format {text!r}; expected a number or text matching "
-                         f"[caps.text_patterns] (add a pattern there)") from None
+        raise ParseError(f"unrecognized cap format {text!r}") from None
     return Cap(CapKind.ZERO, 0.0) if amt == 0 else Cap(CapKind.AMOUNT, amt)

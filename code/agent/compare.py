@@ -8,7 +8,7 @@ from datetime import timedelta
 from typing import Any, Sequence
 
 from .context import RunContext
-from .metrics import fmt_primary, lower_is_better, meets_limit, pool, primary_value
+from .metrics import effective_kind, fmt_primary, lower_is_better, meets_limit, pool, primary_value
 from .model import Delivery, by_order
 from .question import Terms
 from .retrieve import Evidence, visible_arms, visible_segments
@@ -98,7 +98,7 @@ def analyze_comparisons(ev: Evidence, ctx: RunContext) -> tuple[list[dict], list
                 else f"secondary {p.sec_status}"
             parts.append(f"{arm_id} ({', '.join(ad_ids)}): ${p.spend:g} spend, "
                          f"{p.outcomes if p.outcomes is not None else 'pending'} outcomes, "
-                         f"{fmt_primary(req.objective_kind, pv)}; {sec_txt}")
+                         f"{fmt_primary(req.objective_kind, pv, ctx.metric_spec(req.objective))}; {sec_txt}")
             for rid in p.outcome_ids + p.sec_ids:
                 refs.append({"source_id": rid, "detail": f"{cid} {arm_id} evidence"})
         varied, held = parse_design([a.changed for a in rows], [a.held_fixed for a in rows], patterns)
@@ -164,7 +164,8 @@ GOAL_PROSE = {MetricKind.COST: "lowers cost per qualifying outcome",
 
 def propose_test(ev: Evidence, terms: Terms, base_ad: str | None, alt_ad: str | None,
                  allocated: float, idea: SegmentIdea | None, scope_label: str,
-                 test_cap: float | None = None, deadline_from_request: bool = False) -> dict:
+                 test_cap: float | None = None, deadline_from_request: bool = False,
+                 spec: dict | None = None) -> dict:
     """Design one proposed A/B test with decision rule and feasibility fields."""
     req = ev.request
     if idea is not None:
@@ -183,7 +184,7 @@ def propose_test(ev: Evidence, terms: Terms, base_ad: str | None, alt_ad: str | 
     if varied == ["copy line"]:
         held.insert(1, "visual")
     op_word = OP_PROSE[req.secondary_op]
-    goal = GOAL_PROSE[req.objective_kind]
+    goal = GOAL_PROSE[effective_kind(req.objective_kind, spec)]
     out: dict[str, Any] = {
         "status": "proposed", "comparison_id": None, "arms": arms, "varied": varied, "held_fixed": held,
         "decision_rule": (f"Switch if the {arms[1]} arm {goal} ({req.success_event}) and "

@@ -52,6 +52,7 @@ class Problems:
 
     def __init__(self) -> None:
         self._items: dict[str, tuple[Any, ...]] = {}
+        self.unreadable: set[str] = set()  # entities whose source could not be read (no knock-on reports)
 
     def add(self, msg: str, key: tuple[Any, ...] = ("", 0, "")) -> None:
         """Record a problem once, with its sort key (file, row, column)."""
@@ -106,9 +107,13 @@ class Normalizer:
                             str(o.get("digits", g.digits)))
 
     def missing_words(self, src: EntitySource, field: str) -> set[str]:
-        """Words that mean 'missing' for a field."""
-        per = src.options.get("missing", {}).get(field, [])
-        return {clean(w).lower() for w in (*self.cfg.missing, *per)}
+        """Words that mean 'missing' for a field (cached per entity and field)."""
+        cache = self.__dict__.setdefault("_missing_cache", {})
+        key = (src.entity, field)
+        if key not in cache:
+            per = src.options.get("missing", {}).get(field, [])
+            cache[key] = {clean(w).lower() for w in (*self.cfg.missing, *per)}
+        return cache[key]
 
     def unit_factor(self, family: str, unit: str) -> float:
         """Factor from ``unit`` into the family's internal unit (money may use a declared FX rate)."""
@@ -125,9 +130,10 @@ class Normalizer:
         cfg = self.cfg
         fmt = self.number_format(src)
         unit = unit or src.units.get(f.name)
-        if raw is not None and not isinstance(raw, (int, float)) and f.type != "text" \
-                and clean(raw).lower() in self.missing_words(src, f.name):
-            raw = None
+        if raw is not None and f.type != "text" and not isinstance(raw, bool) and self.missing_words(src, f.name):
+            key = str(int(raw)) if isinstance(raw, float) and raw.is_integer() else str(raw)
+            if clean(key).lower() in self.missing_words(src, f.name):
+                raw = None
         empty = raw is None or (isinstance(raw, str) and not clean(raw))
         if f.type == "cap":
             factors = schema.unit_factors("money")
@@ -135,6 +141,8 @@ class Normalizer:
                 factors = {unit: self.unit_factor("money", unit)}
             return parse_cap(None if empty else raw, fmt, str(unit), factors,
                              str(cfg.caps["null_policy"][src.entity]), cfg.caps["text_patterns"])
+        if f.type == "bool" and f.name in src.options.get("boolean_presence", []):
+            return not empty
         if empty:
             if not f.nullable:
                 raise ParseError("empty value in a non-nullable field")
@@ -227,6 +235,7 @@ def _rows_for(cfg: Config, problems: Problems) -> tuple[dict[str, list[dict[str,
             rows, probs = read_entity(name, src.kind, src.location, src.table, src.options)
         except SourceError as exc:
             problems.add(f"{name}: {exc}", (src.location.replace("\\", "/").rsplit("/", 1)[-1], 0, ""))
+            problems.unreadable.add(name)
             continue
         for key, msg in probs:
             problems.add(msg, key)
@@ -279,6 +288,7 @@ def _normalize_entity(name: str, src: EntitySource, rows: list[dict[str, Any]], 
     first_seen: dict[tuple[str, str], list[Any]] = {}
     tz_seen: dict[str, dict[bool, tuple[str, int]]] = {}
     typed: list[dict[str, Any]] = []
+    all_fields = schema.fields(name)
     for i, r in enumerate(rows, start=1):
         file, row = _origin(r, name)
         out: dict[str, Any] = {"_order": i, "_file": file, "_row": row}
@@ -314,7 +324,7 @@ def _normalize_entity(name: str, src: EntitySource, rows: list[dict[str, Any]], 
                 shown = raw if not isinstance(raw, str) else raw[:120]
                 problems.add(f"{file}: {name} row {row} column '{col}' (field {f.name}): {shown!r}: {msg}; "
                              f"expected {expected(f, src, cfg, unit)}.{fix_hint(f, src, msg)}", (file, row, col))
-        for f in schema.fields(name):
+        for f in all_fields:
             out.setdefault(f.name, None)
         out["_labels"] = tuple("" if r.get(c) is None else str(r.get(c)) for c in label_cols)
         out["_raw"] = r
@@ -451,7 +461,8 @@ def build_store(cfg: Config) -> Store:
             problems.add("entities.secondary: bind either numerator or value, not both")
         for r in rows("secondary"):
             if r["value"] is not None and r["denominator"] is not None:
-                r["numerator"] = round(r["value"] * r["denominator"] / 100, 6)
+                x = round(r["value"] * r["denominator"] / 100, 6)
+                r["numerator"] = int(x) if float(x).is_integer() else x
 
     # uniqueness and nullable rules
     for name in typed:
@@ -519,7 +530,9 @@ def build_store(cfg: Config) -> Store:
                                 "ad_limit": set(limits), "segment": set(segments)}
     for name in typed:
         for f in schema.fields(name):
-            if not f.references or f.references not in cfg.entities or f.name not in cfg.entities[name].columns:
+            if not f.references or f.references not in cfg.entities or f.name not in cfg.entities[name].columns \
+                    or f.references in problems.unreadable \
+                    or (f.references != "brief" and raw.get(f.references) and not typed.get(f.references)):
                 continue
             col = cfg.entities[name].columns[f.name]
             for r in rows(name):

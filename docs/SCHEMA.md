@@ -4,149 +4,158 @@ Generated from `code/config/schema.json` by `python -m tools.gen_schema_doc`. Do
 
 Single source of truth for every field the agent reads and every config section it requires. The startup contract check, the ingest normalizer and docs/SCHEMA.md are all driven by this file. If code and schema disagree, the schema wins.
 
+Schema version: **3** (configs must declare `schema_version = 3`).
+
 ## Entities
+
+Every field is bound in config at the location shown under *Binding*, or listed in `entities.<entity>.absent` when optional. *On empty* says what an empty cell means; every invalid value stops the run in the startup check with file, row, column, value and the expected format.
 
 ### `request`
 
 Required entity: **True**; may be empty: **False**.
 
-| Field | Type | Unit family | Required | Nullable | Unique | References | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `id` | id |  | True | False | True |  |  |
-| `campaign` | id |  | True | False | False | brief |  |
-| `question` | text |  | False | True | False |  |  |
-| `cutoff` | date |  | True | False | False |  |  |
-| `deadline` | date |  | False | True | False |  |  |
-| `budget` | money | money | True | False | False |  | min 0 |
-| `objective` | metric |  | True | False | False |  | kinds ['cost', 'count', 'value'] |
-| `success_event` | str |  | True | False | False |  |  |
-| `outcome_value` | money | money | False | True | False |  |  |
-| `incentive_cost` | money | money | False | True | False |  |  |
-| `secondary_metric` | metric |  | True | False | False |  | kinds ['rate'] |
-| `secondary_operator` | operator |  | True | False | False |  |  |
-| `secondary_limit` | rate | rate | True | False | False |  |  |
+| Field | Type | Unit family | Required | Nullable | Unique | References | Range | Allowed values / format | On empty | Default | Binding | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | id |  | True | False | True |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.request.columns.id` |  |
+| `campaign` | id |  | True | False | False | brief |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.request.columns.campaign` |  |
+| `question` | text |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'question' in entities.request.absent (then it is null) | `entities.request.columns.question` |  |
+| `cutoff` | date |  | True | False | False |  |  | `[dates].formats` | stop: empty value in a non-nullable field | none: must be bound | `entities.request.columns.cutoff` |  |
+| `deadline` | date |  | False | True | False |  |  | `[dates].formats` | null (documented meaning in note) | none: bind it or list 'deadline' in entities.request.absent (then it is null) | `entities.request.columns.deadline` |  |
+| `budget` | money | money | True | False | False |  | >= 0 | units: `entities.<e>.units` | stop: empty value in a non-nullable field | none: must be bound | `entities.request.columns.budget` |  |
+| `objective` | metric |  | True | False | False |  |  | metric names in `[metrics]` of kind ['cost', 'count', 'value', 'ratio'] | stop: empty value in a non-nullable field | none: must be bound | `entities.request.columns.objective` |  |
+| `success_event` | str |  | True | False | False |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.request.columns.success_event` |  |
+| `outcome_value` | money | money | False | True | False |  | >= 0 | units: `entities.<e>.units` | null (documented meaning in note) | none: bind it or list 'outcome_value' in entities.request.absent (then it is null) | `entities.request.columns.outcome_value` |  |
+| `incentive_cost` | money | money | False | True | False |  | >= 0 | units: `entities.<e>.units` | null (documented meaning in note) | none: bind it or list 'incentive_cost' in entities.request.absent (then it is null) | `entities.request.columns.incentive_cost` |  |
+| `secondary_metric` | metric |  | True | False | False |  |  | metric names in `[metrics]` of kind ['rate'] | stop: empty value in a non-nullable field | none: must be bound | `entities.request.columns.secondary_metric` |  |
+| `secondary_operator` | operator |  | True | False | False |  |  | `[vocab.operators]` words | stop: empty value in a non-nullable field | none: must be bound | `entities.request.columns.secondary_operator` |  |
+| `secondary_limit` | rate | rate | True | False | False |  | >= 0 | units: `entities.<e>.units` | stop: empty value in a non-nullable field | none: must be bound | `entities.request.columns.secondary_limit` |  |
 
 ### `brief`
 
 Required entity: **False**; may be empty: **False**.
 
-| Field | Type | Unit family | Required | Nullable | Unique | References | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `id` | id |  | True | False | True |  | extracted from the document text with options.id_pattern (named group 'id') |
-| `text` | text |  | True | False | False |  |  |
+| Field | Type | Unit family | Required | Nullable | Unique | References | Range | Allowed values / format | On empty | Default | Binding | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | id |  | True | False | True |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.brief.id_pattern / file text` | extracted from the document text with options.id_pattern (named group 'id') |
+| `text` | text |  | True | False | False |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.brief.id_pattern / file text` |  |
 
 ### `ad`
 
 Required entity: **True**; may be empty: **False**.
 
-| Field | Type | Unit family | Required | Nullable | Unique | References | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `id` | id |  | True | False | True |  |  |
-| `campaign` | id |  | True | False | False |  |  |
-| `copy` | text |  | False | True | False |  |  |
-| `cta` | str |  | False | True | False |  |  |
-| `media` | str |  | False | True | False |  |  |
-| `source` | vocab |  | True | False | False |  | vocab `ad_source` |
-| `brand` | str |  | False | True | False |  |  |
+| Field | Type | Unit family | Required | Nullable | Unique | References | Range | Allowed values / format | On empty | Default | Binding | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | id |  | True | False | True |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.ad.columns.id` |  |
+| `campaign` | id |  | True | False | False |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.ad.columns.campaign` |  |
+| `copy` | text |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'copy' in entities.ad.absent (then it is null) | `entities.ad.columns.copy` |  |
+| `cta` | str |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'cta' in entities.ad.absent (then it is null) | `entities.ad.columns.cta` |  |
+| `media` | str |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'media' in entities.ad.absent (then it is null) | `entities.ad.columns.media` |  |
+| `source` | vocab |  | True | False | False |  |  | words in `[vocab.ad_source]` → `client`, `peer` | stop: empty value in a non-nullable field | none: must be bound | `entities.ad.columns.source` |  |
+| `brand` | str |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'brand' in entities.ad.absent (then it is null) | `entities.ad.columns.brand` |  |
 
 ### `scope`
 
 Required entity: **True**; may be empty: **False**.
 
-| Field | Type | Unit family | Required | Nullable | Unique | References | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `id` | id |  | True | False | True |  |  |
-| `request` | id |  | True | True | False |  | empty means a peer/benchmark scope that is never fundable |
-| `eligible` | bool |  | True | True | False |  | must be non-empty when request is set |
-| `max_spend` | cap | money | True | True | False |  |  |
+| Field | Type | Unit family | Required | Nullable | Unique | References | Range | Allowed values / format | On empty | Default | Binding | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | id |  | True | False | True |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.scope.columns.id` |  |
+| `request` | id |  | True | True | False |  |  |  | null (documented meaning in note) | none: must be bound | `entities.scope.columns.request` | empty means a peer/benchmark scope that is never fundable |
+| `eligible` | bool |  | True | True | False |  |  | `[vocab.boolean]` words | null (documented meaning in note) | none: must be bound | `entities.scope.columns.eligible` | must be non-empty when request is set |
+| `max_spend` | cap | money | True | True | False |  |  | number or `[caps.text_patterns]` | caps.null_policy.scope | none: must be bound | `entities.scope.columns.max_spend` |  |
 
 ### `delivery`
 
 Required entity: **True**; may be empty: **False**.
 
-| Field | Type | Unit family | Required | Nullable | Unique | References | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `id` | id |  | True | False | True |  |  |
-| `scope` | id |  | True | False | False | scope |  |
-| `ad` | id |  | True | False | False | ad |  |
-| `date` | date |  | False | True | False |  |  |
-| `spend` | money | money | True | False | False |  | min 0 |
+| Field | Type | Unit family | Required | Nullable | Unique | References | Range | Allowed values / format | On empty | Default | Binding | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | id |  | True | False | True |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.delivery.columns.id` |  |
+| `scope` | id |  | True | False | False | scope |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.delivery.columns.scope` |  |
+| `ad` | id |  | True | False | False | ad |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.delivery.columns.ad` |  |
+| `date` | date |  | False | True | False |  |  | `[dates].formats` | null (documented meaning in note) | none: bind it or list 'date' in entities.delivery.absent (then it is null) | `entities.delivery.columns.date` |  |
+| `spend` | money | money | True | False | False |  | >= 0 | units: `entities.<e>.units` | stop: empty value in a non-nullable field | none: must be bound | `entities.delivery.columns.spend` |  |
 
 ### `outcome`
 
 Required entity: **True**; may be empty: **False**.
 
-| Field | Type | Unit family | Required | Nullable | Unique | References | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `id` | id |  | True | False | True |  |  |
-| `delivery` | id |  | True | False | False | delivery |  |
-| `event` | str |  | True | False | False |  |  |
-| `stage` | vocab |  | True | False | False |  | vocab `stage` |
-| `count` | count |  | True | True | False |  |  |
-| `status` | vocab |  | False | True | False |  | vocab `status` |
-| `reported_on` | date |  | True | False | False |  |  |
-| `settles_on` | date |  | False | True | False |  |  |
-| `definition` | text |  | False | True | False |  |  |
+| Field | Type | Unit family | Required | Nullable | Unique | References | Range | Allowed values / format | On empty | Default | Binding | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | id |  | True | False | True |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.outcome.columns.id` |  |
+| `delivery` | id |  | True | False | False | delivery |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.outcome.columns.delivery` |  |
+| `event` | str |  | True | False | False |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.outcome.columns.event` |  |
+| `stage` | vocab |  | True | False | False |  |  | words in `[vocab.stage]` → `outcome`, `funnel` | stop: empty value in a non-nullable field | none: must be bound | `entities.outcome.columns.stage` |  |
+| `count` | count |  | True | True | False |  |  |  | status_rule.null_value | none: must be bound | `entities.outcome.columns.count` |  |
+| `status` | vocab |  | False | True | False |  |  | words in `[vocab.status]` → `confirmed`, `pending`, `unavailable`, `excluded` | null (documented meaning in note) | none: bind it or list 'status' in entities.outcome.absent (then it is null) | `entities.outcome.columns.status` |  |
+| `reported_on` | date |  | True | False | False |  |  | `[dates].formats` | stop: empty value in a non-nullable field | none: must be bound | `entities.outcome.columns.reported_on` |  |
+| `settles_on` | date |  | False | True | False |  |  | `[dates].formats` | null (documented meaning in note) | none: bind it or list 'settles_on' in entities.outcome.absent (then it is null) | `entities.outcome.columns.settles_on` |  |
+| `definition` | text |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'definition' in entities.outcome.absent (then it is null) | `entities.outcome.columns.definition` |  |
 
 ### `secondary`
 
 Required entity: **True**; may be empty: **False**.
 
-| Field | Type | Unit family | Required | Nullable | Unique | References | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `id` | id |  | True | False | True |  |  |
-| `delivery` | id |  | True | False | False | delivery |  |
-| `metric` | metric |  | True | False | False |  | kinds ['rate'] |
-| `numerator` | count |  | True | True | False |  |  |
-| `denominator` | count |  | True | True | False |  |  |
-| `window` | duration_days | duration_days | False | True | False |  |  |
-| `status` | vocab |  | False | True | False |  | vocab `status` |
-| `reported_on` | date |  | True | False | False |  |  |
-| `settles_on` | date |  | False | True | False |  |  |
+| Field | Type | Unit family | Required | Nullable | Unique | References | Range | Allowed values / format | On empty | Default | Binding | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | id |  | True | False | True |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.secondary.columns.id` |  |
+| `delivery` | id |  | True | False | False | delivery |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.secondary.columns.delivery` |  |
+| `metric` | metric |  | True | False | False |  |  | metric names in `[metrics]` of kind ['rate'] | stop: empty value in a non-nullable field | none: must be bound | `entities.secondary.columns.metric` |  |
+| `numerator` | count |  | False | True | False |  |  |  | status_rule.null_value | none: bind it, or bind value and list 'numerator' in entities.secondary.absent | `entities.secondary.columns.numerator` | bind numerator, or bind value (a pre-computed rate) and list numerator in absent |
+| `denominator` | count |  | True | True | False |  |  |  | null (documented meaning in note) | none: must be bound | `entities.secondary.columns.denominator` |  |
+| `window` | duration_days | duration_days | False | True | False |  |  | units: `entities.<e>.units` | null (documented meaning in note) | none: bind it or list 'window' in entities.secondary.absent (then it is null) | `entities.secondary.columns.window` |  |
+| `status` | vocab |  | False | True | False |  |  | words in `[vocab.status]` → `confirmed`, `pending`, `unavailable`, `excluded` | null (documented meaning in note) | none: bind it or list 'status' in entities.secondary.absent (then it is null) | `entities.secondary.columns.status` |  |
+| `reported_on` | date |  | True | False | False |  |  | `[dates].formats` | stop: empty value in a non-nullable field | none: must be bound | `entities.secondary.columns.reported_on` |  |
+| `settles_on` | date |  | False | True | False |  |  | `[dates].formats` | null (documented meaning in note) | none: bind it or list 'settles_on' in entities.secondary.absent (then it is null) | `entities.secondary.columns.settles_on` |  |
+| `value` | rate | rate | False | True | False |  | >= 0 <= 100 | units: `entities.<e>.units` | null (documented meaning in note) | none: bind it or list 'value' in entities.secondary.absent (then it is null) | `entities.secondary.columns.value` | pre-computed rate; used only when numerator is absent; requires denominator as its weight (numerator = value x denominator / 100) |
 
 ### `ad_limit`
 
 Required entity: **False**; may be empty: **True**.
 
-| Field | Type | Unit family | Required | Nullable | Unique | References | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `id` | id |  | True | False | True |  |  |
-| `scope` | id |  | True | False | False | scope |  |
-| `ad` | id |  | True | False | False | ad |  |
-| `max_spend` | cap | money | True | True | False |  |  |
-| `capacity` | count |  | False | True | False |  | reported only; never converted into a spend cap |
-| `effective_on` | date |  | False | True | False |  |  |
-| `reported_on` | date |  | True | False | False |  |  |
-| `reason` | text |  | False | True | False |  |  |
+| Field | Type | Unit family | Required | Nullable | Unique | References | Range | Allowed values / format | On empty | Default | Binding | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | id |  | True | False | True |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.ad_limit.columns.id` |  |
+| `scope` | id |  | True | False | False | scope |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.ad_limit.columns.scope` |  |
+| `ad` | id |  | True | False | False | ad |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.ad_limit.columns.ad` |  |
+| `max_spend` | cap | money | True | True | False |  |  | number or `[caps.text_patterns]` | caps.null_policy.ad_limit | none: must be bound | `entities.ad_limit.columns.max_spend` |  |
+| `capacity` | count |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'capacity' in entities.ad_limit.absent (then it is null) | `entities.ad_limit.columns.capacity` | reported only; never converted into a spend cap |
+| `effective_on` | date |  | False | True | False |  |  | `[dates].formats` | null (documented meaning in note) | none: bind it or list 'effective_on' in entities.ad_limit.absent (then it is null) | `entities.ad_limit.columns.effective_on` |  |
+| `reported_on` | date |  | True | False | False |  |  | `[dates].formats` | stop: empty value in a non-nullable field | none: must be bound | `entities.ad_limit.columns.reported_on` |  |
+| `reason` | text |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'reason' in entities.ad_limit.absent (then it is null) | `entities.ad_limit.columns.reason` |  |
 
 ### `comparison`
 
 Required entity: **False**; may be empty: **True**.
 
-| Field | Type | Unit family | Required | Nullable | Unique | References | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `comparison` | id |  | True | False | False |  |  |
-| `arm` | id |  | True | False | False |  |  |
-| `delivery` | id |  | True | False | False | delivery |  |
-| `assignment` | text |  | False | True | False |  |  |
-| `changed` | text |  | False | True | False |  |  |
-| `held_fixed` | text |  | False | True | False |  |  |
-| `reported_on` | date |  | True | False | False |  |  |
+| Field | Type | Unit family | Required | Nullable | Unique | References | Range | Allowed values / format | On empty | Default | Binding | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `comparison` | id |  | True | False | False |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.comparison.columns.comparison` |  |
+| `arm` | id |  | True | False | False |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.comparison.columns.arm` |  |
+| `delivery` | id |  | True | False | False | delivery |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.comparison.columns.delivery` |  |
+| `assignment` | text |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'assignment' in entities.comparison.absent (then it is null) | `entities.comparison.columns.assignment` |  |
+| `changed` | text |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'changed' in entities.comparison.absent (then it is null) | `entities.comparison.columns.changed` |  |
+| `held_fixed` | text |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'held_fixed' in entities.comparison.absent (then it is null) | `entities.comparison.columns.held_fixed` |  |
+| `reported_on` | date |  | True | False | False |  |  | `[dates].formats` | stop: empty value in a non-nullable field | none: must be bound | `entities.comparison.columns.reported_on` |  |
+| `status` | vocab |  | False | True | False |  |  | words in `[vocab.comparison_input_status]` → `completed`, `proposed` | null (documented meaning in note) | none: bind it or list 'status' in entities.comparison.absent (then it is null) | `entities.comparison.columns.status` | proposed comparisons are cited and never analyzed |
+| `p_value` | number |  | False | True | False |  | >= 0 <= 1 |  | null (documented meaning in note) | none: bind it or list 'p_value' in entities.comparison.absent (then it is null) | `entities.comparison.columns.p_value` | with comparisons.min_significance, an arm can only be named the winner if p_value <= min_significance |
+| `sample_size` | count |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'sample_size' in entities.comparison.absent (then it is null) | `entities.comparison.columns.sample_size` |  |
+| `finding` | text |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'finding' in entities.comparison.absent (then it is null) | `entities.comparison.columns.finding` | stated finding; cited, never used to decide (the agent recomputes) |
 
 ### `segment`
 
 Required entity: **False**; may be empty: **True**.
 
-| Field | Type | Unit family | Required | Nullable | Unique | References | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `id` | id |  | True | False | True |  |  |
-| `delivery` | id |  | True | False | False | delivery |  |
-| `start_ms` | duration_ms | duration_ms | True | False | False |  |  |
-| `end_ms` | duration_ms | duration_ms | True | False | False |  |  |
-| `start_count` | count |  | True | False | False |  |  |
-| `end_count` | count |  | True | False | False |  |  |
-| `cta_clicks` | count |  | False | True | False |  |  |
-| `reported_on` | date |  | True | False | False |  |  |
+| Field | Type | Unit family | Required | Nullable | Unique | References | Range | Allowed values / format | On empty | Default | Binding | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | id |  | True | False | True |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.segment.columns.id` |  |
+| `delivery` | id |  | True | False | False | delivery |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.segment.columns.delivery` |  |
+| `start_ms` | duration_ms | duration_ms | True | False | False |  |  | units: `entities.<e>.units` | stop: empty value in a non-nullable field | none: must be bound | `entities.segment.columns.start_ms` |  |
+| `end_ms` | duration_ms | duration_ms | True | False | False |  |  | units: `entities.<e>.units` | stop: empty value in a non-nullable field | none: must be bound | `entities.segment.columns.end_ms` |  |
+| `start_count` | count |  | True | False | False |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.segment.columns.start_count` |  |
+| `end_count` | count |  | True | False | False |  |  |  | stop: empty value in a non-nullable field | none: must be bound | `entities.segment.columns.end_count` |  |
+| `cta_clicks` | count |  | False | True | False |  |  |  | null (documented meaning in note) | none: bind it or list 'cta_clicks' in entities.segment.absent (then it is null) | `entities.segment.columns.cta_clicks` |  |
+| `reported_on` | date |  | True | False | False |  |  | `[dates].formats` | stop: empty value in a non-nullable field | none: must be bound | `entities.segment.columns.reported_on` |  |
 
 ## Field types
 
@@ -166,25 +175,84 @@ Required entity: **False**; may be empty: **True**.
 | `vocab` |  | Closed vocabulary; raw words mapped by the named config [vocab.<name>] table. |
 | `cap` | money | Spend cap; numbers become amount/zero, text is matched against config [caps.text_patterns], empty follows config [caps.null_policy]. |
 | `metric` |  | Metric name; must be classified in config [metrics] with an allowed kind. |
+| `number` |  | Plain number with no unit; numbers format applies. |
 
 ## Units
 
 | Family | Internal unit | Accepted units (factor to internal) |
 | --- | --- | --- |
-| money | USD | `USD` ×1, `USD_cents` ×0.01, `USD_thousands` ×1000 |
+| money | USD | `USD` ×1, `USD_cents` ×0.01, `USD_thousands` ×1000, `USD_millions` ×1e+06, `USD_micros` ×1e-06 |
 | rate | percent | `percent` ×1, `fraction` ×100, `basis_points` ×0.01, `per_mille` ×0.1 |
-| duration_ms | ms | `ms` ×1, `s` ×1000 |
-| duration_days | days | `days` ×1, `weeks` ×7 |
+| duration_ms | ms | `ms` ×1, `s` ×1000, `min` ×60000, `h` ×3.6e+06, `iso8601_duration` ×1000 |
+| duration_days | days | `days` ×1, `weeks` ×7, `h` ×0.0416667, `s` ×1.15741e-05, `iso8601_duration` ×1.15741e-05 |
+
+## Cross-field rules
+
+| Entity | Rule | Why |
+| --- | --- | --- |
+| secondary | numerator <= denominator | a rate is a share of its denominator |
+| segment | start_ms <= end_ms | a segment cannot end before it starts |
+| segment | end_count <= start_count | playbacks cannot grow within a segment |
+| request | cutoff <= deadline | a decision deadline before the evidence cutoff is a data error |
+| comparison | >= 2 arms per comparison | a comparison needs at least two arms |
+| metric names | request.secondary_metric has reports under exactly that name | a name that differs only in case or spacing would silently make every candidate unavailable |
+
+## Missing values and text clean-up
+
+Cells equal (after clean-up) to a word listed in [missing].values, or in entities.<e>.missing.<field>, are null. Nothing else is ever treated as missing; a sentinel that is also a vocab word for the same field is refused at config load.
+
+Before parsing any non-text field (ids excepted), values are NFC-normalized, every Unicode space (NBSP included) becomes ' ', zero-width characters are removed, and the result is trimmed. Free text (type text) is kept verbatim. IDs are opaque and kept exactly, unless entities.<e>.id_strip = true.
+
+## Entity options
+
+Declared per entity under `[entities.<entity>]`. An unknown option stops at config load.
+
+| Option | Meaning |
+| --- | --- |
+| `kind` | adapter: csv | sqlite | json | ndjson | parquet | http | markdown_dir |
+| `path` | file path relative to data_root; may contain * or ? (shards, read in file-name order; headers must match) |
+| `table` | table (sqlite) or top-level key (json) |
+| `delimiter, quotechar, encoding` | csv: required; nothing is sniffed |
+| `escapechar` | csv: optional escape character |
+| `quoting` | csv: 'none' disables quote handling |
+| `widths` | csv: fixed-width column widths (then delimiter/quotechar are ignored) |
+| `header_rows` | csv: 0, 1 (default) or 2; with 2 the rows are joined by header_join (default '.') |
+| `header` | csv: column names when header_rows = 0 |
+| `header_strip` | strip whitespace from header names (default false) |
+| `header_case` | 'exact' (default) or 'insensitive' header matching |
+| `compression, member` | 'none' (default), 'gzip' or 'zip' (member names the file inside) |
+| `order_by` | sqlite: column defining source order; required for views and WITHOUT ROWID tables |
+| `label_columns` | unbound columns joined into a readable scope label |
+| `id_strip` | trim whitespace from id fields (default false: ids are opaque) |
+| `missing` | {field = [words]} per-field missing-value words, on top of [missing].values |
+| `numbers` | {decimal_separator, thousands_separator, strip_symbols, grouping, digits} entity override of [numbers] |
+| `date_formats` | {field = [formats]} per-field override of [dates].formats |
+| `unit_column` | {field = column}: the unit is read per row from column (values must be unit names of the field's family) |
+| `consistency` | [{a, a_unit, b, b_unit, tolerance}]: two physical money columns that must agree |
+| `cell_formats` | {column = {format = json|list|pipe_list|csv_list|kv_list, ...}} cell parsing (default scalar) |
+| `explode` | [columns]: list cells exploded into one row per item (together, item counts must match) |
+| `unpivot` | {columns = {out_column = 'pattern_{i}'}, from, to, required = [out_columns]}: numbered column groups to rows; an all-empty group is absent, a present group needs its required columns |
+| `parts` | [[parts]] {kind, path, key, ...}: more files joined one-to-one to the main source on key (main key column: key) |
+| `hierarchy` | {parent_marker = {column, value}, inherit = [...]} or {depth_column, leaf_depth, inherit} |
+| `aggregate` | {marker = {column, value}, sum_check = {key, column, tolerance}}: total rows separated out and checked |
+| `dedupe` | 'identical': exact duplicate rows of one id are dropped |
+| `version_column` | column holding a revision number; the highest revision of each id wins |
+| `correction` | {column, value, target}: correction rows replace the non-empty cells of the row whose id = target |
+| `cutoff_relative` | request only: {to = 'deadline', offset_days = n} when no cutoff column exists |
+| `glob, id_pattern` | markdown_dir: file glob and regex with named group 'id' |
+| `boolean_presence` | [fields]: boolean fields where any non-empty cell is true and an empty cell is false (must be declared; otherwise empty means missing) |
 
 ## Internal enums
 
-- **metric_kind**: `cost` — lower is better; value = spend / qualifying outcomes; `count` — higher is better; ranked by outcomes per unit spend; `value` — higher is better; value = outcomes x (unit value - incentive) - spend; ranked per unit spend; `rate` — secondary guardrail; 100 x numerator / denominator, compared with the request operator and limit
+- **metric_kind**: `cost` — lower is better; value = spend / qualifying outcomes; `count` — higher is better; ranked by outcomes per unit spend; `value` — higher is better; value = outcomes x (unit value - incentive) - spend; ranked per unit spend; `rate` — secondary guardrail; 100 x numerator / denominator, compared with the request operator and limit; `ratio` — declared numerator / denominator over pooled spend, outcomes or value, with a declared direction (higher or lower is better); may be a primary objective
 - **operator**: `le` — <=; `ge` — >=; `lt` — <; `gt` — >
-- **status**: `confirmed` — settled by the cutoff; `pending` — expected after the cutoff; `unavailable` — no usable value at the cutoff
+- **status**: `confirmed` — settled by the cutoff; `pending` — expected after the cutoff; `unavailable` — no usable value at the cutoff; `excluded` — explicitly excluded snapshot: cited, never used
 - **cap_kind**: `amount` — spend up to the amount; `zero` — do not fund; `indivisible` — allocate exactly the amount or nothing; `uncapped` — limited only by budget and other caps; `inactive` — limit not in force at the cutoff; ignored
 - **ad_source**: `client` — the client's own ad; fundable; `peer` — competitor or benchmark ad; never funded
 - **stage**: `outcome` — qualifying outcome counts; `funnel` — intermediate funnel counts; never used as the primary
 - **comparison_status**: `analyzed` — completed comparison; `proposed` — future test design
+- **comparison_input_status**: `completed` — finished comparison; analyzed; `proposed` — a planned comparison in the input; cited, never analyzed
+- **constraint_kind**: `min_spend` — a funded ad gets at least amount, or nothing; `exclusive` — at most one of members is funded; `requires` — ad is funded only if every ad in needs is funded; `min_outcomes` — an ad needs at least n confirmed qualifying outcomes to be funded; `max_test_budget` — a proposed test may cost at most amount; `test_deadline` — a proposed test must deliver a result by the request deadline
 
 ## Config sections
 
@@ -212,7 +280,7 @@ Required entity: **False**; may be empty: **True**.
 | `status_rule.no_snapshot` | status enum | True |  |
 | `status_rule.zero_denominator` | status enum | True |  |
 | `status_rule.excluded_only` | status enum | True | status when every snapshot was excluded by patterns.exclude_definition |
-| `metrics` | table metric name -> metric_kind | True |  |
+| `metrics` | table metric name -> metric_kind, or {kind = 'ratio', direction = 'higher'|'lower', derived = '<a> / <b>'} with a, b in spend, outcomes, value | True |  |
 | `caps.null_policy.scope` | cap_kind (uncapped|zero) or 'error' | True |  |
 | `caps.null_policy.ad_limit` | cap_kind (uncapped|zero) or 'error' | True |  |
 | `caps.text_patterns` | list of {kind, pattern}; amount/indivisible patterns need a named group 'amount' | True |  |
@@ -230,6 +298,28 @@ Required entity: **False**; may be empty: **True**.
 | `output.unit_words` | table money/rate/count -> output word | True |  |
 | `output.money_unit` | unit of the money unit_type | True |  |
 | `output.rate_unit` | unit of the rate unit_type | True |  |
+| `schema_version` | int | True | must equal this schema's schema_version |
+| `missing.values` | list of words | False | global missing-value words (default: none) |
+| `numbers.grouping` | 'thousands' | 'any' | False | default 'thousands' |
+| `numbers.digits` | 'ascii' | 'unicode' | False | default 'ascii' |
+| `dates.default_tz` | 'UTC' or offset '+hh:mm' | False | required when a file mixes offset-aware and naive datetimes |
+| `dates.fiscal_year_start` | month 1-12 | False | required when 'fiscal_quarter' is a date format |
+| `fx` | table '<UNIT>_USD' -> rate, plus source and as_of | False | needed for any money unit that is not a USD unit; never fetched |
+| `constraints` | array of tables {kind, ...} | False | kinds: min_spend, exclusive, requires, min_outcomes, max_test_budget, test_deadline |
+| `comparisons.min_significance` | number in (0,1] | False | needs comparison.p_value bound |
+| `run.max_cell_bytes` | int | False | default 1000000; larger cells stop the run |
+| `run.max_memory_mb` | int | False | estimated evidence size above this stops the run |
+| `run.progress_every` | int | False | progress line to stderr every n requests (0 = off) |
+| `narration.max_calls` | int | False | model calls beyond this use the template text (counted) |
+| `output.format` | csv | json | jsonl | sqlite | False | default csv |
+| `output.rationale` | required | optional | omit | False | default required |
+| `output.granularity` | request | allocation | False | default request |
+| `output.include` | all | funded | False | default all |
+| `output.encoding` | str | False | default utf-8 |
+| `output.delimiter` | str | False | csv only; default ',' |
+| `output.newline` | '\n' | '\r\n' | False | default LF |
+| `output.escape_formulas` | bool | False | prefix cells starting with = + - @ with '; default false |
+| `output.flatten` | bool | False | flatten nested objects to '<key>.<subkey>' (e.g. 'scope.scope_id'); default false |
 
 ## Output contract
 
@@ -239,4 +329,4 @@ Internal keys mapped by `[output.keys]`: `ad_variant_id`, `scope`, `scope_id`, `
 
 Money keys: `allocation_usd`, `spend_usd`, `estimated_cost_usd`, `available_for_test_usd`, `budget_gap_usd`. Rate keys: `limit`, `secondary_value`.
 
-Values under money_keys, the top-level unallocated cell, and any {value, unit} pair whose internal unit family is money are converted from internal USD to output.money_unit; rate_keys and {value, unit=rate} pairs to output.rate_unit.
+Values under money_keys, the top-level unallocated cell, and any {value, unit} pair whose internal unit family is money are converted from internal USD to output.money_unit; rate_keys and {value, unit=rate} pairs to output.rate_unit. With output.granularity = "allocation", one record per allocation uses roles request_id, ad_variant_id, scope_id, allocation, unallocated and rationale; a request with no allocation gets one record with empty ad and scope and allocation 0. The per-request JSON fields then live only in the trace files, which the evaluator reads.

@@ -70,6 +70,7 @@ Other commands (from `code/`):
 | validate | `agent/validate.py` | Hard checks before writing: budget reconciliation, eligibility, every cap kind (zero = nothing, indivisible = all or nothing, amount = at most, uncapped = budget only), settled and passing secondary, cutoff-visible citations, primary direction, and held budget always paired with a test. Any violation aborts the run (exit 3) and nothing is written. |
 | emit | `agent/emit.py` | The output contract. Maps internal keys, status, operator and unit words, and money and rate units, to the configured output (`[output]`), with rounding to `run.decimals`. `decode_row` is the exact inverse; the evaluator uses it. UTF-8, LF line endings, compact JSON, atomic write. |
 | narrate | `agent/narrate.py` | Optional Groq rewrite of the rationale. Rewrites that change any number are rejected. The cache is keyed by prompt hash and keeps only the entries a run used. |
+| prepare | `agent/prepare.py` | Reshapes raw rows before the contract: shards and parts, header cleanup, hierarchy, aggregates, cell formats, explode, unpivot, revisions. Every row keeps its source file and row for error messages. |
 
 ## How the evaluator reviews decisions
 

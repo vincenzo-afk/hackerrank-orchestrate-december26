@@ -103,3 +103,13 @@ code/
 | A dataset or style | A new TOML. 26 style variants of the kickoff data and 3 synthetic datasets run with config changes only ([GENERALIZATION_V2.md](GENERALIZATION_V2.md)). |
 | A field | Add it to `schema.json` and bind it in config. The startup check, adapters and `docs/SCHEMA.md` follow automatically. |
 | An output style | Remap `[output.keys]`, the words, and the money and rate units. The evaluator decodes through the same contract. |
+
+## 7. v3 additions (variation taxonomy)
+
+See [VARIATION_TAXONOMY.md](VARIATION_TAXONOMY.md) and [FUZZ_REPORT.md](FUZZ_REPORT.md).
+- **Reshaping layer** (`agent/prepare.py`): shards and parts, header cleanup, hierarchy, aggregates, cell formats, explode, unpivot, revisions. Each row keeps its origin (file, data row) so every message points at the physical source.
+- **Exhaustive startup check:** all problems are collected, deduplicated and sorted by file, row and column. Each message names the file, row, column, value and expected format, and gives the config fix. Knock-on problems from an unreadable entity are suppressed.
+- **Constraints** (`[[constraints]]`): `min_spend`, `exclusive`, `requires`, `min_outcomes`, `max_test_budget`, `test_deadline`. Ratio metrics. Comparison significance.
+- **Structured trace:** `trace["decisions"]` holds one record per fund, block, skip, hold, comparison and terms decision, with its evidence and rule. `validate.trace_problems` stops the run on any untraceable decision; the evaluator's `check_trace` checks the same independently.
+- **Output shapes:** csv, json, jsonl and sqlite; per-request or per-allocation rows; funded-only rows; flattened keys.
+- **Determinism tests:** `tests/test_determinism.py` (narration off twice; fresh cache in another working directory). Scale: `tests/test_perf.py` and `run.max_memory_mb`.

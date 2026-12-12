@@ -20,6 +20,16 @@ from typing import Any
 from .base import Rows, SourceError, read_text, register, require_option
 
 
+def _delimiter_hint(header: list[str], declared: str | None) -> str:
+    """Suggest a delimiter when the header looks like it was split with the wrong one (message only)."""
+    text = declared.join(header) if declared else "".join(header)
+    counts = {d: text.count(d) for d in (";", "\t", "|", ",", "\x1f") if d != declared}
+    best = max(counts, key=lambda d: counts[d])
+    if counts[best] and counts[best] >= len(header):
+        return f"; did you mean delimiter {best!r} (it appears {counts[best]} times in the header)?"
+    return ""
+
+
 def _split_fixed(line: str, widths: list[int]) -> list[str]:
     out, pos = [], 0
     for w in widths:
@@ -91,12 +101,14 @@ def read_csv(location: str, table: str | None = None,
     lines = []
     for line, cells in recs[hrows:]:
         if len(cells) > len(header):
-            raise SourceError(f"{name}: line {line}: {len(cells)} cells but the header has {len(header)}")
+            raise SourceError(f"{name}: line {line}: {len(cells)} cells but the header has {len(header)}"
+                              + _delimiter_hint(header, opts.get("delimiter")))
         if len(cells) < len(header) and "widths" not in opts:
             if len(cells) == 1 and len(header) > 1:
                 raise SourceError(f"{name}: line {line}: 1 cell but the header has {len(header)}; "
                                   f"check entities.<entity>.delimiter")
-            raise SourceError(f"{name}: line {line}: {len(cells)} cells but the header has {len(header)}")
+            raise SourceError(f"{name}: line {line}: {len(cells)} cells but the header has {len(header)}"
+                              + _delimiter_hint(header, opts.get("delimiter")))
         r: dict[str, Any] = {}
         for i, (h, v) in enumerate(zip(header, cells), start=1):
             v = v if v != "" else None

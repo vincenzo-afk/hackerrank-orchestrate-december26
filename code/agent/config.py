@@ -156,7 +156,9 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
             if f.name in cols and f.name in absent:
                 errs.append(f"entities.{name}: field '{f.name}' is both bound and listed absent")
             elif f.name not in cols:
-                if f.required:
+                if name == "request" and f.name == "cutoff" and "cutoff_relative" in e:
+                    pass
+                elif f.required:
                     errs.append(f"missing config: entities.{name}.columns.{f.name}")
                 elif f.name not in absent:
                     errs.append(f"missing config: entities.{name}.columns.{f.name} "
@@ -207,6 +209,9 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
         loc = overrides.get(f"{name}.path", e.get("path", ""))
         entities[name] = EntitySource(name, str(e.get("kind", "")), _resolve(data_root, str(loc)),
                                       e.get("table"), cols, absent, units, options)
+    sec = entities.get("secondary")
+    if sec and "numerator" not in sec.columns and "value" not in sec.columns:
+        errs.append("missing config: entities.secondary.columns.numerator (or bind value, a pre-computed rate)")
     for extra in sorted(set(ents_raw) - set(schema.entity_names())):
         errs.append(f"entities.{extra}: not an entity in schema.json")
 
@@ -288,8 +293,7 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
 
     out = raw.get("output", {})
     columns = [(str(c.get("role")), str(c.get("name"))) for c in out.get("columns", [])]
-    if sorted(r for r, _ in columns) != sorted(schema.output_roles()):
-        errs.append(f"output.columns must cover roles {schema.output_roles()} exactly")
+
     keys = {str(k): str(v) for k, v in out.get("keys", {}).items()}
     missing_keys = [k for k in schema.output_keys() if k not in keys]
     if missing_keys:
@@ -376,6 +380,16 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
                        ("newline", ("\n", "\r\n"))):
         if output_opts[k] not in allowed:
             errs.append(f"output.{k}: {output_opts[k]!r} is not one of {list(allowed)}")
+    roles_needed = list(schema.load_schema()["output"]["allocation_roles"] if output_opts["granularity"] == "allocation"
+                        else schema.output_roles())
+    if output_opts["rationale"] == "omit":
+        roles_needed.remove("rationale")
+    have = [r for r, _ in columns]
+    if output_opts["rationale"] == "optional" and "rationale" not in have:
+        roles_needed.remove("rationale")
+    if sorted(have) != sorted(roles_needed):
+        errs.append(f"output.columns must cover roles {roles_needed} exactly (granularity "
+                    f"{output_opts['granularity']}, rationale {output_opts['rationale']})")
     if any(k == "ratio" for k in metrics.values()) and "ratio" not in dict(out_raw.get("unit_words", {})):
         errs.append("missing config: output.unit_words.ratio (a ratio metric is configured)")
 

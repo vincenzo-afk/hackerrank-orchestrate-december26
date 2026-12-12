@@ -24,9 +24,9 @@ from typing import Any, Callable
 
 from agent.cli import run_agent
 from agent.config import load_config
-from agent.emit import decode_row
+from agent.emit import Codec, decode_cells, decode_row, plan_to_cells, read_records, request_records
 from agent.ingest import read_source
-from agent.metrics import PRIMARY_UNIT
+from agent.metrics import primary_unit
 from tools import tomlw
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +44,9 @@ class Dataset:
     briefs_dir: Path
     reverse: dict[str, str] = field(default_factory=dict)  # new token -> original token, for output comparison
     csv_style: dict[str, Any] = field(default_factory=lambda: {"quoting": csv.QUOTE_MINIMAL, "lineterminator": "\n"})
+    post: list[Callable[[Path, dict[str, Any], "Dataset"], None]] = field(default_factory=list)  # file rewriters
+    ignore: set[str] = field(default_factory=set)  # output roles not compared (e.g. rationale when omitted)
+    only_funded: bool = False                      # output lists funded requests only
 
 
 def load_base(limit: int | None = None) -> Dataset:
@@ -102,6 +105,8 @@ def write(ds: Dataset, out: Path) -> Path:
             pq.write_table(pa.Table.from_pylist(rows), path)
         else:
             raise ValueError(kind)
+    for hook in ds.post:
+        hook(out, cfg, ds)
     p = out / "config.toml"
     p.write_text(tomlw.dumps(cfg), encoding="utf-8")
     return p
@@ -371,24 +376,50 @@ def _norm(x: Any, rx: re.Pattern[str] | None, reverse: dict[str, str]) -> Any:
     return x
 
 
-def common_form(cfg_path: Path, reverse: dict[str, str] | None = None) -> dict[str, dict[str, Any]]:
-    """Run the agent on a config and return {request_id: decoded internal plan} with renames undone."""
+def common_form(cfg_path: Path, reverse: dict[str, str] | None = None,
+                ignore: set[str] | None = None) -> dict[str, dict[str, Any]]:
+    """Run the agent on a config and return {request_id: decoded internal plan} with renames undone.
+
+    The output is read back through the configured output format; with allocation granularity
+    the per-request JSON fields come from the trace files (as the evaluator reads them).
+    """
     cfg = load_config(cfg_path)
-    _, store, _, text = run_agent(cfg, narration=False)
+    plans, store, usage, text = run_agent(cfg, narration=False)
+    data = text if isinstance(text, bytes) else text.encode(cfg.output_opts["encoding"])
+    _, recs = read_records(data, cfg)
     reverse = reverse or {}
     rx = (re.compile(r"(?<![\w.-])(" + "|".join(re.escape(k) for k in sorted(reverse, key=len, reverse=True))
                      + r")(?![\w-])") if reverse else None)
+    by_plan = {p.request_id: p for p in plans}
     out: dict[str, dict[str, Any]] = {}
-    for row in csv.DictReader(text.splitlines()):
-        rid = row[dict(cfg.output_columns)["request_id"]]
-        kind = store.requests[rid].objective_kind
-        out[rid] = _norm(decode_row(row, cfg, PRIMARY_UNIT[kind]), rx, reverse)
+    names = dict(cfg.output_columns)
+    for row in request_records(recs, cfg):
+        alloc_mode = cfg.output_opts["granularity"] == "allocation"
+        rid = row["request_id"] if alloc_mode else row[names["request_id"]]
+        req = store.requests[rid]
+        unit = primary_unit(req.objective_kind, cfg.metric_specs.get(req.objective))
+        if alloc_mode:
+            dec = decode_cells(plan_to_cells(by_plan[rid], cfg), cfg, unit)
+            codec = Codec(cfg.output, cfg.decimals)
+            dec["allocations"] = codec.decode(row["allocations"], unit)
+            dec["unallocated"] = float(row["unallocated"] if not isinstance(row["unallocated"], str)
+                                       else json.loads(row["unallocated"])) * codec.money_f
+        else:
+            dec = decode_row(row, cfg, unit)
+        for k in ignore or ():
+            dec.pop(k, None)
+        out[rid] = _norm(dec, rx, reverse)
     return out
 
 
-def differences(base: dict[str, dict[str, Any]], other: dict[str, dict[str, Any]]) -> list[str]:
+def differences(base: dict[str, dict[str, Any]], other: dict[str, dict[str, Any]],
+                ignore: set[str] | None = None, only_funded: bool = False) -> list[str]:
     """Field-by-field differences between two common forms."""
     diffs = []
+    if only_funded:
+        base = {k: v for k, v in base.items() if v["allocations"]}
+    if ignore:
+        base = {k: {f: x for f, x in v.items() if f not in ignore} for k, v in base.items()}
     if set(base) != set(other):
         diffs.append(f"request sets differ: {sorted(set(base) ^ set(other))[:5]}")
     for rid in base:
@@ -400,8 +431,25 @@ def differences(base: dict[str, dict[str, Any]], other: dict[str, dict[str, Any]
     return diffs
 
 
-def run_variant(name: str, base_ds: Dataset, out_dir: Path) -> tuple[Path, dict[str, str]]:
-    """Apply one variant to a copy of the base dataset, write it, return (config path, reverse map)."""
+def run_variant(name: str, base_ds: Dataset, out_dir: Path) -> tuple[Path, Dataset]:
+    """Apply one variant to a copy of the base dataset, write it, return (config path, variant dataset)."""
     ds = Dataset(copy.deepcopy(base_ds.rows), copy.deepcopy(base_ds.cfg), base_ds.briefs_dir)
     VARIANTS[name][1](ds)
-    return write(ds, out_dir / name), ds.reverse
+    return write(ds, out_dir / name), ds
+
+
+# ------------------------------------------------------------------ the taxonomy variants (tools/variants_more.py)
+TAXONOMY_ID: dict[str, str] = {
+    "lowercased_columns": "1.1", "upper_snake_columns": "1.4", "camel_case_columns": "1.5",
+    "semicolon_delimiter": "14.4", "quote_all_csv": "14.5", "tab_single_quote": "14.4", "crlf_line_endings": "14.3",
+    "reordered_columns": "1.12", "extra_columns": "1.13", "missing_optional_columns": "1.14", "money_in_cents": "4.1",
+    "limit_in_basis_points": "4.3", "fraction_and_formatted_money": "4.2", "yes_no_booleans": "5.1",
+    "eligible_words": "5.1", "status_words": "5.3", "operator_words": "5.8", "cap_wording": "2.x caps",
+    "renamed_metrics": "6.1", "renamed_ids_and_events": "7.2", "dmy_dates": "4.6", "utc_offset_datetimes": "9.6",
+    "json_format": "3.4", "sqlite_format": "3.4", "parquet_format": "3.4", "ndjson_format": "3.4",
+}
+from tools.variants_more import MORE, NEGATIVES  # noqa: E402
+
+for _name, (_tid, _desc, _fn) in MORE.items():
+    VARIANTS[_name] = (_desc, _fn)
+    TAXONOMY_ID[_name] = _tid

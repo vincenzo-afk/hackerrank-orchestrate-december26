@@ -10,7 +10,7 @@ from typing import Sequence
 from .config import Config, ConfigError, load_config
 from .context import RunContext
 from .contract import ContractError, build_store
-from .emit import OutputContractError, render_csv, write_atomic, write_traces
+from .emit import OutputContractError, render, write_atomic, write_bytes, write_traces
 from .ingest import SourceError
 from .logtxt import append_entry, format_turn, now_iso
 from .model import Store
@@ -33,34 +33,60 @@ def make_narrator(cfg: Config, enabled: bool) -> tuple[object, Usage]:
     if not enabled or cfg.narration["provider"] == "template":
         return TemplateNarrator(), Usage()
     n = GroqNarrator(str(cfg.narration["model"]), cfg.cache_dir / "groq_narration.json",
-                     params=dict(cfg.narration.get("params", {})))
+                     params=dict(cfg.narration.get("params", {})), max_calls=cfg.narration.get("max_calls"))
     return n, n.usage
+
+
+class MemoryLimitError(RuntimeError):
+    """The loaded evidence is estimated to exceed run.max_memory_mb."""
+
+
+def check_memory(cfg: Config, store: Store) -> None:
+    """Stop with a clear message if the in-memory evidence store exceeds the declared limit (0 = no limit)."""
+    limit = float(cfg.run_opts.get("max_memory_mb", 0))
+    if not limit:
+        return
+    n = (len(store.requests) + len(store.ads) + len(store.scopes) + len(store.deliveries) + len(store.outcomes)
+         + len(store.secondaries) + len(store.limits) + len(store.arms) + len(store.segments))
+    est_mb = n * 600 / 1e6 + sum(len(r.question) for r in store.requests.values()) / 1e6
+    if est_mb > limit:
+        raise MemoryLimitError(f"evidence tables need ~{est_mb:,.0f} MB ({n:,} records), above run.max_memory_mb = "
+                               f"{limit:g}; raise the limit or split the request file")
 
 
 def run_agent(cfg: Config, narration: bool | None = None, narrator: object | None = None
               ) -> tuple[list[Plan], Store, Usage, str]:
-    """Run the full pipeline; return (plans, store, usage, csv text). Raises on any violation.
+    """Run the full pipeline; return (plans, store, usage, rendered output). Raises on any violation.
+
+    The rendered output is ``str`` for text formats (csv, json, jsonl) and ``bytes`` for sqlite.
 
     Plans are produced in request source order. ``narrator`` overrides the
     configured one (used by tests).
     """
     store = build_store(cfg)
+    check_memory(cfg, store)
     ctx = RunContext.from_config(cfg)
     usage = Usage()
     if narrator is None:
         narrator, usage = make_narrator(cfg, narration_on(cfg, narration))
-    plans = [plan_request(evidence_for(store, store.requests[rid]), ctx, narrator)  # type: ignore[arg-type]
-             for rid in store.request_ids()]
+    every = int(cfg.run_opts.get("progress_every", 0))
+    ids = store.request_ids()
+    plans = []
+    for i, rid in enumerate(ids, start=1):
+        plans.append(plan_request(evidence_for(store, store.requests[rid]), ctx, narrator))  # type: ignore[arg-type]
+        if every and (i % every == 0 or i == len(ids)):
+            print(f"planned {i}/{len(ids)} requests", file=sys.stderr, flush=True)
     enforce(plans, store, ctx, cfg.header)
-    text = render_csv(plans, cfg)
+    data = render(plans, cfg)
+    text: str | bytes = data if cfg.output_opts["format"] == "sqlite" else data.decode(cfg.output_opts["encoding"])
     if isinstance(narrator, GroqNarrator):
         narrator.save()
     return plans, store, usage, text
 
 
-def write_outputs(cfg: Config, plans: list[Plan], usage: Usage, text: str) -> None:
-    """Write CSV, traces and the usage record."""
-    write_atomic(cfg.output_path, text)
+def write_outputs(cfg: Config, plans: list[Plan], usage: Usage, text: str | bytes) -> None:
+    """Write the output file, traces and the usage record."""
+    write_bytes(cfg.output_path, text if isinstance(text, bytes) else text.encode(cfg.output_opts["encoding"]))
     write_traces(plans, cfg.traces_dir, cfg)
     usage_d = usage.to_dict() | {"requests": len(plans), "seed": SEED}
     write_atomic(cfg.evaluation_dir / "run_usage.json", json.dumps(usage_d, indent=1, sort_keys=True) + "\n")
@@ -70,7 +96,8 @@ def overrides_from(args: argparse.Namespace) -> dict[str, str]:
     """Config overrides from CLI flags."""
     pairs = {"request.path": getattr(args, "requests", None), "run.output_path": getattr(args, "output", None),
              "run.traces_dir": getattr(args, "traces_dir", None),
-             "run.evaluation_dir": getattr(args, "evaluation_dir", None)}
+             "run.evaluation_dir": getattr(args, "evaluation_dir", None),
+             "run.cache_dir": getattr(args, "cache_dir", None)}
     return {k: v for k, v in pairs.items() if v}
 
 
@@ -83,6 +110,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--output", help="override the output CSV path")
     ap.add_argument("--traces-dir", help="override the traces directory")
     ap.add_argument("--evaluation-dir", help="override the evaluation directory")
+    ap.add_argument("--cache-dir", help="override the narration cache directory")
     ap.add_argument("--narration", choices=["on", "off"], help="override config narration.enabled")
     ap.add_argument("--no-log", action="store_true", help="do not append a run entry to log.txt")
     a = ap.parse_args(argv)
@@ -96,7 +124,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         plans, store, usage, text = run_agent(cfg, narration)
         write_outputs(cfg, plans, usage, text)
-    except (ConfigError, SourceError, ContractError, OutputContractError) as exc:
+    except (ConfigError, SourceError, ContractError, OutputContractError, MemoryLimitError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
     except PlanViolation as exc:

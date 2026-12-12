@@ -9,7 +9,7 @@ from typing import Any, Protocol
 
 from .compare import analyze_comparisons, find_segment_idea, propose_test
 from .context import RunContext
-from .metrics import PRIMARY_UNIT, Pooled, fmt_primary, meets_limit, pool, primary_value
+from .metrics import Pooled, primary_unit, fmt_primary, meets_limit, pool, primary_value
 from .model import Ad, Scope, by_order
 from .question import Terms, extract_terms
 from .retrieve import Evidence, active_limits, visible_limit_texts
@@ -219,14 +219,14 @@ def allocate_explained(cands: list[Candidate], budget: float, step: float = 1.0,
         banned |= newly
 
 
-def metric_entry(c: Candidate, ev: Evidence) -> dict[str, Any]:
+def metric_entry(c: Candidate, ev: Evidence, spec: dict | None = None) -> dict[str, Any]:
     """decision_metrics entry for one candidate, in internal keys, words and units."""
     req = ev.request
     return {
         "ad_variant_id": c.ad.id, "scope": {"scope_id": c.scope.id},
         "primary": {"name": req.objective,
                     "value": None if c.primary is None else round(c.primary, 2),
-                    "unit": PRIMARY_UNIT[req.objective_kind], "status": c.pooled.outcome_status},
+                    "unit": primary_unit(req.objective_kind, spec), "status": c.pooled.outcome_status},
         "secondary": {"name": req.secondary_metric,
                       "value": None if c.rate is None else round(c.rate, 2),
                       "unit": "rate", "status": c.pooled.sec_status,
@@ -285,7 +285,7 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
     funded_keys = {(c.scope.id, c.ad.id) for c, _ in picks}
     ordered = sorted(cands, key=lambda c: ((c.scope.id, c.ad.id) not in funded_keys,
                                            not c.scope.eligible, c.scope.order, c.ad.order))
-    metrics = [metric_entry(c, ev) for c in ordered]
+    metrics = [metric_entry(c, ev, ctx.metric_spec(req.objective)) for c in ordered]
 
     refs: list[dict[str, str]] = [{"source_id": req.id, "detail": (
         f"Budget ${req.budget:g}; objective {req.objective}; {req.secondary_metric} {ctx.op(req.secondary_op)} "
@@ -336,7 +336,7 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
         label = picks[0][0].scope.label() if picks else (ev.scopes[0].label() if ev.scopes else "current audience")
         caps = [float(c["amount"]) for c in ctx.constraints_for(req.id, "max_test_budget")]
         proposal = propose_test(ev, terms, base, alt, allocated, idea, label, min(caps) if caps else None,
-                                bool(ctx.constraints_for(req.id, "test_deadline")))
+                                bool(ctx.constraints_for(req.id, "test_deadline")), ctx.metric_spec(req.objective))
         comps.append(proposal)
         for key in ("per_arm_cost", "setup_fee", "test_start", "per_arm_needed"):
             sid = terms.sources.get(key)
@@ -346,7 +346,7 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
     # rationale draft (facts only)
     bits = []
     for c, a in picks:
-        bits.append(f"Fund {c.ad.id} in {c.scope.label()} with ${a} ({fmt_primary(req.objective_kind, c.primary)}, "
+        bits.append(f"Fund {c.ad.id} in {c.scope.label()} with ${a} ({fmt_primary(req.objective_kind, c.primary, ctx.metric_spec(req.objective))}, "
                     f"{req.secondary_metric} {c.rate:.2f}% vs {ctx.op(req.secondary_op)} {req.secondary_limit:g}%).")
     skipped = [c for c in cands if not c.fundable and c.scope.eligible][:3]
     for c in skipped:
@@ -383,6 +383,13 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
             decisions.append(base | {"decision": "skip", "rank_position": rank_pos[id(c)],
                                      "why": skip_notes.get(key, "budget exhausted by better-ranked candidates"),
                                      "rule": "fundable but no room after better-ranked candidates and constraints"})
+    term_keys = {"per_arm_cost": terms.per_arm_cost, "setup_fee": terms.setup_fee,
+                 "per_arm_needed": terms.per_arm_needed, "per_arm_per_day": terms.per_arm_per_day,
+                 "test_start": terms.test_start, "result_deadline": terms.result_deadline}
+    decisions.append({"decision": "terms", "evidence": list(dict.fromkeys(terms.sources.values())) or [req.id],
+                      "found": {k: str(v) for k, v in term_keys.items() if v is not None},
+                      "no_pattern_matched": [k for k, v in term_keys.items() if v is None],
+                      "rule": "free-text terms come only from [patterns]; an unmatched term omits its feasibility field"})
     if unallocated > 0:
         decisions.append({"decision": "hold", "amount": unallocated,
                           "why": "no fundable candidate" if not picks else "caps, constraints or step leave no room",
@@ -409,4 +416,4 @@ def plan_request(ev: Evidence, ctx: RunContext, narrator: Narrator | None = None
         ],
     }
     return Plan(req.id, allocations, unallocated, metrics, creatives, comps, _dedupe(refs), rationale, trace,
-                PRIMARY_UNIT[req.objective_kind])
+                primary_unit(req.objective_kind, ctx.metric_spec(req.objective)))

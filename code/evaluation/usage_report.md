@@ -4,11 +4,11 @@ Run: the final full-dataset run that produced the submitted `output.csv` (500 re
 
 | Provider | Model | Model calls | Cache hits | Input tokens | Output tokens | Total tokens | Est. cost (USD) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| groq | openai/gpt-oss-120b | 22 | 478 | 4125 | 2242 | 6367 | 0.0020 |
-| **Total** | | **22** | 478 | **4125** | **2242** | **6367** | **0.0020** |
+| groq | openai/gpt-oss-120b | 0 | 500 | 0 | 0 | 0 | 0.0000 |
+| **Total** | | **0** | 500 | **0** | **0** | **0** | **0.0000** |
 
-- Average tokens per request: **12.7** (input 8.2, output 4.5)
-- Estimated cost per request: **$0.000004**
+- Average tokens per request: **0.0** (input 0.0, output 0.0)
+- Estimated cost per request: **$0.000000**
 - Pricing assumption: $0.15/M input tokens, $0.6/M output tokens (configured estimate; check the provider's current price list).
 - Narrator rewrites rejected for changing a number: 0; failed calls that fell back to the factual draft: 0; rate-limit retries: 0.
 
@@ -19,4 +19,4 @@ Scope of model use: the model only rewrites the `rationale` prose. Allocations, 
 | Run | Provider | Model | Model calls | Input tokens | Output tokens | Est. cost (USD) |
 | --- | --- | --- | --- | --- | --- | --- |
 | v1 full Groq run (commit 3aca271); its cached responses are reused for every unchanged rationale prompt | groq | openai/gpt-oss-120b | 500 | 96009 | 52415 | 0.0459 |
-| **Cumulative model use behind the submitted rationales** | | | **522** | **100134** | **54657** | **0.0478** |
+| **Cumulative model use behind the submitted rationales** | | | **500** | **96009** | **52415** | **0.0459** |

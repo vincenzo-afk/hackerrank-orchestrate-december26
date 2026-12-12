@@ -1,4 +1,4 @@
-"""Run every style variant and write docs/GENERALIZATION_V2.md.
+"""Run every taxonomy variant (same-meaning and actionable-stop) and write docs/FUZZ_REPORT.md.
 
 ``python -m tools.fuzz_report [--limit N]``
 """
@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tools.variants import VARIANTS, common_form, differences, load_base, run_variant, write  # noqa: E402
 
-DOC = Path(__file__).resolve().parents[2] / "docs" / "GENERALIZATION_V2.md"
+DOC = Path(__file__).resolve().parents[2] / "docs" / "FUZZ_REPORT.md"
 FIXES = [
     ("money_in_cents", "Amounts written in ad-limit reason prose (\"$71 total\") were converted with the cap "
      "column's unit, so a cents dataset turned a $71 indivisible booking into 71 cents.",
@@ -24,57 +24,84 @@ FIXES = [
      "IDs are word characters; opaque IDs such as `cr-1a2b…` were not recognised and net value went undefined.",
      "Patterns now write `{ad_id}`, which the code expands to an alternation of the request's known ad IDs "
      "(`agent/question.py::expand_id_placeholder`), so no ID shape is assumed."),
+    ("neg_wrong_delimiter", "A file split with the wrong delimiter stopped with a correct but unhelpful "
+     "'cell count' error.", "The CSV adapter now names the likely delimiter and how often it appears in the header."),
+    ("neg_view_without_order_by", "One unreadable source produced thousands of knock-on 'does not exist' "
+     "problems that buried the real cause.", "References into an entity that failed to load are no longer "
+     "reported; the root cause is listed alone (`agent/contract.py`, `Problems.unreadable`)."),
+    ("unpivot_secondary", "Unpivoted groups were refused when a nullable cell inside a group was empty.",
+     "A group is absent only when all its cells are empty; `unpivot.required` names the columns a present group "
+     "must have."),
+    ("output_flattened", "Flattened keys joined with '_' were ambiguous ('secondary_value' is also a real key), "
+     "so decoding the output was lossy.", "Flattened keys are joined with '.', which no output key contains."),
+    ("utf16 / cp1252 / utf8_bom", "(test harness) the variant encoded the file twice.", "Re-encoding moved to a "
+     "post-write hook."),
 ]
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run all variants, compare field by field, and write the report."""
+    """Run every variant (both outcomes), and write the report."""
+    import copy
+
+    from agent.config import ConfigError, load_config
+    from agent.contract import ContractError, build_store
+    from agent.ingest import SourceError
+    from tools.variants import NEGATIVES, TAXONOMY_ID, Dataset
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
     a = ap.parse_args(argv)
     base = load_base(a.limit)
-    rows, failed = [], 0
+    rows, neg_rows, failed = [], [], 0
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
         expected = common_form(write(base, out / "_base"))
         for name, (desc, _) in VARIANTS.items():
             t = time.time()
-            cfg_path, reverse = run_variant(name, base, out)
-            diffs = differences(expected, common_form(cfg_path, reverse))
+            cfg_path, vds = run_variant(name, base, out)
+            diffs = differences(expected, common_form(cfg_path, vds.reverse, vds.ignore), vds.ignore, vds.only_funded)
             failed += bool(diffs)
-            rows.append(f"| `{name}` | {desc} | {len(expected)} | {'identical' if not diffs else f'{len(diffs)} differences'} "
-                        f"| {time.time() - t:.1f}s |")
+            note = " (compared without: " + ", ".join(sorted(vds.ignore)) + ")" if vds.ignore else ""
+            note += " (funded requests only)" if vds.only_funded else ""
+            rows.append(f"| {TAXONOMY_ID.get(name, '')} | `{name}` | {desc}{note} | "
+                        f"{'identical' if not diffs else f'**{len(diffs)} differences**'} | {time.time() - t:.1f}s |")
+        for name, (tid, desc, mutate, expect) in NEGATIVES.items():
+            d = Dataset(copy.deepcopy(base.rows), copy.deepcopy(base.cfg), base.briefs_dir)
+            mutate(d)
+            try:
+                build_store(load_config(write(d, out / name)))
+                msg, ok = "(no error: the run would have continued)", False
+            except (ConfigError, ContractError, SourceError) as exc:
+                lines = [ln.strip(" -") for ln in str(exc).splitlines()[1:]] or [str(exc)]
+                msg = next((ln for ln in lines if expect in ln), lines[0])
+                ok = expect in str(exc)
+            failed += not ok
+            msg = msg.replace("|", "\\|").replace(str(out), "<tmp>")[:300]
+            neg_rows.append(f"| {tid} | `{name}` | {desc} | {'stops' if ok else '**did not stop as expected**'} | {msg} |")
+    total = len(VARIANTS) + len(NEGATIVES)
     lines = [
-        "# Generalization v2: style fuzzing", "",
-        "Generated by `python -m tools.fuzz_report`; enforced by `tests/fuzz/test_variants.py`.", "",
-        "Each variant rewrites the December kickoff dataset in a different surface style and changes **only the "
-        "config**. The agent's output for every request is decoded through that variant's own output contract, "
-        "renamed tokens (IDs, events, metric names) are mapped back, and every field of every request (allocations, "
-        "unallocated budget, decision metrics, creative recommendations, comparisons, evidence references and the "
-        "template rationale) is compared with the original run. Narration is off for the comparison; a separate "
-        "test proves narration never changes a decision field.", "",
-        f"**Result: {len(VARIANTS) - failed} of {len(VARIANTS)} variants produce output identical to the original.**", "",
-        "| Variant | What changes | Requests | Result | Time |", "| --- | --- | --- | --- | --- |", *rows, "",
-        "## Hidden assumptions the variants exposed (fixed in code, not in the variant)", "",
+        "# Fuzz report: the variation taxonomy, variant by variant", "",
+        "Generated by `python -m tools.fuzz_report`; enforced by `tests/fuzz/test_variants.py`. Taxonomy IDs refer "
+        "to `docs/VARIATION_TAXONOMY.md`.", "",
+        "Every variant has exactly one allowed outcome. **Same meaning**: the dataset is rewritten and only the "
+        "config changes; every field of every request's output, decoded through the variant's own output contract "
+        "with renamed tokens mapped back, equals the original run. **Actionable stop**: config load or the startup "
+        "check stops before any request is planned, naming file, row, column, value, the expected format and the "
+        "fix. Silent wrong output is the failure this suite defends against.", "",
+        f"**Result: {total - failed} of {total} variants behave as required** "
+        f"({len(VARIANTS)} same-meaning, {len(NEGATIVES)} actionable-stop; "
+        f"{len(expected)} requests per run).", "",
+        "## Same meaning", "", "| Taxonomy | Variant | What changes | Result | Time |",
+        "| --- | --- | --- | --- | --- |", *rows, "",
+        "## Actionable stop (the message actually produced)", "",
+        "| Taxonomy | Variant | What is wrong | Result | Message |", "| --- | --- | --- | --- | --- |", *neg_rows, "",
+        "## Hidden assumptions earlier variants exposed (fixed in code)", "",
         "| Variant | Assumption found | Fix |", "| --- | --- | --- |",
         *[f"| `{v}` | {a_} | {f} |" for v, a_, f in FIXES], "",
-        "## Negative variants (must stop, listing every problem at once)", "",
-        "- An operator word, a boolean word and a metric name that the config does not declare produce one "
-        "`ContractError` that names each: `unmapped operators word 'roughly'`, `unmapped boolean word 'maybe'`, "
-        "`unclassified metric: brand_new_rate — add it to config under metrics`.",
-        "- An unparseable budget, cap and date produce one error naming the row, column and value of each "
-        "(`request row 3 column 'budget_usd' (field budget): not a number`, `unrecognized cap format`, "
-        "`unparseable date`).", "",
-        "## Not covered by design", "",
-        "- **Reordering rows** changes source order, which is the only tie-break between candidates with an "
-        "identical rank score; such ties may then resolve differently. That is intended: IDs carry no meaning, "
-        "so source order is the declared, deterministic tie-break.",
-        "- **Free-text phrasing** (question and limit wording) is matched only by the regexes in `[patterns]`; new "
-        "phrasings need new patterns. The agent does not interpret natural language.", "",
     ]
     DOC.write_text("\n".join(lines), encoding="utf-8", newline="\n")
-    print(f"wrote {DOC}: {len(VARIANTS) - failed}/{len(VARIANTS)} identical")
-    return 1 if failed else 0
+    print(f"{total - failed}/{total} behave as required; wrote {DOC}")
+    return 0 if not failed else 1
 
 
 if __name__ == "__main__":

@@ -13,6 +13,23 @@ PRIMARY_UNIT = {MetricKind.COST: "money", MetricKind.COUNT: "count", MetricKind.
                 MetricKind.RATIO: "ratio"}
 
 
+def effective_kind(kind: MetricKind, spec: dict | None = None) -> MetricKind:
+    """A ratio declared as 'spend / outcomes' (lower is better) is cost per outcome by definition."""
+    s = spec or {}
+    if kind is MetricKind.RATIO and s.get("num") == "spend" and s.get("den") == "outcomes" \
+            and s.get("direction") == "lower":
+        return MetricKind.COST
+    return kind
+
+
+def primary_unit(kind: MetricKind, spec: dict | None = None) -> str:
+    """Unit family of a primary value: money/count by kind; ratios are money per outcome or a plain ratio."""
+    s = spec or {}
+    if kind is MetricKind.RATIO:
+        return "money" if s.get("num") in ("spend", "value") and s.get("den") == "outcomes" else "ratio"
+    return PRIMARY_UNIT[kind]
+
+
 def lower_is_better(kind: MetricKind, spec: dict | None = None) -> bool:
     """Direction of a primary metric: cost and 'lower' ratios are minimized."""
     return kind is MetricKind.COST or (kind is MetricKind.RATIO and (spec or {}).get("direction") == "lower")
@@ -118,8 +135,9 @@ def primary_value(kind: MetricKind, p: Pooled, unit_value: float | None,
     raise ValueError(f"metric kind {kind} cannot be a primary objective")
 
 
-def fmt_primary(kind: MetricKind, value: float | None) -> str:
+def fmt_primary(kind: MetricKind, value: float | None, spec: dict | None = None) -> str:
     """Short human text for a primary value (narration only)."""
+    kind = effective_kind(kind, spec)
     if value is None:
         return "no settled primary value"
     if kind is MetricKind.COST:

@@ -12,8 +12,9 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from agent.config import Config
-from agent.emit import decode_row
-from agent.metrics import PRIMARY_UNIT
+from agent import schema
+from agent.emit import Codec, decode_cells, decode_row
+from agent.metrics import effective_kind, primary_unit
 from agent.model import Request, Store
 from agent.vocab import Cap, CapKind, MetricKind, Op
 
@@ -52,7 +53,8 @@ def recompute(store: Store, req: Request, scope_id: str, ad_id: str, exclude: li
     out_ids, sec_ids = set(), set()
     for d in dels:
         os_ = [o for o in store.outcomes_by_delivery.get(d.id, []) if o.event == req.success_event
-               and o.is_outcome and not any(re.search(p, o.definition or "") for p in exclude)]
+               and o.is_outcome and o.status != "excluded"
+               and not any(re.search(p, o.definition or "") for p in exclude)]
         o = latest(os_, req.cutoff)
         if o is None or o.count is None or (o.settles_on is not None and o.settles_on > req.cutoff) \
                 or o.status not in (None, "confirmed"):
@@ -60,7 +62,8 @@ def recompute(store: Store, req: Request, scope_id: str, ad_id: str, exclude: li
         else:
             outs += o.count
             out_ids.add(o.id)
-        ss = [s for s in store.secondaries_by_delivery.get(d.id, []) if s.metric == req.secondary_metric]
+        ss = [s for s in store.secondaries_by_delivery.get(d.id, []) if s.metric == req.secondary_metric
+              and s.status != "excluded"]
         s = latest(ss, req.cutoff)
         if s is None or s.numerator is None or not s.denominator \
                 or (s.settles_on is not None and s.settles_on > req.cutoff) or s.status not in (None, "confirmed"):
@@ -92,10 +95,18 @@ def cap_breach(cap: Cap, amount: float) -> str | None:
     return None
 
 
-def primary(req: Request, m: dict[str, Any], unit_value: float | None) -> float | None:
+def primary(req: Request, m: dict[str, Any], unit_value: float | None, spec: dict | None = None) -> float | None:
     """Rank score (higher is better) for a recomputed candidate."""
     if m["outcomes"] is None or not m["spend"]:
         return None
+    if req.objective_kind is MetricKind.RATIO:
+        spec = spec or {}
+        src = {"spend": m["spend"], "outcomes": float(m["outcomes"]),
+               "value": None if unit_value is None else m["outcomes"] * (unit_value - (req.incentive_cost or 0))}
+        a, b = src.get(spec.get("num", "")), src.get(spec.get("den", ""))
+        if a is None or not b:
+            return None
+        return -a / b if spec.get("direction") == "lower" else a / b
     if req.objective_kind is MetricKind.COST:
         return -m["spend"] / m["outcomes"] if m["outcomes"] else None
     if req.objective_kind is MetricKind.COUNT:
@@ -120,18 +131,22 @@ def check_case(row: dict[str, str], cfg: Config, store: Store, trace: dict[str, 
     """Run every check for one output row (decoded from the configured output form)."""
     roles = dict(cfg.output_columns)
     patterns = cfg.patterns
-    rid = row[roles["request_id"]]
+    rid = row["request_id"] if cfg.output_opts["granularity"] == "allocation" else row[roles["request_id"]]
     res = CaseResult(rid)
     req = store.requests.get(rid)
     if req is None:
         res.decision.append("case_id not in request file")
         return res
     data: dict[str, Any] = {}
+    spec = cfg.metric_specs.get(req.objective, {})
     try:
-        decoded = decode_row(row, cfg, PRIMARY_UNIT[req.objective_kind])
-    except (ValueError, KeyError) as exc:
+        if cfg.output_opts["granularity"] == "allocation":
+            decoded = decode_allocation_record(row, cfg, req, trace)
+        else:
+            decoded = decode_row(row, cfg, primary_unit(req.objective_kind, cfg.metric_specs.get(req.objective)))
+    except (ValueError, KeyError, TypeError) as exc:
         res.reasoning.append(f"row does not decode under the output contract ({exc})")
-        decoded = {c: [] for c in JSON_COLS} | {"unallocated": float("nan")}
+        decoded = {c: [] for c in JSON_COLS} | {"unallocated": float("nan"), "rationale": ""}
     for c in JSON_COLS:
         v = decoded[c]
         if not isinstance(v, list) or not all(isinstance(o, dict) for o in v):
@@ -217,15 +232,15 @@ def check_case(row: dict[str, str], cfg: Config, store: Store, trace: dict[str, 
         room = store.scopes[sid].cap.room() - per_scope[sid]
         if min(room, unalloc) < 1:
             continue
-        worst = min((primary(req, m, req.outcome_value) for (s, _), m in funded.items() if s == sid
-                     and primary(req, m, req.outcome_value) is not None), default=None)
-        if worst is None or req.objective_kind is MetricKind.VALUE:
+        worst = min((primary(req, m, req.outcome_value, spec) for (s, _), m in funded.items() if s == sid
+                     and primary(req, m, req.outcome_value, spec) is not None), default=None)
+        if worst is None or req.objective_kind is MetricKind.VALUE or cfg.constraints:
             continue
         for ad_id in dict.fromkeys(d.ad for d in store.deliveries_by_scope.get(sid, [])):
             if (sid, ad_id) in funded or not store.ads[ad_id].is_client:
                 continue
             m = recompute(store, req, sid, ad_id, exclude)
-            sc = primary(req, m, req.outcome_value)
+            sc = primary(req, m, req.outcome_value, spec)
             capped = any(x.ad == ad_id and x.reported_on <= req.cutoff for x in store.limits_by_scope.get(sid, []))
             if sc is not None and sc > worst + 1e-9 and passes(m["rate"], req.secondary_op,
                                                                  req.secondary_limit) and not capped:
@@ -245,7 +260,7 @@ def check_case(row: dict[str, str], cfg: Config, store: Store, trace: dict[str, 
         sv = (dm.get("secondary") or {}).get("value")
         if m["rate"] is not None and sv is not None and abs(float(sv) - m["rate"]) > TOL:
             res.reasoning.append(f"{key[1]}@{key[0]}: reported secondary {sv} != {m['rate']:.2f}")
-        if req.objective_kind is MetricKind.COST and m["outcomes"]:
+        if effective_kind(req.objective_kind, spec) is MetricKind.COST and m["outcomes"]:
             pv = (dm.get("primary") or {}).get("value")
             if pv is not None and abs(float(pv) - m["spend"] / m["outcomes"]) > TOL:
                 res.reasoning.append(f"{key[1]}@{key[0]}: reported cost {pv} != {m['spend'] / m['outcomes']:.2f}")
@@ -278,6 +293,9 @@ def check_case(row: dict[str, str], cfg: Config, store: Store, trace: dict[str, 
                 res.reasoning.append("proposed test's decision rule does not state the secondary limit")
             if "estimated_cost_usd" in c:
                 avail = round(req.budget - total, 2)
+                test_caps = [constraint_usd(x) for x in constraints_for(cfg, rid, "max_test_budget")]
+                if test_caps:
+                    avail = round(min(avail, min(test_caps)), 2)
                 if abs(float(c.get("available_for_test_usd", -1)) - avail) > TOL:
                     res.reasoning.append(f"available_for_test_usd {c.get('available_for_test_usd')} != {avail}")
                 if bool(c.get("fits_budget")) != (float(c["estimated_cost_usd"]) <= avail + TOL):
@@ -294,8 +312,99 @@ def check_case(row: dict[str, str], cfg: Config, store: Store, trace: dict[str, 
         res.decision.append("budget held without a proposed test")
     if not data["evidence_refs"] and not proposed:
         res.evidence.append("no evidence cited and no proposed test")
-    if not decoded.get("rationale", row[roles["rationale"]]).strip():
+    if cfg.output_opts["rationale"] == "required" and not str(decoded.get("rationale") or "").strip():
         res.reasoning.append("empty rationale")
+    check_constraints(res, cfg, store, req, allocs, exclude)
+    check_trace(res, trace, allocs, data["decision_metrics"], data["comparisons"], unalloc, known)
     res.notes.append(f"{len(allocs)} allocation(s) totalling ${total:g}; {len(data['comparisons'])} comparison(s); "
                      f"{len(cited)} cited source(s)")
     return res
+
+
+def constraints_for(cfg: Config, rid: str, kind: str) -> list[dict[str, Any]]:
+    """Configured constraints of a kind that apply to a request."""
+    return [c for c in cfg.constraints if c["kind"] == kind and c.get("request", rid) == rid]
+
+
+def constraint_usd(c: dict[str, Any]) -> float:
+    """A constraint amount in internal USD."""
+    return float(c["amount"]) * schema.unit_factors("money")[c.get("unit", "USD")]
+
+
+def check_constraints(res: CaseResult, cfg: Config, store: Store, req: Request, allocs: list[dict[str, Any]],
+                      exclude: list[str]) -> None:
+    """Every declared constraint holds in the output (independent of the agent's implementation)."""
+    rid = req.id
+    amounts: dict[str, float] = {}
+    for a in allocs:
+        amounts[a.get("ad_variant_id")] = amounts.get(a.get("ad_variant_id"), 0.0) + float(a.get("allocation_usd", 0))
+    for c in constraints_for(cfg, rid, "min_spend"):
+        floor = constraint_usd(c)
+        for a in allocs:
+            if float(a.get("allocation_usd", 0)) < floor - TOL:
+                res.decision.append(f"{a.get('ad_variant_id')}: allocation below the min_spend floor {floor:g}")
+    for c in constraints_for(cfg, rid, "exclusive"):
+        both = [m for m in c["members"] if m in amounts]
+        if len(both) > 1:
+            res.decision.append(f"ads {both} are mutually exclusive but more than one is funded")
+    for c in constraints_for(cfg, rid, "requires"):
+        if c["ad"] in amounts and not set(c["needs"]) <= set(amounts):
+            res.decision.append(f"{c['ad']} is funded but requires {sorted(set(c['needs']) - set(amounts))}")
+    for c in constraints_for(cfg, rid, "min_outcomes"):
+        for a in allocs:
+            sid = (a.get("scope") or {}).get("scope_id")
+            m = recompute(store, req, sid, a.get("ad_variant_id"), exclude)
+            if m["outcomes"] is not None and m["outcomes"] < int(c["n"]):
+                res.decision.append(f"{a.get('ad_variant_id')}@{sid}: {m['outcomes']} outcomes < min_outcomes {c['n']}")
+
+
+def check_trace(res: CaseResult, trace: dict[str, Any] | None, allocs: list[dict[str, Any]],
+                metrics: list[dict[str, Any]], comps: list[dict[str, Any]], unalloc: float, known: set[str]) -> None:
+    """Read the structured decision trace: every decision in the output must be traced, with real evidence."""
+    if trace is None:
+        return
+    decisions = trace.get("decisions")
+    if not isinstance(decisions, list):
+        res.reasoning.append("trace has no structured decisions (untraceable)")
+        return
+    funds = {(d.get("scope"), d.get("ad")): d for d in decisions if d.get("decision") == "fund"}
+    for a in allocs:
+        key = ((a.get("scope") or {}).get("scope_id"), a.get("ad_variant_id"))
+        d = funds.pop(key, None)
+        if d is None:
+            res.reasoning.append(f"{key[1]}@{key[0]}: allocation has no fund decision in the trace")
+        elif abs(float(d.get("amount", -1)) - float(a.get("allocation_usd", 0))) > TOL:
+            res.reasoning.append(f"{key[1]}@{key[0]}: trace amount {d.get('amount')} != output {a.get('allocation_usd')}")
+        elif not d.get("evidence") or not d.get("amount_bounded_by"):
+            res.reasoning.append(f"{key[1]}@{key[0]}: fund decision lacks evidence or amount bound")
+    for key in funds:
+        res.reasoning.append(f"trace funds {key[1]}@{key[0]} but the output does not")
+    traced = {(d.get("scope"), d.get("ad")) for d in decisions if d.get("decision") in ("fund", "block", "skip")}
+    for m in metrics:
+        key = ((m.get("scope") or {}).get("scope_id"), m.get("ad_variant_id"))
+        if key not in traced:
+            res.reasoning.append(f"{key[1]}@{key[0]}: candidate has no decision record in the trace")
+    for d in decisions:
+        for e in d.get("evidence", []) or []:
+            if e not in known:
+                res.evidence.append(f"trace evidence {e} does not exist")
+    if unalloc == unalloc and unalloc > TOL and not any(d.get("decision") == "hold" for d in decisions):
+        res.reasoning.append(f"{unalloc:g} held without a hold decision in the trace")
+    if sum(str(d.get("decision", "")).startswith("comparison_") for d in decisions) != len(comps):
+        res.reasoning.append("comparison count in the trace differs from the output")
+    res.notes.append(f"trace: {len(decisions)} structured decisions, all traced")
+
+
+def decode_allocation_record(row: dict[str, Any], cfg: Config, req: Request, trace: dict[str, Any] | None
+                             ) -> dict[str, Any]:
+    """Allocation-granularity output: allocations come from the output; the JSON fields from the trace plan."""
+    plan = (trace or {}).get("_plan") or {}
+    base = decode_cells(plan, cfg, primary_unit(req.objective_kind, cfg.metric_specs.get(req.objective))) if plan else \
+        {c: [] for c in JSON_COLS} | {"rationale": ""}
+    codec = Codec(cfg.output, cfg.decimals)
+    base["allocations"] = codec.decode(row["allocations"], primary_unit(req.objective_kind, cfg.metric_specs.get(req.objective)))
+    base["unallocated"] = float(json.loads(row["unallocated"]) if isinstance(row["unallocated"], str)
+                                else row["unallocated"]) * codec.money_f
+    base["rationale"] = row.get("rationale", base.get("rationale", ""))
+    return base
+

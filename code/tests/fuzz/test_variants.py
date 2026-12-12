@@ -1,4 +1,9 @@
-"""Generalization fuzz: the kickoff dataset in 26 surface styles must mean exactly the same.
+"""Generalization fuzz over docs/VARIATION_TAXONOMY.md: every variant has exactly one allowed outcome.
+
+* VARIANTS (same meaning): the output, decoded through the variant's own output contract with renamed
+  tokens mapped back, equals the original run field by field.
+* NEGATIVES (actionable stop): config load or the startup check raises before any request is
+  processed, and the message contains the expected text (row, column, value, expected format, fix).
 
 Each variant rewrites the data (column names, delimiters, quoting, line endings,
 units, boolean/status/operator words, cap wording, IDs, metric names, dates,
@@ -16,9 +21,11 @@ from pathlib import Path
 
 import pytest
 
-from agent.config import load_config
+from agent.config import ConfigError, load_config
 from agent.contract import ContractError, build_store
-from tools.variants import VARIANTS, Dataset, common_form, differences, load_base, run_variant, write
+from agent.ingest import SourceError
+from tools.variants import (NEGATIVES, TAXONOMY_ID, VARIANTS, Dataset, common_form, differences, load_base,
+                            run_variant, write)
 
 LIMIT = int(os.environ["FUZZ_LIMIT"]) if os.environ.get("FUZZ_LIMIT") else None
 
@@ -30,16 +37,30 @@ def base(tmp_path_factory):
     return ds, out, common_form(write(ds, out / "_base"))
 
 
-def test_at_least_ten_variants():
-    assert len(VARIANTS) >= 10
+def test_variant_counts():
+    assert len(VARIANTS) + len(NEGATIVES) >= 118
+    assert set(VARIANTS) <= set(TAXONOMY_ID)
+    axes = {TAXONOMY_ID[v].split(".")[0] for v in VARIANTS} | {t.split(".")[0] for t, *_ in NEGATIVES.values()}
+    assert {str(a) for a in range(1, 16) if a != 13} <= axes  # axis 13 (scale) is covered by tests/test_perf.py
 
 
 @pytest.mark.parametrize("name", list(VARIANTS))
 def test_variant_means_the_same(base, name):
     ds, out, expected = base
-    cfg_path, reverse = run_variant(name, ds, out)
-    got = common_form(cfg_path, reverse)
-    assert differences(expected, got) == []
+    cfg_path, vds = run_variant(name, ds, out)
+    got = common_form(cfg_path, vds.reverse, vds.ignore)
+    assert differences(expected, got, vds.ignore, vds.only_funded) == []
+
+
+@pytest.mark.parametrize("name", list(NEGATIVES))
+def test_variant_stops_with_actionable_message(base, name):
+    ds, out, _ = base
+    _, _, mutate, expect = NEGATIVES[name]
+    d = Dataset(copy.deepcopy(ds.rows), copy.deepcopy(ds.cfg), ds.briefs_dir)
+    mutate(d)
+    with pytest.raises((ConfigError, ContractError, SourceError)) as e:
+        build_store(load_config(write(d, out / name)))
+    assert expect in str(e.value)
 
 
 def _broken(ds: Dataset, out: Path, name: str, mutate) -> str:
@@ -77,6 +98,6 @@ def test_unparseable_values_name_row_and_column(base):
         dt = d.cfg["entities"]["delivery"]["columns"]["date"]
         d.rows["delivery"][1][dt] = "last Tuesday"
     msg = _broken(ds, out, "neg_values", mutate)
-    assert "request row 3 column 'budget_usd' (field budget): not a number" in msg
+    assert "request row 3 column 'budget_usd' (field budget): 'about 100'" in msg and "expected a number" in msg
     assert "unrecognized cap format 'whatever finance says'" in msg
-    assert "delivery row 2 column 'delivery_date'" in msg and "unparseable date" in msg
+    assert "delivery row 2 column 'delivery_date'" in msg and "is not a date in formats" in msg

@@ -623,12 +623,13 @@
     },
     "numerator": {
      "type": "count",
-     "required": true,
+     "required": false,
      "nullable": true,
      "binding": "entities.secondary.columns.numerator",
-     "default": "none: must be bound",
+     "default": "none: bind it, or bind value and list 'numerator' in entities.secondary.absent",
      "on_null": "status_rule.null_value",
-     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format"
+     "on_invalid": "stop: listed in the startup check with file, row, column, value and expected format",
+     "note": "bind numerator, or bind value (a pre-computed rate) and list numerator in absent"
     },
     "denominator": {
      "type": "count",
@@ -1236,7 +1237,7 @@
   "output.flatten": {
    "type": "bool",
    "required": false,
-   "note": "flatten nested scope objects to <key>_<subkey>; default false"
+   "note": "flatten nested objects to '<key>.<subkey>' (e.g. 'scope.scope_id'); default false"
   }
  },
  "output": {
@@ -1309,7 +1310,20 @@
    "limit",
    "secondary_value"
   ],
-  "note": "Values under money_keys, the top-level unallocated cell, and any {value, unit} pair whose internal unit family is money are converted from internal USD to output.money_unit; rate_keys and {value, unit=rate} pairs to output.rate_unit."
+  "note": "Values under money_keys, the top-level unallocated cell, and any {value, unit} pair whose internal unit family is money are converted from internal USD to output.money_unit; rate_keys and {value, unit=rate} pairs to output.rate_unit. With output.granularity = \"allocation\", one record per allocation uses roles request_id, ad_variant_id, scope_id, allocation, unallocated and rationale; a request with no allocation gets one record with empty ad and scope and allocation 0. The per-request JSON fields then live only in the trace files, which the evaluator reads.",
+  "allocation_roles": [
+   "request_id",
+   "ad_variant_id",
+   "scope_id",
+   "allocation",
+   "unallocated",
+   "rationale"
+  ],
+  "object_keys": [
+   "scope",
+   "primary",
+   "secondary"
+  ]
  },
  "scope_options": {
   "label_columns": "optional list of unbound source columns joined into a human-readable scope label for evidence text"
@@ -1375,7 +1389,7 @@
   "consistency": "[{a, a_unit, b, b_unit, tolerance}]: two physical money columns that must agree",
   "cell_formats": "{column = {format = json|list|pipe_list|csv_list|kv_list, ...}} cell parsing (default scalar)",
   "explode": "[columns]: list cells exploded into one row per item (together, item counts must match)",
-  "unpivot": "{columns = {out_column = 'pattern_{i}'}, from, to}: numbered column groups to rows",
+  "unpivot": "{columns = {out_column = 'pattern_{i}'}, from, to, required = [out_columns]}: numbered column groups to rows; an all-empty group is absent, a present group needs its required columns",
   "parts": "[[parts]] {kind, path, key, ...}: more files joined one-to-one to the main source on key (main key column: key)",
   "hierarchy": "{parent_marker = {column, value}, inherit = [...]} or {depth_column, leaf_depth, inherit}",
   "aggregate": "{marker = {column, value}, sum_check = {key, column, tolerance}}: total rows separated out and checked",
@@ -1383,6 +1397,7 @@
   "version_column": "column holding a revision number; the highest revision of each id wins",
   "correction": "{column, value, target}: correction rows replace the non-empty cells of the row whose id = target",
   "cutoff_relative": "request only: {to = 'deadline', offset_days = n} when no cutoff column exists",
-  "glob, id_pattern": "markdown_dir: file glob and regex with named group 'id'"
+  "glob, id_pattern": "markdown_dir: file glob and regex with named group 'id'",
+  "boolean_presence": "[fields]: boolean fields where any non-empty cell is true and an empty cell is false (must be declared; otherwise empty means missing)"
  }
 }

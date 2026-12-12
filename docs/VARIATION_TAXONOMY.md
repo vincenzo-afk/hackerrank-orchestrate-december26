@@ -32,6 +32,29 @@ Fix: <exact config key and the change to make>.
 
 Problems are collected and reported in one message, ordered by file, then row, then column.
 
+## Build status (December 2026 hardening round)
+
+The taxonomy below was approved and built in the proposed order (8, 14, 1, 4, 5, 6, 7, 9, 10, 2, 3, 11, 12, 15, 13). The per-row **Today** marks show the state *before* this round; the evidence now lives in:
+
+- **`docs/FUZZ_REPORT.md`**: one row per fuzz variant, with its taxonomy ID and the actual stop message for every negative variant.
+- **`tests/fuzz/test_variants.py`**: 107 same-meaning variants and 62 actionable-stop variants, 169 in total.
+- **`tests/test_taxonomy_units.py`**: constraints that bind, untraceable plans, problem ordering, reshaping and parsers.
+- **`tests/test_perf.py`**: the scale tests (Axis 13).
+- **`tests/test_determinism.py`**: the two determinism tests, plus a shipped-output reproduction.
+- **`docs/SCHEMA.md`**: generated from `config/schema.json`. It covers every field's type, unit, range, allowed values, behavior when empty, default and binding, plus every entity option and the cross-field rules.
+
+**Built differently than the rows below propose:**
+
+| Row | As built |
+| --- | --- |
+| 2.8 nested entity from another entity | Nested JSON arrays are exploded within the entity's own source (`cell_formats` + `explode`). There is no separate "derived" source kind. |
+| 9.5 reporting period as a range | Period labels are supported as date formats (`iso_week`, `year_month`, `fiscal_quarter`, each resolving to the period's last day). A two-column range is bound by binding its end column. |
+| 11.10 infeasible constraints | The planner never violates a constraint. Budget that cannot be placed is held, and the trace records a `skip`/`hold` decision naming the constraint. |
+| 13.3 50,000 requests | Planning is linear and the startup check is linear (profiled; two O(n²) hot spots removed). `run.max_memory_mb` stops with a clear message instead of batching, and `run.progress_every` prints progress. The 50,000-request test is opt-in (`PERF=full`). |
+| 22.1 shuffled rows | Request rows are shuffled in the fuzz suite, because requests never tie with each other. Shuffling evidence rows changes declared source-order tie-breaks by design, so it is not asserted identical. |
+
+18.1 is built as a `terms` decision record in every trace, listing which free-text terms were found (with the record they came from) and which matched no pattern. Nothing in the taxonomy is left unbuilt.
+
 ---
 
 ## Axis 1: Column naming and structure

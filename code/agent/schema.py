@@ -51,12 +51,17 @@ def entity_spec(entity: str) -> dict[str, Any]:
 
 def fields(entity: str) -> list[FieldDef]:
     """Typed field definitions for an entity, in schema order."""
+    return list(_fields(entity))
+
+
+@lru_cache(maxsize=64)
+def _fields(entity: str) -> tuple[FieldDef, ...]:
     out = []
     for name, f in entity_spec(entity)["fields"].items():
         out.append(FieldDef(entity, name, f["type"], bool(f["required"]), bool(f["nullable"]),
                             bool(f.get("unique", False)), f.get("references"), f.get("vocab"),
                             tuple(f.get("kinds", ())), f.get("min"), f.get("max")))
-    return out
+    return tuple(out)
 
 
 def enum_values(name: str) -> list[str]:
