@@ -125,6 +125,9 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
     except tomllib.TOMLDecodeError as exc:
         raise ConfigError(f"{cfg_path}: invalid TOML: {exc}") from exc
     overrides = overrides or {}
+    if raw.get("draft_unapproved") is not None:
+        raise ConfigError(f"{cfg_path}: this is an unreviewed draft from tools/suggest_config.py "
+                          f"(draft_unapproved); review every suggestion, then delete that line")
     errs: list[str] = []
 
     for key in schema.required_config_paths():
