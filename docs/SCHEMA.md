@@ -327,7 +327,7 @@ Declared per entity under `[entities.<entity>]`. An unknown option stops at conf
 | `narration.system_prompt` | string | True |  |
 | `narration.forbidden_new_claims` | list of words/phrases a rewrite may not add | True |  |
 | `vision.enabled` | bool | True |  |
-| `vision.provider` | 'mistral' or 'openai_compatible' (chat completions with image_url) | True |  |
+| `vision.provider` | 'mistral' | 'openai_compatible' (chat completions with image_url) | 'claude_code' (offline descriptions, cache only) | True |  |
 | `vision.endpoint` | url | True |  |
 | `vision.api_key_env` | environment variable name | True |  |
 | `vision.model` | pinned model id | True |  |
@@ -353,6 +353,7 @@ Declared per entity under `[entities.<entity>]`. An unknown option stops at conf
 | `language.scripts` | table language-tag prefix -> list of Unicode script name prefixes | True |  |
 | `policy.min_net_value_per_usd` | number (USD of net value per USD spent) | True |  |
 | `policy.exhaustive_max_candidates` | int (0 disables the exhaustive search) | True |  |
+| `vision.media_separator` | string separating the files of a multi-card (carousel) ad | True |  |
 
 ## Output contract
 

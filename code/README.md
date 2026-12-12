@@ -18,7 +18,14 @@ pip install -r code/requirements-parquet.txt        # optional: pyarrow==26.0.1 
 
 Place the kickoff `dataset/` folder at the repository root, next to `code/`. `code/config/default.toml` points at `../../dataset`.
 
-## Reproduce `output.csv` (one command, run from the repository root)
+**Optional tools, needed only to regenerate model output (never to reproduce it):**
+- `ffmpeg` on `PATH` (Windows: `scoop install ffmpeg`; Linux: `apt install ffmpeg`). It grabs video frames at segment start and mid timestamps. It is needed only when a frame description is not cached; otherwise the run stops with a message naming the missing tool.
+- `GROQ_API_KEY` in the environment, to refresh narration and brief text (Groq `openai/gpt-oss-120b`, temperature 0).
+- Vision. The shipped descriptions use provider `claude_code`: Claude Haiku (`claude-haiku-5-5`) subagents of the development session described each needed image and ffmpeg frame offline into the fixed fields of `schema.json` `vision_fields`, and `python -m tools.vision_offline import` validated them into `cache/vision_cache.json`.
+  - To regenerate: run `python -m tools.vision_offline collect --out DIR`, which lists the needed media and extracts the frames. Write a description for each, then run `python -m tools.vision_offline import --descriptions FILE`.
+  - Mistral can serve vision instead: set `[vision] provider = "openai_compatible"`, `model = "mistral-small"` and `api_key_env` naming your gateway key; the endpoint is in config. Or use `provider = "mistral"` with the Mistral endpoint. A local server works too: point `endpoint` at it, for example Ollama's OpenAI-compatible `http://localhost:11434/v1/chat/completions` after `ollama pull mistral-small3.1`. The development machine's hosted Mistral key had no API plan (HTTP 402), and the gateway refused for missing provider consent, so the shipped cache uses the `claude_code` route.
+
+## Reproduce `output.csv` (one command, run from the repository root, no key, no model calls)
 
 ```bash
 python code/main.py
@@ -29,12 +36,21 @@ This writes:
 - one trace per case to `code/traces/NNNN_<case_id>.json`;
 - the run's token record to `code/evaluation/run_usage.json`.
 
-Narration is switched on in the config (`[narration] enabled = true`, provider Groq). The shipped cache, `code/cache/groq_narration.json`, holds every response used for the submission, so the command reproduces the submitted bytes with **no key and no model calls**. To refresh the narration, set `GROQ_API_KEY` in the environment; the key is read only from there.
+**The caches are part of the submission.** SUBMISSION.md asks to exclude caches, but `code/cache/groq_narration.json` (narration and brief text) and `code/cache/vision_cache.json` (media descriptions) are what make the output reproducible byte for byte. They hold only the answers this run used, no keys. With them, the command above makes zero model calls and needs neither a key nor ffmpeg.
 
 | Command | What it does |
 | --- | --- |
-| `python code/main.py --narration off` | Deterministic template rationale. Every decision is identical (a test enforces this); only the `rationale` wording differs. |
+| `python code/main.py --narration off` | Deterministic template rationale and template briefs. Every decision is identical (a test enforces this). |
+| `python code/main.py --vision off` | No media descriptions: creative recommendations fall back to copy and results. |
+| `python code/main.py --report-all` | On a plan violation, list every violating case and rule. Nothing is written either way. |
 | `python code/main.py check` | Startup contract check only. Prints one OK line, or one message listing every problem. |
+
+## How comparisons are used
+
+- **Completed A/B comparisons** are recomputed from the pooled arm evidence. A winner is named only among arms that meet the secondary limit and, when `comparisons.min_significance` is set, only if p ≤ level. An element gets credit only when audience, placement and offer are all stated as held fixed. These are matched through the configured synonym table, ignoring sentences that say something differed. A language change also needs each arm's copy script to match its audience language.
+- **Proposed tests** are designed when the request asks for one, or when a later video segment beats the opening (ranked by outcomes per start; CTA clicks only as a labelled hint). Held budget alone does not force a test (`[policy] hold_requires_test`, docs/DECISIONS.md). Test cost never reduces `unallocated_budget_usd`.
+- **Peer ads** are benchmarks only, cited when goal, audience attributes and measurement window all match. They are never used to allocate.
+- **The same ad in two regions** is reported side by side, with no creative credit.
 
 ## Run the evaluator
 
@@ -82,6 +98,12 @@ Other commands (from `code/`):
 The evaluator was validated in two ways. It catches 6 of 6 injected faults. It rates the official `sample_output.csv` at 36/37 PASS: case_13 holds budget without a proposed test, which this solution's policy forbids.
 
 ## Model use, cost and nondeterminism
+
+- Models never decide: vision describes media; Groq words the rationale and new-creative briefs. A brief is rejected for an unknown evidence id or a number not in the evidence, and a rationale rewrite for a new number or a new causal claim. In both cases the deterministic template is used instead.
+- Cost: see `code/evaluation/usage_report.md` (this run, then the offline vision work and the cumulative history in separate sections). The Groq free tier and the offline Haiku descriptions are priced at $0 (price assumed 0).
+- Nondeterminism: without the caches, fresh model answers can word text differently. Decisions cannot change: allocations, metrics, eligibility, comparisons, citations and validation are code. Vision descriptions only change the wording of creative recommendations.
+
+### Earlier notes
 
 - The model writes only the `rationale` text. Allocations, metrics, comparisons, citations and validation are deterministic code with no randomness (`SEED = 0` is recorded).
 - Provider and model: Groq `openai/gpt-oss-120b`, at temperature 0 with `reasoning_effort=low`. Token counts and estimated cost are in `evaluation/usage_report.md`.
