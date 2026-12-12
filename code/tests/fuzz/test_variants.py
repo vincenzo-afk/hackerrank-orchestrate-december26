@@ -123,3 +123,18 @@ def test_integrity_negative_stops_before_decisions(base, name):
     with pytest.raises(integrity.IntegrityError) as e:
         integrity.enforce(integrity.profile(store, cfg))
     assert f"[{expect}]" in str(e.value)
+
+
+def test_declared_precedence_is_reported_with_both_values(base):
+    """Issue 4: a declared on_conflict precedence resolves the conflict, and the profile reports both values."""
+    from tools.variants_more import v_parts_conflict_prefer_main
+    ds, out, _ = base
+    d = Dataset(copy.deepcopy(ds.rows), copy.deepcopy(ds.cfg), ds.briefs_dir)
+    v_parts_conflict_prefer_main(d)
+    cfg = load_config(write(d, out / "precedence_report"))
+    store = build_store(cfg)
+    found = [f for f in integrity.profile(store, cfg).findings if f.code == "source_conflict_resolved"]
+    assert len(found) == 1 and found[0].severity == "warning"
+    assert "(edited)" in found[0].message and "prefer_main" in found[0].message  # discarded value is shown
+    rid = found[0].ids[0]
+    assert "(edited)" not in store.requests[rid].question  # main source kept

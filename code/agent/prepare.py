@@ -117,13 +117,26 @@ def _join_parts(entity: str, main: Rows, opts: dict[str, Any], parts: list[dict[
                 probs.append(_p(f, n, f"{entity} part {pname}: key '{k}' has no row in "
                                       f"{main.meta.get('file')}"))
                 continue
+            policy = part.get("on_conflict", "error")
             for c, v in r.items():
                 if c in (ORIGIN, pkey):
                     continue
                 if c in target and target[c] is not None and v is not None and target[c] != v:
                     tf, tn = target[ORIGIN]
-                    probs.append(_p(f, n, f"{entity} '{k}' column '{c}': {tf} row {tn} has {target[c]!r} but "
-                                          f"{pname} row {n} has {v!r} (each record needs one source of truth)"))
+                    if policy == "error":
+                        probs.append(_p(f, n, f"{entity} '{k}' column '{c}': {tf} row {tn} has {target[c]!r} but "
+                                              f"{pname} row {n} has {v!r} (each record needs one source of truth; "
+                                              f"or declare on_conflict = prefer_main | prefer_part for this part)"))
+                        continue
+                    keep_part = policy == "prefer_part"
+                    main.meta.setdefault("reconciled", []).append({
+                        "entity": entity, "key": k, "column": c, "policy": policy,
+                        "kept": {"file": pname if keep_part else tf, "row": n if keep_part else tn,
+                                 "value": v if keep_part else target[c]},
+                        "discarded": {"file": tf if keep_part else pname, "row": tn if keep_part else n,
+                                      "value": target[c] if keep_part else v}})
+                    if keep_part:
+                        target[c] = v
                 elif v is not None or c not in target:
                     target[c] = v
         for k, r in index.items():

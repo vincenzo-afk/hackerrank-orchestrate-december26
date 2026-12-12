@@ -1174,3 +1174,13 @@ NEGATIVES["neg_constraint_conflict"] = ("24.2", "an ad that requires a partner i
 NEGATIVES["neg_quality_severity"] = ("24.3", "a data-quality check without a severity",
                                      _cfg(lambda c: c["quality"]["severity"].pop("mixed_windows")),
                                      "quality.severity.mixed_windows: missing")
+
+
+def v_parts_conflict_prefer_main(ds: Dataset) -> None:
+    """A part file disagrees on one question; on_conflict = prefer_main keeps the main source (same meaning)."""
+    neg_parts_conflict(ds)
+    ent(ds, "request")["parts"][0]["on_conflict"] = "prefer_main"
+
+
+MORE["parts_conflict_prefer_main"] = ("3.6", "a conflicting part with declared precedence prefer_main",
+                                      v_parts_conflict_prefer_main)

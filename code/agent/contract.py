@@ -226,7 +226,8 @@ def _origin(r: dict[str, Any], entity: str) -> tuple[str, int]:
     return (str(o[0]), int(o[1])) if o else (entity, 0)
 
 
-def _rows_for(cfg: Config, problems: Problems) -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any]]:
+def _rows_for(cfg: Config, problems: Problems, reconciled: list[dict[str, Any]] | None = None
+              ) -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any]]:
     out: dict[str, list[dict[str, Any]]] = {}
     aggs: dict[str, Any] = {}
     max_bytes = int(cfg.run_opts.get("max_cell_bytes", 1_000_000))
@@ -239,6 +240,8 @@ def _rows_for(cfg: Config, problems: Problems) -> tuple[dict[str, list[dict[str,
             continue
         for key, msg in probs:
             problems.add(msg, key)
+        if reconciled is not None:
+            reconciled.extend(getattr(rows, "meta", {}).get("reconciled", []))
         if name != "brief":
             rows, agg_rows, probs = prepare(name, rows, src.options, dict(src.columns))
             for key, msg in probs:
@@ -433,7 +436,8 @@ def build_store(cfg: Config) -> Store:
     """Run the startup contract check and build the Store, or raise ContractError listing every problem."""
     problems = Problems()
     n = Normalizer.from_config(cfg, problems)
-    raw, aggs = _rows_for(cfg, problems)
+    reconciled: list[dict[str, Any]] = []
+    raw, aggs = _rows_for(cfg, problems, reconciled)
     typed: dict[str, list[dict[str, Any]]] = {}
     for name, src in cfg.entities.items():
         if name != "brief" and name in raw:
@@ -556,7 +560,8 @@ def build_store(cfg: Config) -> Store:
 
     if problems:
         raise ContractError(problems.items)
-    return Store(requests, briefs, ads, scopes, deliveries, outcomes, secondaries, limits, arms, segments)
+    return Store(requests, briefs, ads, scopes, deliveries, outcomes, secondaries, limits, arms, segments,
+                 {"reconciliations": reconciled})
 
 
 def _apply_reason(cap: Cap, reason: str | None, patterns: list[dict[str, str]], n: Normalizer) -> Cap:

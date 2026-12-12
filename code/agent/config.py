@@ -193,6 +193,9 @@ def load_config(path: str | Path, overrides: dict[str, str] | None = None) -> Co
                 if not isinstance(part, dict) or not {"kind", "path", "key"} <= set(part):
                     errs.append(f"entities.{name}.parts[{i}]: needs kind, path and key")
                     continue
+                if part.get("on_conflict", "error") not in ("error", "prefer_main", "prefer_part"):
+                    errs.append(f"entities.{name}.parts[{i}].on_conflict: {part.get('on_conflict')!r} must be "
+                                f"error, prefer_main or prefer_part")
                 parts.append(dict(part) | {"_location": _resolve(data_root, str(part["path"]))})
             options["parts"] = parts
             if "key" not in e:

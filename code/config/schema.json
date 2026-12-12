@@ -1578,7 +1578,7 @@
   "cell_formats": "{column = {format = json|list|pipe_list|csv_list|kv_list, ...}} cell parsing (default scalar)",
   "explode": "[columns]: list cells exploded into one row per item (together, item counts must match)",
   "unpivot": "{columns = {out_column = 'pattern_{i}'}, from, to, required = [out_columns]}: numbered column groups to rows; an all-empty group is absent, a present group needs its required columns",
-  "parts": "[[parts]] {kind, path, key, ...}: more files joined one-to-one to the main source on key (main key column: key)",
+  "parts": "[[parts]] {kind, path, key, on_conflict, ...}: more files joined one-to-one to the main source on key (main key column: key); on_conflict = error (default) | prefer_main | prefer_part, every resolved conflict is reported as source_conflict_resolved",
   "hierarchy": "{parent_marker = {column, value}, inherit = [...]} or {depth_column, leaf_depth, inherit}",
   "aggregate": "{marker = {column, value}, sum_check = {key, column, tolerance}}: total rows separated out and checked",
   "dedupe": "'identical': exact duplicate rows of one id are dropped",
