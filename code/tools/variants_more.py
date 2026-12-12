@@ -1104,3 +1104,73 @@ NEGATIVES: dict[str, tuple[str, str, Mut, str]] = {
                             _then(v_unit_column, lambda ds: ds.rows["delivery"][0].update({"spend_unit": "dollars"})),
                             "is not a money unit"),
 }
+
+
+# ------------------------------------------------------------------ generalization phase 8 (integrity, semantics, policy)
+
+def v_reversed_report_rows(ds: Dataset) -> None:
+    """Report rows in reverse order: selection uses report dates, never file order."""
+    for e in ("outcome", "secondary", "segment"):
+        ds.rows[e] = list(reversed(ds.rows[e]))
+
+
+def _first_pool_secondaries(ds: Dataset) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    """Two secondary rows of different deliveries in one (scope, ad) pool, or None."""
+    dsc, dad, did = col(ds, "delivery", "scope"), col(ds, "delivery", "ad"), col(ds, "delivery", "id")
+    sdel = col(ds, "secondary", "delivery")
+    pool: dict[tuple[Any, Any], list[Any]] = {}
+    for r in ds.rows["delivery"]:
+        pool.setdefault((r[dsc], r[dad]), []).append(r[did])
+    by_del = {r[sdel]: r for r in ds.rows["secondary"]}
+    for ids in pool.values():
+        with_sec = [i for i in ids if i in by_del]
+        if len(with_sec) >= 2:
+            return by_del[with_sec[0]], by_del[with_sec[1]]
+    return None
+
+
+def ineg_snapshot_tie(ds: Dataset) -> None:
+    r = dict(ds.rows["outcome"][0])
+    idc, cc = col(ds, "outcome", "id"), col(ds, "outcome", "count")
+    r[idc] = str(r[idc]) + "_conflict"
+    r[cc] = (int(r[cc]) if r[cc] not in (None, "") else 0) + 3
+    ds.rows["outcome"].append(r)
+
+
+def ineg_duplicate_delivery(ds: Dataset) -> None:
+    r = dict(ds.rows["delivery"][0])
+    r[col(ds, "delivery", "id")] = str(r[col(ds, "delivery", "id")]) + "_again"
+    ds.rows["delivery"].append(r)
+
+
+def ineg_mixed_windows(ds: Dataset) -> None:
+    pair = _first_pool_secondaries(ds)
+    if pair is None:
+        raise RuntimeError("base data has no (scope, ad) pool with two secondary reports")
+    wc = col(ds, "secondary", "window")
+    pair[1][wc] = float(pair[0][wc] or 0) + 7
+
+
+# name -> (description, mutation, expected text of the IntegrityError)
+INTEGRITY_NEGATIVES: dict[str, tuple[str, Mut, str]] = {
+    "ineg_snapshot_tie": ("a second outcome snapshot of the same key and date with another count", ineg_snapshot_tie,
+                          "snapshot_tie"),
+    "ineg_duplicate_delivery": ("a delivery repeated under a new id", ineg_duplicate_delivery,
+                                "duplicate_delivery_content"),
+    "ineg_mixed_windows": ("two deliveries of one pool measured over different windows", ineg_mixed_windows,
+                           "mixed_windows"),
+}
+
+MORE["reversed_report_rows"] = ("22.2", "outcome, secondary and segment rows in reverse order", v_reversed_report_rows)
+NEGATIVES["neg_semantics_mismatch"] = ("24.1", "outcomes declared incremental (the engine implements snapshots)",
+                                       _cfg(lambda c: c["semantics"]["outcome"].update(
+                                           grain="incremental", aggregation={"count": "incremental_sum"})),
+                                       "only implements snapshot")
+NEGATIVES["neg_constraint_conflict"] = ("24.2", "an ad that requires a partner it is mutually exclusive with",
+                                        _cfg(lambda c: c.setdefault("constraints", []).extend([
+                                            {"kind": "requires", "ad": "A1", "needs": ["A2"]},
+                                            {"kind": "exclusive", "members": ["A1", "A2"]}])),
+                                        "can never be funded")
+NEGATIVES["neg_quality_severity"] = ("24.3", "a data-quality check without a severity",
+                                     _cfg(lambda c: c["quality"]["severity"].pop("mixed_windows")),
+                                     "quality.severity.mixed_windows: missing")

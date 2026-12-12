@@ -24,8 +24,10 @@ import pytest
 from agent.config import ConfigError, load_config
 from agent.contract import ContractError, build_store
 from agent.ingest import SourceError
+from agent import integrity
 from tools.variants import (NEGATIVES, TAXONOMY_ID, VARIANTS, Dataset, common_form, differences, load_base,
                             run_variant, write)
+from tools.variants_more import INTEGRITY_NEGATIVES  # noqa: E402  (after tools.variants: import order)
 
 LIMIT = int(os.environ["FUZZ_LIMIT"]) if os.environ.get("FUZZ_LIMIT") else None
 
@@ -101,3 +103,23 @@ def test_unparseable_values_name_row_and_column(base):
     assert "request row 3 column 'budget_usd' (field budget): 'about 100'" in msg and "expected a number" in msg
     assert "unrecognized cap format 'whatever finance says'" in msg
     assert "delivery row 2 column 'delivery_date'" in msg and "is not a date in formats" in msg
+
+
+def test_base_has_no_integrity_errors(base):
+    ds, out, _ = base
+    cfg = load_config(out / "_base" / "config.toml")
+    integrity.enforce(integrity.profile(build_store(cfg), cfg))
+
+
+@pytest.mark.parametrize("name", list(INTEGRITY_NEGATIVES))
+def test_integrity_negative_stops_before_decisions(base, name):
+    """Data that passes the contract check but would make decisions wrong: the profile stops the run."""
+    ds, out, _ = base
+    _, mutate, expect = INTEGRITY_NEGATIVES[name]
+    d = Dataset(copy.deepcopy(ds.rows), copy.deepcopy(ds.cfg), ds.briefs_dir)
+    mutate(d)
+    cfg = load_config(write(d, out / name))
+    store = build_store(cfg)  # the contract alone accepts this data
+    with pytest.raises(integrity.IntegrityError) as e:
+        integrity.enforce(integrity.profile(store, cfg))
+    assert f"[{expect}]" in str(e.value)
