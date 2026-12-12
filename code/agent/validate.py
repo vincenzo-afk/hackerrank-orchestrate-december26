@@ -73,7 +73,7 @@ def check_plan(plan: Plan, store: Store, ctx: RunContext) -> list[str]:
         if not dels:
             v.append(f"{req.id}: {aid}@{sid} has no delivery evidence")
             continue
-        p = pool(store, req, dels, ctx.exclude, ctx.rules)
+        p = pool(store, req, dels, ctx.exclude, ctx.rules, ctx.grains)
         if p.outcome_status != "confirmed":
             v.append(f"{req.id}: {aid}@{sid} primary outcome not confirmed")
         if p.sec_status != "confirmed":

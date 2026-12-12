@@ -25,6 +25,7 @@ class RunContext:
     benchmarks: dict[str, Any] = field(default_factory=dict)
     language: dict[str, Any] = field(default_factory=dict)
     experiments: dict[str, Any] = field(default_factory=dict)
+    grains: tuple[str, str] = ("snapshot", "snapshot")  # declared (outcome, secondary) grain
 
     @classmethod
     def from_config(cls, cfg: Config) -> "RunContext":
@@ -37,7 +38,8 @@ class RunContext:
                    cfg.metric_specs, cons, cfg.comparisons.get("min_significance"),
                    cfg.vision, cfg.brief, cfg.policy, cfg.benchmarks, cfg.language,
                    {**cfg.raw.get("experiments", {}),
-                    "min_practical_difference": float(cfg.raw.get("experiments", {}).get("min_practical_difference_pp", 0)) / 100})
+                    "min_practical_difference": float(cfg.raw.get("experiments", {}).get("min_practical_difference_pp", 0)) / 100},
+                   (str(cfg.raw["semantics"]["outcome"]["grain"]), str(cfg.raw["semantics"]["secondary"]["grain"])))
 
     def metric_spec(self, name: str) -> dict[str, Any]:
         """Config spec of a metric (kind, and for ratios direction/num/den)."""

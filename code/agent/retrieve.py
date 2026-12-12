@@ -25,6 +25,7 @@ class OutcomeState:
     report_id: str | None
     excluded: tuple[tuple[str, str], ...] = ()  # (report_id, definition)
     settles_on: date | None = None
+    report_ids: tuple[str, ...] = ()  # incremental grain: every contributing report (else just report_id)
 
 
 @dataclass(frozen=True)
@@ -36,6 +37,7 @@ class SecondaryState:
     status: str
     report_id: str | None
     settles_on: date | None = None
+    report_ids: tuple[str, ...] = ()
 
 
 @dataclass
@@ -74,8 +76,13 @@ def snapshot_status(value: int | None, declared: str | None, settles_on: date | 
 
 
 def outcome_state(store: Store, delivery_id: str, event: str, cutoff: date, rules: dict[str, str],
-                  exclude: Sequence[str] = ()) -> OutcomeState:
-    """Latest visible, comparable qualifying-outcome snapshot for a delivery (ties: source order)."""
+                  exclude: Sequence[str] = (), grain: str = "snapshot") -> OutcomeState:
+    """Qualifying-outcome state of a delivery at the cutoff.
+
+    snapshot / cumulative grain: the latest visible, comparable report (ties: source order).
+    incremental grain: the sum of every visible, comparable report; any pending increment makes the
+    whole delivery pending (a partial sum is never reported as a confirmed count).
+    """
     snaps = [o for o in store.outcomes_by_delivery.get(delivery_id, [])
              if o.event == event and o.is_outcome and is_visible(o.reported_on, cutoff)]
     snaps.sort(key=lambda o: (o.reported_on, o.order))
@@ -86,6 +93,14 @@ def outcome_state(store: Store, delivery_id: str, event: str, cutoff: date, rule
     if not usable:
         status = rules["excluded_only"] if excluded else rules["no_snapshot"]
         return OutcomeState(None, status, excluded[-1][0] if excluded else None, excluded)
+    if grain == "incremental":
+        ids = tuple(o.id for o in usable)
+        for o in usable:
+            st = snapshot_status(o.count, o.status, o.settles_on, cutoff, rules)
+            if st != Status.CONFIRMED.value:
+                return OutcomeState(None, st, o.id, excluded, o.settles_on, ids)
+        return OutcomeState(sum(o.count or 0 for o in usable), Status.CONFIRMED.value, usable[-1].id, excluded,
+                            None, ids)
     last = usable[-1]
     status = snapshot_status(last.count, last.status, last.settles_on, cutoff, rules)
     if status != Status.CONFIRMED.value:
@@ -94,13 +109,25 @@ def outcome_state(store: Store, delivery_id: str, event: str, cutoff: date, rule
 
 
 def secondary_state(store: Store, delivery_id: str, metric: str, cutoff: date,
-                    rules: dict[str, str]) -> SecondaryState:
-    """Latest visible secondary snapshot for a delivery (ties: source order)."""
+                    rules: dict[str, str], grain: str = "snapshot") -> SecondaryState:
+    """Secondary state of a delivery: latest visible snapshot (ties: source order), or for incremental
+    grain the summed numerators and denominators of every visible report (any pending part -> pending)."""
     snaps: list[SecondarySnapshot] = [
         s for s in store.secondaries_by_delivery.get(delivery_id, [])
         if s.metric == metric and is_visible(s.reported_on, cutoff) and s.status != Status.EXCLUDED.value]
     if not snaps:
         return SecondaryState(None, None, rules["no_snapshot"], None)
+    if grain == "incremental":
+        snaps.sort(key=lambda s: (s.reported_on, s.order))
+        ids = tuple(s.id for s in snaps)
+        for s in snaps:
+            st = snapshot_status(s.numerator, s.status, s.settles_on, cutoff, rules)
+            if st != Status.CONFIRMED.value:
+                return SecondaryState(None, None, st, s.id, s.settles_on, ids)
+        num, den = sum(s.numerator or 0 for s in snaps), sum(s.denominator or 0 for s in snaps)
+        if not den:
+            return SecondaryState(num, den, rules["zero_denominator"], snaps[-1].id, None, ids)
+        return SecondaryState(num, den, Status.CONFIRMED.value, snaps[-1].id, None, ids)
     last = max(snaps, key=lambda s: (s.reported_on, s.order))
     status = snapshot_status(last.numerator, last.status, last.settles_on, cutoff, rules)
     if status != Status.CONFIRMED.value:

@@ -116,7 +116,7 @@ def build_candidates(ev: Evidence, terms: Terms, ctx: RunContext) -> list[Candid
         for d in ev.deliveries.get(scope.id, []):
             by_ad.setdefault(d.ad, []).append(d)
         for ad in by_order(store.ads[a] for a in by_ad):
-            p = pool(store, req, by_ad[ad.id], ctx.exclude, ctx.rules)
+            p = pool(store, req, by_ad[ad.id], ctx.exclude, ctx.rules, ctx.grains)
             lims = active_limits(store, scope.id, ad.id, req.cutoff)
             lim_texts = [(lim.id, lim.reason or "") for lim in lims]
             uv, _ = (_unit_value(ev, terms, ad.id, lim_texts, ctx.patterns)

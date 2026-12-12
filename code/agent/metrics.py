@@ -71,10 +71,15 @@ def worst_status(statuses: Sequence[str]) -> str:
 
 
 def pool(store: Store, request: Request, deliveries: Sequence[Delivery],
-         exclude: Sequence[str], rules: dict[str, str]) -> Pooled:
-    """Pool spend, qualifying outcomes and secondary counts across deliveries."""
-    ostates = [outcome_state(store, d.id, request.success_event, request.cutoff, rules, exclude) for d in deliveries]
-    sstates = [secondary_state(store, d.id, request.secondary_metric, request.cutoff, rules) for d in deliveries]
+         exclude: Sequence[str], rules: dict[str, str], grains: tuple[str, str] = ("snapshot", "snapshot")) -> Pooled:
+    """Pool spend, qualifying outcomes and secondary counts across deliveries.
+
+    ``grains`` = declared (outcome, secondary) grain from [semantics]; see ``retrieve.outcome_state``.
+    """
+    ostates = [outcome_state(store, d.id, request.success_event, request.cutoff, rules, exclude, grains[0])
+               for d in deliveries]
+    sstates = [secondary_state(store, d.id, request.secondary_metric, request.cutoff, rules, grains[1])
+               for d in deliveries]
     ost = worst_status([o.status for o in ostates])
     sst = worst_status([s.status for s in sstates])
     pending_until = [f"{o.report_id} settles {o.settles_on}" for o in ostates if o.settles_on]
@@ -84,13 +89,13 @@ def pool(store: Store, request: Request, deliveries: Sequence[Delivery],
         spend=round(sum(d.spend for d in deliveries), 2),
         outcomes=sum(o.count or 0 for o in ostates) if ost == "confirmed" else None,
         outcome_status=ost,
-        outcome_ids=[o.report_id for o in ostates if o.report_id and o.status != "unavailable"]
+        outcome_ids=[i for o in ostates if o.report_id and o.status != "unavailable" for i in (o.report_ids or (o.report_id,))]
         + [o.report_id for o in ostates if o.report_id and o.status == "unavailable"],
         excluded=[e for o in ostates for e in o.excluded],
         sec_num=sum(s.numerator or 0 for s in sstates) if sst == "confirmed" else None,
         sec_den=sum(s.denominator or 0 for s in sstates) if sst == "confirmed" else None,
         sec_status=sst,
-        sec_ids=[s.report_id for s in sstates if s.report_id],
+        sec_ids=[i for s in sstates if s.report_id for i in (s.report_ids or (s.report_id,))],
         pending_until=pending_until,
     )
 

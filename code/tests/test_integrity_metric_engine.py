@@ -67,9 +67,13 @@ def test_declared_semantics_must_match_the_engine():
           "outcome": {"grain": "snapshot", "aggregation": {"count": "latest_then_sum"}},
           "secondary": {"grain": "snapshot", "aggregation": {"rate": "ratio_of_sums"}}}
     assert check_semantics(ok) == []
+    inc = copy.deepcopy(ok)
+    inc["outcome"] = {"grain": "incremental", "aggregation": {"count": "incremental_sum"}}
+    inc["secondary"] = {"grain": "incremental", "aggregation": {"rate": "ratio_of_sums"}}
+    assert check_semantics(inc) == []  # supported since the incremental-grain change
     bad = copy.deepcopy(ok)
-    bad["outcome"] = {"grain": "incremental", "aggregation": {"count": "incremental_sum"}}
-    assert any("only implements snapshot / latest_then_sum" in e for e in check_semantics(bad))
+    bad["outcome"] = {"grain": "incremental", "aggregation": {"count": "latest_then_sum"}}  # inconsistent pair
+    assert any("only implements" in e for e in check_semantics(bad))
     bad["delivery"] = {"grain": "weekly", "aggregation": {"spend": "sum"}}
     assert any("grain: 'weekly'" in e for e in check_semantics(bad))
     assert any("declare grain" in e for e in check_semantics({}))

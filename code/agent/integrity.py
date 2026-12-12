@@ -97,7 +97,8 @@ def profile(store: Store, cfg: Config) -> Profile:
     ctx = RunContext.from_config(cfg)
     rules, exclude = dict(ctx.rules), ctx.exclude
     restate = [str(x) for x in q.get("restatement_patterns", [])]
-    snapshot_grain = cfg.raw["semantics"]["outcome"]["grain"] in ("snapshot", "cumulative")
+    is_snapshot = {e: cfg.raw["semantics"][e]["grain"] in ("snapshot", "cumulative") for e in ("outcome", "secondary")}
+    snapshot_grain = is_snapshot["outcome"]
     out = Profile({"request": len(store.requests), "ad": len(store.ads), "scope": len(store.scopes),
                    "delivery": len(store.deliveries), "outcome": len(store.outcomes),
                    "secondary": len(store.secondaries), "ad_limit": len(store.limits),
@@ -122,8 +123,8 @@ def profile(store: Store, cfg: Config) -> Profile:
             for r in rs:
                 by_day[r.reported_on].append(r)
             for day, same in sorted(by_day.items()):
-                if not snapshot_grain and ent == "outcome":
-                    break  # incremental events: several per day are expected and all are summed
+                if not is_snapshot[ent]:
+                    break  # incremental reports: several per day are expected and all are summed
                 if len({repr(val(ent, r)) for r in same}) > 1:
                     add("snapshot_tie", ent, [r.id for r in same],
                         f"{key[0]} / {key[1]}: {len(same)} snapshots on {day} disagree; the source order would "
@@ -198,13 +199,13 @@ def profile(store: Store, cfg: Config) -> Profile:
             for d in ev.deliveries.get(scope.id, []):
                 by_ad[d.ad].append(d)
             for ad, dels in by_ad.items():
-                _check_pool(store, req, dels, rules, exclude, add, summary, stale_days)
+                _check_pool(store, req, dels, rules, exclude, add, summary, stale_days, ctx.grains)
         out.evidence[rid] = summary
     return out
 
 
 def _check_pool(store: Store, req: Any, dels: list, rules: dict[str, str], exclude: list[str], add: Any,
-                summary: dict[str, Any], stale_days: int) -> None:
+                summary: dict[str, Any], stale_days: int, grains: tuple[str, str] = ("snapshot", "snapshot")) -> None:
     """Window mixing, staleness and independent recomputation for one (scope, ad) pool of a request."""
     cut = req.cutoff
     summary["deliveries"] += len(dels)
@@ -217,8 +218,9 @@ def _check_pool(store: Store, req: Any, dels: list, rules: dict[str, str], exclu
             out_obs.append(Obs(o.id, o.count, None, (d.id,), o.reported_on, o.order))
         secs = [s for s in store.secondaries_by_delivery.get(d.id, [])
                 if s.metric == req.secondary_metric and is_visible(s.reported_on, cut) and s.status != "excluded"]
-        if secs:
-            last = max(secs, key=lambda s: (s.reported_on, s.order))
+        used = secs if grains[1] == "incremental" else (
+            [max(secs, key=lambda s: (s.reported_on, s.order))] if secs else [])
+        for last in used:
             windows[last.id] = last.window
             sec_obs.append(Obs(last.id, last.numerator, None, (d.id,), last.reported_on, last.order,
                                last.denominator))
@@ -238,10 +240,10 @@ def _check_pool(store: Store, req: Any, dels: list, rules: dict[str, str], exclu
     if len({w for w in windows.values()}) > 1:
         add("mixed_windows", "secondary", sorted(windows),
             f"windows {sorted({str(w) for w in windows.values()})} would be pooled into one rate", req.id)
-    p = pool(store, req, dels, exclude, rules)
+    p = pool(store, req, dels, exclude, rules, grains)
     try:
         if p.outcome_status == "confirmed" and out_obs:
-            r = aggregate("latest_then_sum", out_obs)
+            r = aggregate("incremental_sum" if grains[0] == "incremental" else "latest_then_sum", out_obs)
             if r.value is not None and r.value != p.outcomes:
                 add("pooling_mismatch", "outcome", r.sources,
                     f"engine pooled {p.outcomes} outcomes, declared semantics give {r.value:g}", req.id)

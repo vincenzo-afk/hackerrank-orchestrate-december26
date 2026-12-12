@@ -44,8 +44,22 @@ def latest(snaps: list[Any], cutoff) -> Any | None:
     return max(vis, key=lambda s: (s.reported_on, s.order)) if vis else None
 
 
-def recompute(store: Store, req: Request, scope_id: str, ad_id: str, exclude: list[str]) -> dict[str, Any]:
-    """Recompute spend, outcomes and secondary rate for (scope, ad) at the cutoff."""
+def _grains(cfg: Config) -> tuple[str, str]:
+    sem = cfg.raw.get("semantics", {})
+    return (str(sem.get("outcome", {}).get("grain", "snapshot")), str(sem.get("secondary", {}).get("grain", "snapshot")))
+
+
+def _confirmed(r: Any, value: Any, cutoff) -> bool:
+    return value is not None and (r.settles_on is None or r.settles_on <= cutoff) and r.status in (None, "confirmed")
+
+
+def recompute(store: Store, req: Request, scope_id: str, ad_id: str, exclude: list[str],
+              grains: tuple[str, str] = ("snapshot", "snapshot")) -> dict[str, Any]:
+    """Recompute spend, outcomes and secondary rate for (scope, ad) at the cutoff.
+
+    Independent of agent.retrieve: snapshot/cumulative grain uses the latest visible report per
+    delivery; incremental grain sums every visible report and needs all of them confirmed.
+    """
     dels = [d for d in store.deliveries_by_scope.get(scope_id, []) if d.ad == ad_id
             and (d.date is None or d.date <= req.cutoff)]
     spend = sum(d.spend for d in dels)
@@ -55,23 +69,31 @@ def recompute(store: Store, req: Request, scope_id: str, ad_id: str, exclude: li
         os_ = [o for o in store.outcomes_by_delivery.get(d.id, []) if o.event == req.success_event
                and o.is_outcome and o.status != "excluded"
                and not any(re.search(p, o.definition or "") for p in exclude)]
-        o = latest(os_, req.cutoff)
-        if o is None or o.count is None or (o.settles_on is not None and o.settles_on > req.cutoff) \
-                or o.status not in (None, "confirmed"):
-            o_ok = False
+        if grains[0] == "incremental":
+            vis = [o for o in os_ if o.reported_on <= req.cutoff]
+            if not vis or not all(_confirmed(o, o.count, req.cutoff) for o in vis):
+                o_ok = False
+            else:
+                outs += sum(o.count for o in vis)
+                out_ids |= {o.id for o in vis}
         else:
-            outs += o.count
-            out_ids.add(o.id)
+            o = latest(os_, req.cutoff)
+            if o is None or not _confirmed(o, o.count, req.cutoff):
+                o_ok = False
+            else:
+                outs += o.count
+                out_ids.add(o.id)
         ss = [s for s in store.secondaries_by_delivery.get(d.id, []) if s.metric == req.secondary_metric
               and s.status != "excluded"]
-        s = latest(ss, req.cutoff)
-        if s is None or s.numerator is None or not s.denominator \
-                or (s.settles_on is not None and s.settles_on > req.cutoff) or s.status not in (None, "confirmed"):
+        vis_s = [x for x in ss if x.reported_on <= req.cutoff] if grains[1] == "incremental" else \
+            [x for x in [latest(ss, req.cutoff)] if x is not None]
+        if not vis_s or not all(_confirmed(x, x.numerator, req.cutoff) for x in vis_s) \
+                or not sum(x.denominator or 0 for x in vis_s):
             s_ok = False
         else:
-            num += s.numerator
-            den += s.denominator
-            sec_ids.add(s.id)
+            num += sum(x.numerator for x in vis_s)
+            den += sum(x.denominator for x in vis_s)
+            sec_ids |= {x.id for x in vis_s}
     rate = 100.0 * num / den if s_ok and den else None
     return {"deliveries": [d.id for d in dels], "spend": spend, "outcomes": outs if o_ok else None,
             "rate": rate, "out_ids": out_ids, "sec_ids": sec_ids}
@@ -189,6 +211,7 @@ def check_case(row: dict[str, str], cfg: Config, store: Store, trace: dict[str, 
             v = []
         data[c] = v
     exclude = patterns.get("exclude_definition", [])
+    grains = _grains(cfg)
     allocs = data["allocations"]
     known = store.known_ids()
     cited = {r.get("source_id") for r in data["evidence_refs"]}
@@ -239,7 +262,7 @@ def check_case(row: dict[str, str], cfg: Config, store: Store, trace: dict[str, 
         if ad is None or not ad.is_client or ad.campaign != req.campaign:
             res.decision.append(f"{aid}: not a client ad of {req.campaign}")
         per_scope[sid] = per_scope.get(sid, 0) + amt
-        m = recompute(store, req, sid, aid, exclude)
+        m = recompute(store, req, sid, aid, exclude, grains)
         funded[(sid, aid)] = m
         if m["outcomes"] is None:
             res.decision.append(f"{aid}@{sid}: primary outcome not settled at cutoff")
@@ -274,7 +297,7 @@ def check_case(row: dict[str, str], cfg: Config, store: Store, trace: dict[str, 
         for ad_id in dict.fromkeys(d.ad for d in store.deliveries_by_scope.get(sid, [])):
             if (sid, ad_id) in funded or not store.ads[ad_id].is_client:
                 continue
-            m = recompute(store, req, sid, ad_id, exclude)
+            m = recompute(store, req, sid, ad_id, exclude, grains)
             sc = primary(req, m, req.outcome_value, spec)
             capped = any(x.ad == ad_id and x.reported_on <= req.cutoff for x in store.limits_by_scope.get(sid, []))
             if sc is not None and sc > worst + 1e-9 and passes(m["rate"], req.secondary_op,
@@ -391,7 +414,7 @@ def check_constraints(res: CaseResult, cfg: Config, store: Store, req: Request, 
     for c in constraints_for(cfg, rid, "min_outcomes"):
         for a in allocs:
             sid = (a.get("scope") or {}).get("scope_id")
-            m = recompute(store, req, sid, a.get("ad_variant_id"), exclude)
+            m = recompute(store, req, sid, a.get("ad_variant_id"), exclude, _grains(cfg))
             if m["outcomes"] is not None and m["outcomes"] < int(c["n"]):
                 res.decision.append(f"{a.get('ad_variant_id')}@{sid}: {m['outcomes']} outcomes < min_outcomes {c['n']}")
 

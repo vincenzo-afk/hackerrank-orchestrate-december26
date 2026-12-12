@@ -1162,10 +1162,10 @@ INTEGRITY_NEGATIVES: dict[str, tuple[str, Mut, str]] = {
 }
 
 MORE["reversed_report_rows"] = ("22.2", "outcome, secondary and segment rows in reverse order", v_reversed_report_rows)
-NEGATIVES["neg_semantics_mismatch"] = ("24.1", "outcomes declared incremental (the engine implements snapshots)",
+NEGATIVES["neg_semantics_mismatch"] = ("24.1", "outcomes declared as pre-aggregated totals (not supported)",
                                        _cfg(lambda c: c["semantics"]["outcome"].update(
-                                           grain="incremental", aggregation={"count": "incremental_sum"})),
-                                       "only implements snapshot")
+                                           grain="aggregate", aggregation={"count": "sum"})),
+                                       "only implements snapshot / latest_then_sum or cumulative")
 NEGATIVES["neg_constraint_conflict"] = ("24.2", "an ad that requires a partner it is mutually exclusive with",
                                         _cfg(lambda c: c.setdefault("constraints", []).extend([
                                             {"kind": "requires", "ad": "A1", "needs": ["A2"]},

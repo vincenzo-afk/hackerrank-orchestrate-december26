@@ -97,7 +97,7 @@ def analyze_comparisons(ev: Evidence, ctx: RunContext, stats_out: list[dict] | N
         arm_results, parts, arm_counts = [], [], []
         for arm_id in by_arm:
             dels: list[Delivery] = [store.deliveries[a.delivery] for a in by_arm[arm_id]]
-            p = pool(store, req, dels, ctx.exclude, ctx.rules)
+            p = pool(store, req, dels, ctx.exclude, ctx.rules, ctx.grains)
             ad_ids = [a.id for a in by_order({store.ads[d.ad] for d in dels})]
             uv = req.outcome_value if req.objective_kind in (MetricKind.VALUE, MetricKind.RATIO) else None
             pv, _ = primary_value(req.objective_kind, p, uv, req.incentive_cost, ctx.metric_spec(req.objective))

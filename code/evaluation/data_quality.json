@@ -3514,1180 +3514,1180 @@
  },
  "findings": [
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2056",
     "outcome-report_2059"
    ],
-   "message": "delivery_1000 / verified_first_sandbox_campaign_published: count 140 on 2026-08-20 then 70 on 2026-08-28; the latest snapshot is used as a restatement",
+   "message": "delivery_1000 / verified_first_sandbox_campaign_published: count 140 on 2026-08-20 then 70 on 2026-08-28; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2102",
     "outcome-report_2105"
    ],
-   "message": "delivery_1019 / net_fulfilled_featured_apple_unit: count 273 on 2026-12-09 then 143 on 2026-12-14; the latest snapshot is used as a restatement",
+   "message": "delivery_1019 / net_fulfilled_featured_apple_unit: count 273 on 2026-12-09 then 143 on 2026-12-14; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2130",
     "outcome-report_2133"
    ],
-   "message": "delivery_1031 / retained_eligible_stack_case_order: count 196 on 2026-05-11 then 126 on 2026-05-16; the latest snapshot is used as a restatement",
+   "message": "delivery_1031 / retained_eligible_stack_case_order: count 196 on 2026-05-11 then 126 on 2026-05-16; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2143",
     "outcome-report_2146"
    ],
-   "message": "delivery_1037 / retained_order_with_featured_creme_bar: count 308 on 2026-05-01 then 198 on 2026-05-08; the latest snapshot is used as a restatement",
+   "message": "delivery_1037 / retained_order_with_featured_creme_bar: count 308 on 2026-05-01 then 198 on 2026-05-08; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2161",
     "outcome-report_2164"
    ],
-   "message": "delivery_1045 / retained_eligible_fold8_switcher_order: count 190 on 2026-03-23 then 90 on 2026-03-27; the latest snapshot is used as a restatement",
+   "message": "delivery_1045 / retained_eligible_fold8_switcher_order: count 190 on 2026-03-23 then 90 on 2026-03-27; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2168",
     "outcome-report_2171"
    ],
-   "message": "delivery_1048 / verified_first_sandbox_campaign_published: count 140 on 2026-07-27 then 70 on 2026-08-02; the latest snapshot is used as a restatement",
+   "message": "delivery_1048 / verified_first_sandbox_campaign_published: count 140 on 2026-07-27 then 70 on 2026-08-02; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2197",
     "outcome-report_2200"
    ],
-   "message": "delivery_1061 / confirmed_eligible_kit_request: count 23 on 2026-01-26 then 13 on 2026-01-28; the latest snapshot is used as a restatement",
+   "message": "delivery_1061 / confirmed_eligible_kit_request: count 23 on 2026-01-26 then 13 on 2026-01-28; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2209",
     "outcome-report_2212"
    ],
-   "message": "delivery_1066 / verified_eligible_in_store_purchase: count 120 on 2026-05-13 then 60 on 2026-05-22; the latest snapshot is used as a restatement",
+   "message": "delivery_1066 / verified_eligible_in_store_purchase: count 120 on 2026-05-13 then 60 on 2026-05-22; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2223",
     "outcome-report_2226"
    ],
-   "message": "delivery_1072 / retained_eligible_playset_order: count 390 on 2026-12-14 then 240 on 2026-12-19; the latest snapshot is used as a restatement",
+   "message": "delivery_1072 / retained_eligible_playset_order: count 390 on 2026-12-14 then 240 on 2026-12-19; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2230",
     "outcome-report_2233"
    ],
-   "message": "delivery_1075 / fulfilled_eligible_first_grocery_order: count 176 on 2026-06-26 then 96 on 2026-07-04; the latest snapshot is used as a restatement",
+   "message": "delivery_1075 / fulfilled_eligible_first_grocery_order: count 176 on 2026-06-26 then 96 on 2026-07-04; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2244",
     "outcome-report_2247"
    ],
-   "message": "delivery_1081 / retained_eligible_air_monarch_iv_order: count 207 on 2026-09-22 then 117 on 2026-09-26; the latest snapshot is used as a restatement",
+   "message": "delivery_1081 / retained_eligible_air_monarch_iv_order: count 207 on 2026-09-22 then 117 on 2026-09-26; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2256",
     "outcome-report_2259"
    ],
-   "message": "delivery_1086 / unique_confirmed_intended_guide_download: count 126 on 2026-02-12 then 66 on 2026-02-21; the latest snapshot is used as a restatement",
+   "message": "delivery_1086 / unique_confirmed_intended_guide_download: count 126 on 2026-02-12 then 66 on 2026-02-21; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2263",
     "outcome-report_2266"
    ],
-   "message": "delivery_1089 / first_verified_assigned_workflow_after_install: count 120 on 2026-11-06 then 70 on 2026-11-14; the latest snapshot is used as a restatement",
+   "message": "delivery_1089 / first_verified_assigned_workflow_after_install: count 120 on 2026-11-06 then 70 on 2026-11-14; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2303",
     "outcome-report_2306"
    ],
-   "message": "delivery_1107 / confirmed_eligible_gift_claim: count 126 on 2026-11-28 then 56 on 2026-12-05; the latest snapshot is used as a restatement",
+   "message": "delivery_1107 / confirmed_eligible_gift_claim: count 126 on 2026-11-28 then 56 on 2026-12-05; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2317",
     "outcome-report_2320"
    ],
-   "message": "delivery_1113 / first_completed_assigned_test_mode_checkout: count 161 on 2026-07-18 then 91 on 2026-07-25; the latest snapshot is used as a restatement",
+   "message": "delivery_1113 / first_completed_assigned_test_mode_checkout: count 161 on 2026-07-18 then 91 on 2026-07-25; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2324",
     "outcome-report_2327"
    ],
-   "message": "delivery_1116 / attended_qualified_token_spend_demo: count 75 on 2026-01-06 then 45 on 2026-01-11; the latest snapshot is used as a restatement",
+   "message": "delivery_1116 / attended_qualified_token_spend_demo: count 75 on 2026-01-06 then 45 on 2026-01-11; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2395",
     "outcome-report_2398"
    ],
-   "message": "delivery_1148 / first_completed_assigned_test_mode_checkout: count 115 on 2026-10-15 then 65 on 2026-10-24; the latest snapshot is used as a restatement",
+   "message": "delivery_1148 / first_completed_assigned_test_mode_checkout: count 115 on 2026-10-15 then 65 on 2026-10-24; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2402",
     "outcome-report_2405"
    ],
-   "message": "delivery_1151 / unique_confirmed_intended_guide_download: count 105 on 2026-01-11 then 55 on 2026-01-18; the latest snapshot is used as a restatement",
+   "message": "delivery_1151 / unique_confirmed_intended_guide_download: count 105 on 2026-01-11 then 55 on 2026-01-18; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2424",
     "outcome-report_2427"
    ],
-   "message": "delivery_1160 / four_distinct_lines_active_and_ports_complete: count 88 on 2026-03-10 then 48 on 2026-03-14; the latest snapshot is used as a restatement",
+   "message": "delivery_1160 / four_distinct_lines_active_and_ports_complete: count 88 on 2026-03-10 then 48 on 2026-03-14; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2449",
     "outcome-report_2452"
    ],
-   "message": "delivery_1172 / fulfilled_paid_featured_tiramisu_drink_order: count 198 on 2026-07-11 then 108 on 2026-07-18; the latest snapshot is used as a restatement",
+   "message": "delivery_1172 / fulfilled_paid_featured_tiramisu_drink_order: count 198 on 2026-07-11 then 108 on 2026-07-18; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2462",
     "outcome-report_2465"
    ],
-   "message": "delivery_1178 / first_fulfilled_attributed_app_order: count 253 on 2026-05-28 then 143 on 2026-06-05; the latest snapshot is used as a restatement",
+   "message": "delivery_1178 / first_fulfilled_attributed_app_order: count 253 on 2026-05-28 then 143 on 2026-06-05; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2548",
     "outcome-report_2551"
    ],
-   "message": "delivery_1218 / retained_order_with_featured_creme_bar: count 196 on 2026-05-01 then 126 on 2026-05-06; the latest snapshot is used as a restatement",
+   "message": "delivery_1218 / retained_order_with_featured_creme_bar: count 196 on 2026-05-01 then 126 on 2026-05-06; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2555",
     "outcome-report_2558"
    ],
-   "message": "delivery_1221 / first_fulfilled_attributed_app_order: count 161 on 2026-04-06 then 91 on 2026-04-12; the latest snapshot is used as a restatement",
+   "message": "delivery_1221 / first_fulfilled_attributed_app_order: count 161 on 2026-04-06 then 91 on 2026-04-12; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2604",
     "outcome-report_2607"
    ],
-   "message": "delivery_1242 / verified_first_published_working_project: count 180 on 2026-01-30 then 80 on 2026-02-07; the latest snapshot is used as a restatement",
+   "message": "delivery_1242 / verified_first_published_working_project: count 180 on 2026-01-30 then 80 on 2026-02-07; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2630",
     "outcome-report_2633"
    ],
-   "message": "delivery_1254 / verified_first_published_working_project: count 216 on 2025-06-04 then 96 on 2025-06-10; the latest snapshot is used as a restatement",
+   "message": "delivery_1254 / verified_first_published_working_project: count 216 on 2025-06-04 then 96 on 2025-06-10; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2705",
     "outcome-report_2708"
    ],
-   "message": "delivery_1287 / attended_eligible_kangoo_e_tech_test_drive: count 156 on 2025-10-07 then 96 on 2025-10-11; the latest snapshot is used as a restatement",
+   "message": "delivery_1287 / attended_eligible_kangoo_e_tech_test_drive: count 156 on 2025-10-07 then 96 on 2025-10-11; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2723",
     "outcome-report_2726"
    ],
-   "message": "delivery_1295 / verified_eligible_in_store_purchase: count 60 on 2026-01-17 then 30 on 2026-01-24; the latest snapshot is used as a restatement",
+   "message": "delivery_1295 / verified_eligible_in_store_purchase: count 60 on 2026-01-17 then 30 on 2026-01-24; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2745",
     "outcome-report_2748"
    ],
-   "message": "delivery_1304 / fulfilled_eligible_first_grocery_order: count 176 on 2025-11-25 then 96 on 2025-12-01; the latest snapshot is used as a restatement",
+   "message": "delivery_1304 / fulfilled_eligible_first_grocery_order: count 176 on 2025-11-25 then 96 on 2025-12-01; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_3220",
     "outcome-report_5218"
    ],
-   "message": "delivery_1531 / first_fulfilled_attributed_app_order: count 152 on 2026-05-22 then 28 on 2026-06-05; the latest snapshot is used as a restatement",
+   "message": "delivery_1531 / first_fulfilled_attributed_app_order: count 152 on 2026-05-22 then 28 on 2026-06-05; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_3222",
     "outcome-report_5219"
    ],
-   "message": "delivery_1532 / first_fulfilled_attributed_app_order: count 88 on 2026-05-22 then 38 on 2026-06-05; the latest snapshot is used as a restatement",
+   "message": "delivery_1532 / first_fulfilled_attributed_app_order: count 88 on 2026-05-22 then 38 on 2026-06-05; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_3550",
     "outcome-report_5220"
    ],
-   "message": "delivery_1689 / first_fulfilled_attributed_app_order: count 40 on 2026-05-23 then 28 on 2026-06-05; the latest snapshot is used as a restatement",
+   "message": "delivery_1689 / first_fulfilled_attributed_app_order: count 40 on 2026-05-23 then 28 on 2026-06-05; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_3552",
     "outcome-report_5221"
    ],
-   "message": "delivery_1690 / first_fulfilled_attributed_app_order: count 92 on 2026-05-23 then 38 on 2026-06-05; the latest snapshot is used as a restatement",
+   "message": "delivery_1690 / first_fulfilled_attributed_app_order: count 92 on 2026-05-23 then 38 on 2026-06-05; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4157",
     "outcome-report_5234"
    ],
-   "message": "delivery_1978 / retained_eligible_soundgear_clips_order: count 108 on 2026-07-08 then 51 on 2026-07-16; the latest snapshot is used as a restatement",
+   "message": "delivery_1978 / retained_eligible_soundgear_clips_order: count 108 on 2026-07-08 then 51 on 2026-07-16; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4159",
     "outcome-report_5235"
    ],
-   "message": "delivery_1979 / retained_eligible_soundgear_clips_order: count 108 on 2026-07-08 then 69 on 2026-07-16; the latest snapshot is used as a restatement",
+   "message": "delivery_1979 / retained_eligible_soundgear_clips_order: count 108 on 2026-07-08 then 69 on 2026-07-16; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4186",
     "outcome-report_5270"
    ],
-   "message": "delivery_1992 / retained_eligible_air_monarch_iv_order: count 112 on 2026-08-03 then 93 on 2026-09-25; the latest snapshot is used as a restatement",
+   "message": "delivery_1992 / retained_eligible_air_monarch_iv_order: count 112 on 2026-08-03 then 93 on 2026-09-25; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4188",
     "outcome-report_5271"
    ],
-   "message": "delivery_1993 / retained_eligible_air_monarch_iv_order: count 112 on 2026-08-03 then 69 on 2026-09-25; the latest snapshot is used as a restatement",
+   "message": "delivery_1993 / retained_eligible_air_monarch_iv_order: count 112 on 2026-08-03 then 69 on 2026-09-25; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4192",
     "outcome-report_5250"
    ],
-   "message": "delivery_1995 / retained_order_with_featured_creme_bar: count 120 on 2026-04-29 then 101 on 2026-05-07; the latest snapshot is used as a restatement",
+   "message": "delivery_1995 / retained_order_with_featured_creme_bar: count 120 on 2026-04-29 then 101 on 2026-05-07; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4194",
     "outcome-report_5251"
    ],
-   "message": "delivery_1996 / retained_order_with_featured_creme_bar: count 120 on 2026-04-29 then 75 on 2026-05-07; the latest snapshot is used as a restatement",
+   "message": "delivery_1996 / retained_order_with_featured_creme_bar: count 120 on 2026-04-29 then 75 on 2026-05-07; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4198",
     "outcome-report_5262"
    ],
-   "message": "delivery_1998 / first_completed_eligible_trade_in_estimate: count 104 on 2026-10-19 then 74 on 2026-11-06; the latest snapshot is used as a restatement",
+   "message": "delivery_1998 / first_completed_eligible_trade_in_estimate: count 104 on 2026-10-19 then 74 on 2026-11-06; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4200",
     "outcome-report_5263"
    ],
-   "message": "delivery_1999 / first_completed_eligible_trade_in_estimate: count 104 on 2026-10-19 then 100 on 2026-11-06; the latest snapshot is used as a restatement",
+   "message": "delivery_1999 / first_completed_eligible_trade_in_estimate: count 104 on 2026-10-19 then 100 on 2026-11-06; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4234",
     "outcome-report_5230"
    ],
-   "message": "delivery_2015 / verified_first_published_working_project: count 99 on 2025-10-27 then 53 on 2026-02-06; the latest snapshot is used as a restatement",
+   "message": "delivery_2015 / verified_first_published_working_project: count 99 on 2025-10-27 then 53 on 2026-02-06; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4236",
     "outcome-report_5231"
    ],
-   "message": "delivery_2016 / verified_first_published_working_project: count 99 on 2025-10-27 then 39 on 2026-02-06; the latest snapshot is used as a restatement",
+   "message": "delivery_2016 / verified_first_published_working_project: count 99 on 2025-10-27 then 39 on 2026-02-06; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4240",
     "outcome-report_5226"
    ],
-   "message": "delivery_2018 / four_distinct_lines_active_and_ports_complete: count 54 on 2025-07-21 then 19 on 2026-03-13; the latest snapshot is used as a restatement",
+   "message": "delivery_2018 / four_distinct_lines_active_and_ports_complete: count 54 on 2025-07-21 then 19 on 2026-03-13; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4242",
     "outcome-report_5227"
    ],
-   "message": "delivery_2019 / four_distinct_lines_active_and_ports_complete: count 54 on 2025-07-21 then 26 on 2026-03-13; the latest snapshot is used as a restatement",
+   "message": "delivery_2019 / four_distinct_lines_active_and_ports_complete: count 54 on 2025-07-21 then 26 on 2026-03-13; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4354",
     "outcome-report_5236"
    ],
-   "message": "delivery_2072 / retained_eligible_soundgear_clips_order: count 72 on 2026-06-30 then 51 on 2026-07-16; the latest snapshot is used as a restatement",
+   "message": "delivery_2072 / retained_eligible_soundgear_clips_order: count 72 on 2026-06-30 then 51 on 2026-07-16; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4356",
     "outcome-report_5237"
    ],
-   "message": "delivery_2073 / retained_eligible_soundgear_clips_order: count 72 on 2026-06-30 then 69 on 2026-07-16; the latest snapshot is used as a restatement",
+   "message": "delivery_2073 / retained_eligible_soundgear_clips_order: count 72 on 2026-06-30 then 69 on 2026-07-16; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4377",
     "outcome-report_5222"
    ],
-   "message": "delivery_2083 / retained_eligible_fold8_switcher_order: count 108 on 2026-03-14 then 93 on 2026-03-26; the latest snapshot is used as a restatement",
+   "message": "delivery_2083 / retained_eligible_fold8_switcher_order: count 108 on 2026-03-14 then 93 on 2026-03-26; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4379",
     "outcome-report_5223"
    ],
-   "message": "delivery_2084 / retained_eligible_fold8_switcher_order: count 108 on 2026-03-14 then 69 on 2026-03-26; the latest snapshot is used as a restatement",
+   "message": "delivery_2084 / retained_eligible_fold8_switcher_order: count 108 on 2026-03-14 then 69 on 2026-03-26; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4391",
     "outcome-report_5232"
    ],
-   "message": "delivery_2090 / verified_first_published_working_project: count 55 on 2025-10-11 then 53 on 2026-02-06; the latest snapshot is used as a restatement",
+   "message": "delivery_2090 / verified_first_published_working_project: count 55 on 2025-10-11 then 53 on 2026-02-06; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4393",
     "outcome-report_5233"
    ],
-   "message": "delivery_2091 / verified_first_published_working_project: count 55 on 2025-10-11 then 39 on 2026-02-06; the latest snapshot is used as a restatement",
+   "message": "delivery_2091 / verified_first_published_working_project: count 55 on 2025-10-11 then 39 on 2026-02-06; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4427",
     "outcome-report_5254"
    ],
-   "message": "delivery_2107 / unique_confirmed_intended_guide_download: count 133 on 2025-12-04 then 68 on 2026-02-20; the latest snapshot is used as a restatement",
+   "message": "delivery_2107 / unique_confirmed_intended_guide_download: count 133 on 2025-12-04 then 68 on 2026-02-20; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4429",
     "outcome-report_5255"
    ],
-   "message": "delivery_2108 / unique_confirmed_intended_guide_download: count 133 on 2025-12-04 then 92 on 2026-02-20; the latest snapshot is used as a restatement",
+   "message": "delivery_2108 / unique_confirmed_intended_guide_download: count 133 on 2025-12-04 then 92 on 2026-02-20; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4439",
     "outcome-report_5246"
    ],
-   "message": "delivery_2113 / first_submitted_review_of_passing_agent_change: count 66 on 2026-10-01 then 31 on 2026-10-08; the latest snapshot is used as a restatement",
+   "message": "delivery_2113 / first_submitted_review_of_passing_agent_change: count 66 on 2026-10-01 then 31 on 2026-10-08; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4441",
     "outcome-report_5247"
    ],
-   "message": "delivery_2114 / first_submitted_review_of_passing_agent_change: count 66 on 2026-10-01 then 42 on 2026-10-08; the latest snapshot is used as a restatement",
+   "message": "delivery_2114 / first_submitted_review_of_passing_agent_change: count 66 on 2026-10-01 then 42 on 2026-10-08; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4457",
     "outcome-report_5238"
    ],
-   "message": "delivery_2122 / first_verified_assigned_workflow_after_install: count 66 on 2026-10-31 then 47 on 2026-11-13; the latest snapshot is used as a restatement",
+   "message": "delivery_2122 / first_verified_assigned_workflow_after_install: count 66 on 2026-10-31 then 47 on 2026-11-13; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4459",
     "outcome-report_5239"
    ],
-   "message": "delivery_2123 / first_verified_assigned_workflow_after_install: count 66 on 2026-10-31 then 64 on 2026-11-13; the latest snapshot is used as a restatement",
+   "message": "delivery_2123 / first_verified_assigned_workflow_after_install: count 66 on 2026-10-31 then 64 on 2026-11-13; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4550",
     "outcome-report_5258"
    ],
-   "message": "delivery_2166 / confirmed_eligible_kit_request: count 119 on 2026-01-17 then 49 on 2026-01-29; the latest snapshot is used as a restatement",
+   "message": "delivery_2166 / confirmed_eligible_kit_request: count 119 on 2026-01-17 then 49 on 2026-01-29; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4552",
     "outcome-report_5259"
    ],
-   "message": "delivery_2167 / confirmed_eligible_kit_request: count 119 on 2026-01-17 then 36 on 2026-01-29; the latest snapshot is used as a restatement",
+   "message": "delivery_2167 / confirmed_eligible_kit_request: count 119 on 2026-01-17 then 36 on 2026-01-29; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4649",
     "outcome-report_5242"
    ],
-   "message": "delivery_2212 / first_completed_assigned_test_mode_checkout: count 60 on 2026-10-12 then 46 on 2026-10-23; the latest snapshot is used as a restatement",
+   "message": "delivery_2212 / first_completed_assigned_test_mode_checkout: count 60 on 2026-10-12 then 46 on 2026-10-23; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4651",
     "outcome-report_5243"
    ],
-   "message": "delivery_2213 / first_completed_assigned_test_mode_checkout: count 60 on 2026-10-12 then 34 on 2026-10-23; the latest snapshot is used as a restatement",
+   "message": "delivery_2213 / first_completed_assigned_test_mode_checkout: count 60 on 2026-10-12 then 34 on 2026-10-23; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4664",
     "outcome-report_5248"
    ],
-   "message": "delivery_2219 / first_submitted_review_of_passing_agent_change: count 44 on 2026-09-22 then 31 on 2026-10-08; the latest snapshot is used as a restatement",
+   "message": "delivery_2219 / first_submitted_review_of_passing_agent_change: count 44 on 2026-09-22 then 31 on 2026-10-08; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4666",
     "outcome-report_5249"
    ],
-   "message": "delivery_2220 / first_submitted_review_of_passing_agent_change: count 44 on 2026-09-22 then 42 on 2026-10-08; the latest snapshot is used as a restatement",
+   "message": "delivery_2220 / first_submitted_review_of_passing_agent_change: count 44 on 2026-09-22 then 42 on 2026-10-08; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4679",
     "outcome-report_5266"
    ],
-   "message": "delivery_2226 / first_paid_delivered_eligible_app_order: count 112 on 2026-04-14 then 93 on 2026-11-19; the latest snapshot is used as a restatement",
+   "message": "delivery_2226 / first_paid_delivered_eligible_app_order: count 112 on 2026-04-14 then 93 on 2026-11-19; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4681",
     "outcome-report_5267"
    ],
-   "message": "delivery_2227 / first_paid_delivered_eligible_app_order: count 112 on 2026-04-14 then 69 on 2026-11-19; the latest snapshot is used as a restatement",
+   "message": "delivery_2227 / first_paid_delivered_eligible_app_order: count 112 on 2026-04-14 then 69 on 2026-11-19; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4685",
     "outcome-report_5274"
    ],
-   "message": "delivery_2229 / fulfilled_eligible_first_grocery_order: count 152 on 2026-04-12 then 82 on 2026-07-03; the latest snapshot is used as a restatement",
+   "message": "delivery_2229 / fulfilled_eligible_first_grocery_order: count 152 on 2026-04-12 then 82 on 2026-07-03; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4687",
     "outcome-report_5275"
    ],
-   "message": "delivery_2230 / fulfilled_eligible_first_grocery_order: count 152 on 2026-04-12 then 110 on 2026-07-03; the latest snapshot is used as a restatement",
+   "message": "delivery_2230 / fulfilled_eligible_first_grocery_order: count 152 on 2026-04-12 then 110 on 2026-07-03; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4691",
     "outcome-report_5252"
    ],
-   "message": "delivery_2232 / retained_order_with_featured_creme_bar: count 105 on 2026-05-01 then 101 on 2026-05-07; the latest snapshot is used as a restatement",
+   "message": "delivery_2232 / retained_order_with_featured_creme_bar: count 105 on 2026-05-01 then 101 on 2026-05-07; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4693",
     "outcome-report_5253"
    ],
-   "message": "delivery_2233 / retained_order_with_featured_creme_bar: count 105 on 2026-05-01 then 75 on 2026-05-07; the latest snapshot is used as a restatement",
+   "message": "delivery_2233 / retained_order_with_featured_creme_bar: count 105 on 2026-05-01 then 75 on 2026-05-07; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4703",
     "outcome-report_5260"
    ],
-   "message": "delivery_2238 / confirmed_eligible_kit_request: count 51 on 2026-01-05 then 49 on 2026-01-29; the latest snapshot is used as a restatement",
+   "message": "delivery_2238 / confirmed_eligible_kit_request: count 51 on 2026-01-05 then 49 on 2026-01-29; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4705",
     "outcome-report_5261"
    ],
-   "message": "delivery_2239 / confirmed_eligible_kit_request: count 51 on 2026-01-05 then 36 on 2026-01-29; the latest snapshot is used as a restatement",
+   "message": "delivery_2239 / confirmed_eligible_kit_request: count 51 on 2026-01-05 then 36 on 2026-01-29; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4727",
     "outcome-report_5276"
    ],
-   "message": "delivery_2249 / fulfilled_eligible_first_grocery_order: count 114 on 2026-04-29 then 82 on 2026-07-03; the latest snapshot is used as a restatement",
+   "message": "delivery_2249 / fulfilled_eligible_first_grocery_order: count 114 on 2026-04-29 then 82 on 2026-07-03; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4729",
     "outcome-report_5277"
    ],
-   "message": "delivery_2250 / fulfilled_eligible_first_grocery_order: count 114 on 2026-04-29 then 110 on 2026-07-03; the latest snapshot is used as a restatement",
+   "message": "delivery_2250 / fulfilled_eligible_first_grocery_order: count 114 on 2026-04-29 then 110 on 2026-07-03; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4753",
     "outcome-report_5264"
    ],
-   "message": "delivery_2262 / first_completed_eligible_trade_in_estimate: count 117 on 2026-10-27 then 74 on 2026-11-06; the latest snapshot is used as a restatement",
+   "message": "delivery_2262 / first_completed_eligible_trade_in_estimate: count 117 on 2026-10-27 then 74 on 2026-11-06; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4755",
     "outcome-report_5265"
    ],
-   "message": "delivery_2263 / first_completed_eligible_trade_in_estimate: count 117 on 2026-10-27 then 100 on 2026-11-06; the latest snapshot is used as a restatement",
+   "message": "delivery_2263 / first_completed_eligible_trade_in_estimate: count 117 on 2026-10-27 then 100 on 2026-11-06; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4759",
     "outcome-report_5268"
    ],
-   "message": "delivery_2265 / first_paid_delivered_eligible_app_order: count 96 on 2026-04-07 then 93 on 2026-11-19; the latest snapshot is used as a restatement",
+   "message": "delivery_2265 / first_paid_delivered_eligible_app_order: count 96 on 2026-04-07 then 93 on 2026-11-19; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4761",
     "outcome-report_5269"
    ],
-   "message": "delivery_2266 / first_paid_delivered_eligible_app_order: count 96 on 2026-04-07 then 69 on 2026-11-19; the latest snapshot is used as a restatement",
+   "message": "delivery_2266 / first_paid_delivered_eligible_app_order: count 96 on 2026-04-07 then 69 on 2026-11-19; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4765",
     "outcome-report_5224"
    ],
-   "message": "delivery_2268 / retained_eligible_fold8_switcher_order: count 96 on 2026-03-19 then 93 on 2026-03-26; the latest snapshot is used as a restatement",
+   "message": "delivery_2268 / retained_eligible_fold8_switcher_order: count 96 on 2026-03-19 then 93 on 2026-03-26; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4767",
     "outcome-report_5225"
    ],
-   "message": "delivery_2269 / retained_eligible_fold8_switcher_order: count 96 on 2026-03-19 then 69 on 2026-03-26; the latest snapshot is used as a restatement",
+   "message": "delivery_2269 / retained_eligible_fold8_switcher_order: count 96 on 2026-03-19 then 69 on 2026-03-26; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4851",
     "outcome-report_5244"
    ],
-   "message": "delivery_2309 / first_completed_assigned_test_mode_checkout: count 48 on 2026-10-15 then 46 on 2026-10-23; the latest snapshot is used as a restatement",
+   "message": "delivery_2309 / first_completed_assigned_test_mode_checkout: count 48 on 2026-10-15 then 46 on 2026-10-23; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4853",
     "outcome-report_5245"
    ],
-   "message": "delivery_2310 / first_completed_assigned_test_mode_checkout: count 48 on 2026-10-15 then 34 on 2026-10-23; the latest snapshot is used as a restatement",
+   "message": "delivery_2310 / first_completed_assigned_test_mode_checkout: count 48 on 2026-10-15 then 34 on 2026-10-23; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4877",
     "outcome-report_5256"
    ],
-   "message": "delivery_2322 / unique_confirmed_intended_guide_download: count 95 on 2025-11-24 then 68 on 2026-02-20; the latest snapshot is used as a restatement",
+   "message": "delivery_2322 / unique_confirmed_intended_guide_download: count 95 on 2025-11-24 then 68 on 2026-02-20; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4879",
     "outcome-report_5257"
    ],
-   "message": "delivery_2323 / unique_confirmed_intended_guide_download: count 95 on 2025-11-24 then 92 on 2026-02-20; the latest snapshot is used as a restatement",
+   "message": "delivery_2323 / unique_confirmed_intended_guide_download: count 95 on 2025-11-24 then 92 on 2026-02-20; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4906",
     "outcome-report_5272"
    ],
-   "message": "delivery_2336 / retained_eligible_air_monarch_iv_order: count 96 on 2026-08-25 then 93 on 2026-09-25; the latest snapshot is used as a restatement",
+   "message": "delivery_2336 / retained_eligible_air_monarch_iv_order: count 96 on 2026-08-25 then 93 on 2026-09-25; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4908",
     "outcome-report_5273"
    ],
-   "message": "delivery_2337 / retained_eligible_air_monarch_iv_order: count 96 on 2026-08-25 then 69 on 2026-09-25; the latest snapshot is used as a restatement",
+   "message": "delivery_2337 / retained_eligible_air_monarch_iv_order: count 96 on 2026-08-25 then 69 on 2026-09-25; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4956",
     "outcome-report_5228"
    ],
-   "message": "delivery_2360 / four_distinct_lines_active_and_ports_complete: count 27 on 2025-08-03 then 19 on 2026-03-13; the latest snapshot is used as a restatement",
+   "message": "delivery_2360 / four_distinct_lines_active_and_ports_complete: count 27 on 2025-08-03 then 19 on 2026-03-13; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4958",
     "outcome-report_5229"
    ],
-   "message": "delivery_2361 / four_distinct_lines_active_and_ports_complete: count 27 on 2025-08-03 then 26 on 2026-03-13; the latest snapshot is used as a restatement",
+   "message": "delivery_2361 / four_distinct_lines_active_and_ports_complete: count 27 on 2025-08-03 then 26 on 2026-03-13; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4974",
     "outcome-report_5240"
    ],
-   "message": "delivery_2369 / first_verified_assigned_workflow_after_install: count 66 on 2026-11-01 then 47 on 2026-11-13; the latest snapshot is used as a restatement",
+   "message": "delivery_2369 / first_verified_assigned_workflow_after_install: count 66 on 2026-11-01 then 47 on 2026-11-13; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_4976",
     "outcome-report_5241"
    ],
-   "message": "delivery_2370 / first_verified_assigned_workflow_after_install: count 66 on 2026-11-01 then 64 on 2026-11-13; the latest snapshot is used as a restatement",
+   "message": "delivery_2370 / first_verified_assigned_workflow_after_install: count 66 on 2026-11-01 then 64 on 2026-11-13; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1354",
     "outcome-report_5217"
    ],
-   "message": "delivery_649 / retained_eligible_air_monarch_iv_order: count 90 on 2026-09-14 then 83 on 2026-09-25; the latest snapshot is used as a restatement",
+   "message": "delivery_649 / retained_eligible_air_monarch_iv_order: count 90 on 2026-09-14 then 83 on 2026-09-25; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1651",
     "outcome-report_1654"
    ],
-   "message": "delivery_825 / retained_eligible_fold8_switcher_order: count 228 on 2026-03-16 then 108 on 2026-03-18; the latest snapshot is used as a restatement",
+   "message": "delivery_825 / retained_eligible_fold8_switcher_order: count 228 on 2026-03-16 then 108 on 2026-03-18; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1666",
     "outcome-report_1669"
    ],
-   "message": "delivery_831 / fulfilled_paid_featured_tiramisu_drink_order: count 220 on 2026-07-16 then 120 on 2026-07-25; the latest snapshot is used as a restatement",
+   "message": "delivery_831 / fulfilled_paid_featured_tiramisu_drink_order: count 220 on 2026-07-16 then 120 on 2026-07-25; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1679",
     "outcome-report_1682"
    ],
-   "message": "delivery_837 / four_distinct_lines_active_and_ports_complete: count 88 on 2026-02-21 then 48 on 2026-02-23; the latest snapshot is used as a restatement",
+   "message": "delivery_837 / four_distinct_lines_active_and_ports_complete: count 88 on 2026-02-21 then 48 on 2026-02-23; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1686",
     "outcome-report_1689"
    ],
-   "message": "delivery_840 / first_confirmed_two_channel_cross_post: count 69 on 2026-04-01 then 39 on 2026-04-10; the latest snapshot is used as a restatement",
+   "message": "delivery_840 / first_confirmed_two_channel_cross_post: count 69 on 2026-04-01 then 39 on 2026-04-10; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1693",
     "outcome-report_1696"
    ],
-   "message": "delivery_843 / retained_eligible_coastal_collection_order: count 160 on 2026-06-08 then 80 on 2026-06-10; the latest snapshot is used as a restatement",
+   "message": "delivery_843 / retained_eligible_coastal_collection_order: count 160 on 2026-06-08 then 80 on 2026-06-10; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1710",
     "outcome-report_1713"
    ],
-   "message": "delivery_850 / confirmed_eligible_gift_claim: count 288 on 2026-12-03 then 128 on 2026-12-12; the latest snapshot is used as a restatement",
+   "message": "delivery_850 / confirmed_eligible_gift_claim: count 288 on 2026-12-03 then 128 on 2026-12-12; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1823",
     "outcome-report_1826"
    ],
-   "message": "delivery_898 / first_confirmed_two_channel_cross_post: count 92 on 2026-02-14 then 52 on 2026-02-21; the latest snapshot is used as a restatement",
+   "message": "delivery_898 / first_confirmed_two_channel_cross_post: count 92 on 2026-02-14 then 52 on 2026-02-21; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1841",
     "outcome-report_1844"
    ],
-   "message": "delivery_906 / retained_eligible_air_monarch_iv_order: count 391 on 2026-05-22 then 221 on 2026-05-24; the latest snapshot is used as a restatement",
+   "message": "delivery_906 / retained_eligible_air_monarch_iv_order: count 391 on 2026-05-22 then 221 on 2026-05-24; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1872",
     "outcome-report_1875"
    ],
-   "message": "delivery_920 / retained_eligible_coastal_collection_order: count 160 on 2026-06-16 then 80 on 2026-06-20; the latest snapshot is used as a restatement",
+   "message": "delivery_920 / retained_eligible_coastal_collection_order: count 160 on 2026-06-16 then 80 on 2026-06-20; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
    "code": "out_of_order",
@@ -4703,88 +4703,88 @@
    "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
-    "outcome-report_5212",
+    "outcome-report_1879",
     "outcome-report_1882"
    ],
-   "message": "delivery_923 / confirmed_eligible_kit_request: count 27 on 2026-01-29 then 13 on 2026-01-30; the latest snapshot is used as a restatement",
+   "message": "delivery_923 / confirmed_eligible_kit_request: count 23 on 2026-01-26 then 13 on 2026-01-30; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1931",
     "outcome-report_1934"
    ],
-   "message": "delivery_946 / first_verified_assigned_workflow_after_install: count 144 on 2026-11-03 then 84 on 2026-11-09; the latest snapshot is used as a restatement",
+   "message": "delivery_946 / first_verified_assigned_workflow_after_install: count 144 on 2026-11-03 then 84 on 2026-11-09; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1938",
     "outcome-report_1941"
    ],
-   "message": "delivery_949 / attended_eligible_kangoo_e_tech_test_drive: count 130 on 2026-04-19 then 80 on 2026-04-25; the latest snapshot is used as a restatement",
+   "message": "delivery_949 / attended_eligible_kangoo_e_tech_test_drive: count 130 on 2026-04-19 then 80 on 2026-04-25; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1945",
     "outcome-report_1948"
    ],
-   "message": "delivery_952 / retained_eligible_playset_order: count 260 on 2026-12-12 then 160 on 2026-12-15; the latest snapshot is used as a restatement",
+   "message": "delivery_952 / retained_eligible_playset_order: count 260 on 2026-12-12 then 160 on 2026-12-15; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1952",
     "outcome-report_1955"
    ],
-   "message": "delivery_955 / net_fulfilled_featured_apple_unit: count 105 on 2026-12-12 then 55 on 2026-12-19; the latest snapshot is used as a restatement",
+   "message": "delivery_955 / net_fulfilled_featured_apple_unit: count 105 on 2026-12-12 then 55 on 2026-12-19; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_1966",
     "outcome-report_1969"
    ],
-   "message": "delivery_961 / attended_qualified_token_spend_demo: count 150 on 2026-01-09 then 90 on 2026-01-16; the latest snapshot is used as a restatement",
+   "message": "delivery_961 / attended_qualified_token_spend_demo: count 150 on 2026-01-09 then 90 on 2026-01-16; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "snapshot_decrease",
+   "code": "restated_snapshot",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2049",
     "outcome-report_2052"
    ],
-   "message": "delivery_997 / retained_eligible_stack_case_order: count 140 on 2025-11-14 then 90 on 2025-11-17; the latest snapshot is used as a restatement",
+   "message": "delivery_997 / retained_eligible_stack_case_order: count 140 on 2025-11-14 then 90 on 2025-11-17; the later report declares a restatement, so it replaces the earlier one",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
    "code": "out_of_order",
@@ -4836,2001 +4836,1264 @@
    "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4157",
-    "outcome-report_5234"
-   ],
-   "message": "scope scope_1094, ad ad_200, event retained_eligible_soundgear_clips_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4159",
-    "outcome-report_5235"
-   ],
-   "message": "scope scope_1094, ad ad_201, event retained_eligible_soundgear_clips_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4188",
-    "outcome-report_5271"
-   ],
-   "message": "scope scope_1104, ad ad_218, event retained_eligible_air_monarch_iv_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4186",
-    "outcome-report_5270"
-   ],
-   "message": "scope scope_1104, ad ad_219, event retained_eligible_air_monarch_iv_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4192",
-    "outcome-report_5250"
-   ],
-   "message": "scope scope_1106, ad ad_208, event retained_order_with_featured_creme_bar: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4194",
-    "outcome-report_5251"
-   ],
-   "message": "scope scope_1106, ad ad_209, event retained_order_with_featured_creme_bar: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4198",
-    "outcome-report_5262"
-   ],
-   "message": "scope scope_1108, ad ad_214, event first_completed_eligible_trade_in_estimate: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4200",
-    "outcome-report_5263"
-   ],
-   "message": "scope scope_1108, ad ad_215, event first_completed_eligible_trade_in_estimate: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4236",
-    "outcome-report_5231"
-   ],
-   "message": "scope scope_1120, ad ad_198, event verified_first_published_working_project: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4234",
-    "outcome-report_5230"
-   ],
-   "message": "scope scope_1120, ad ad_199, event verified_first_published_working_project: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4240",
-    "outcome-report_5226"
-   ],
-   "message": "scope scope_1122, ad ad_196, event four_distinct_lines_active_and_ports_complete: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4242",
-    "outcome-report_5227"
-   ],
-   "message": "scope scope_1122, ad ad_197, event four_distinct_lines_active_and_ports_complete: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4354",
-    "outcome-report_5236"
-   ],
-   "message": "scope scope_1161, ad ad_200, event retained_eligible_soundgear_clips_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4356",
-    "outcome-report_5237"
-   ],
-   "message": "scope scope_1161, ad ad_201, event retained_eligible_soundgear_clips_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4379",
-    "outcome-report_5223"
-   ],
-   "message": "scope scope_1169, ad ad_194, event retained_eligible_fold8_switcher_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4377",
-    "outcome-report_5222"
-   ],
-   "message": "scope scope_1169, ad ad_195, event retained_eligible_fold8_switcher_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4393",
-    "outcome-report_5233"
-   ],
-   "message": "scope scope_1174, ad ad_198, event verified_first_published_working_project: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4391",
-    "outcome-report_5232"
-   ],
-   "message": "scope scope_1174, ad ad_199, event verified_first_published_working_project: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4429",
-    "outcome-report_5255"
-   ],
-   "message": "scope scope_1186, ad ad_210, event unique_confirmed_intended_guide_download: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4427",
-    "outcome-report_5254"
-   ],
-   "message": "scope scope_1186, ad ad_211, event unique_confirmed_intended_guide_download: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4439",
-    "outcome-report_5246"
-   ],
-   "message": "scope scope_1190, ad ad_206, event first_submitted_review_of_passing_agent_change: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4441",
-    "outcome-report_5247"
-   ],
-   "message": "scope scope_1190, ad ad_207, event first_submitted_review_of_passing_agent_change: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4457",
-    "outcome-report_5238"
-   ],
-   "message": "scope scope_1196, ad ad_202, event first_verified_assigned_workflow_after_install: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4459",
-    "outcome-report_5239"
-   ],
-   "message": "scope scope_1196, ad ad_203, event first_verified_assigned_workflow_after_install: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4552",
-    "outcome-report_5259"
-   ],
-   "message": "scope scope_1229, ad ad_212, event confirmed_eligible_kit_request: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4550",
-    "outcome-report_5258"
-   ],
-   "message": "scope scope_1229, ad ad_213, event confirmed_eligible_kit_request: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4651",
-    "outcome-report_5243"
-   ],
-   "message": "scope scope_1263, ad ad_204, event first_completed_assigned_test_mode_checkout: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4649",
-    "outcome-report_5242"
-   ],
-   "message": "scope scope_1263, ad ad_205, event first_completed_assigned_test_mode_checkout: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4664",
-    "outcome-report_5248"
-   ],
-   "message": "scope scope_1268, ad ad_206, event first_submitted_review_of_passing_agent_change: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4666",
-    "outcome-report_5249"
-   ],
-   "message": "scope scope_1268, ad ad_207, event first_submitted_review_of_passing_agent_change: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4679",
-    "outcome-report_5266"
-   ],
-   "message": "scope scope_1273, ad ad_216, event first_paid_delivered_eligible_app_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4681",
-    "outcome-report_5267"
-   ],
-   "message": "scope scope_1273, ad ad_217, event first_paid_delivered_eligible_app_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4687",
-    "outcome-report_5275"
-   ],
-   "message": "scope scope_1275, ad ad_220, event fulfilled_eligible_first_grocery_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4685",
-    "outcome-report_5274"
-   ],
-   "message": "scope scope_1275, ad ad_221, event fulfilled_eligible_first_grocery_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4691",
-    "outcome-report_5252"
-   ],
-   "message": "scope scope_1277, ad ad_208, event retained_order_with_featured_creme_bar: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4693",
-    "outcome-report_5253"
-   ],
-   "message": "scope scope_1277, ad ad_209, event retained_order_with_featured_creme_bar: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4705",
-    "outcome-report_5261"
-   ],
-   "message": "scope scope_1281, ad ad_212, event confirmed_eligible_kit_request: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4703",
-    "outcome-report_5260"
-   ],
-   "message": "scope scope_1281, ad ad_213, event confirmed_eligible_kit_request: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4729",
-    "outcome-report_5277"
-   ],
-   "message": "scope scope_1289, ad ad_220, event fulfilled_eligible_first_grocery_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4727",
-    "outcome-report_5276"
-   ],
-   "message": "scope scope_1289, ad ad_221, event fulfilled_eligible_first_grocery_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4753",
-    "outcome-report_5264"
-   ],
-   "message": "scope scope_1299, ad ad_214, event first_completed_eligible_trade_in_estimate: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4755",
-    "outcome-report_5265"
-   ],
-   "message": "scope scope_1299, ad ad_215, event first_completed_eligible_trade_in_estimate: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4759",
-    "outcome-report_5268"
-   ],
-   "message": "scope scope_1301, ad ad_216, event first_paid_delivered_eligible_app_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4761",
-    "outcome-report_5269"
-   ],
-   "message": "scope scope_1301, ad ad_217, event first_paid_delivered_eligible_app_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4767",
-    "outcome-report_5225"
-   ],
-   "message": "scope scope_1303, ad ad_194, event retained_eligible_fold8_switcher_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4765",
-    "outcome-report_5224"
-   ],
-   "message": "scope scope_1303, ad ad_195, event retained_eligible_fold8_switcher_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4853",
-    "outcome-report_5245"
-   ],
-   "message": "scope scope_1333, ad ad_204, event first_completed_assigned_test_mode_checkout: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4851",
-    "outcome-report_5244"
-   ],
-   "message": "scope scope_1333, ad ad_205, event first_completed_assigned_test_mode_checkout: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4879",
-    "outcome-report_5257"
-   ],
-   "message": "scope scope_1342, ad ad_210, event unique_confirmed_intended_guide_download: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4877",
-    "outcome-report_5256"
-   ],
-   "message": "scope scope_1342, ad ad_211, event unique_confirmed_intended_guide_download: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4908",
-    "outcome-report_5273"
-   ],
-   "message": "scope scope_1353, ad ad_218, event retained_eligible_air_monarch_iv_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4906",
-    "outcome-report_5272"
-   ],
-   "message": "scope scope_1353, ad ad_219, event retained_eligible_air_monarch_iv_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4956",
-    "outcome-report_5228"
-   ],
-   "message": "scope scope_1371, ad ad_196, event four_distinct_lines_active_and_ports_complete: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4958",
-    "outcome-report_5229"
-   ],
-   "message": "scope scope_1371, ad ad_197, event four_distinct_lines_active_and_ports_complete: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4974",
-    "outcome-report_5240"
-   ],
-   "message": "scope scope_1377, ad ad_202, event first_verified_assigned_workflow_after_install: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_4976",
-    "outcome-report_5241"
-   ],
-   "message": "scope scope_1377, ad ad_203, event first_verified_assigned_workflow_after_install: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1352",
-    "outcome-report_1354",
-    "outcome-report_5217"
-   ],
-   "message": "scope scope_208, ad ad_173, event retained_eligible_air_monarch_iv_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_5213",
-    "outcome-report_5214",
-    "outcome-report_5215",
-    "outcome-report_5216"
-   ],
-   "message": "scope scope_241, ad ad_184, event verified_first_sandbox_campaign_published: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1642",
-    "outcome-report_1643"
-   ],
-   "message": "scope scope_333, ad ad_41, event retained_eligible_fold8_switcher_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1651",
-    "outcome-report_1654"
-   ],
-   "message": "scope scope_336, ad ad_41, event retained_eligible_fold8_switcher_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1660",
-    "outcome-report_1661"
-   ],
-   "message": "scope scope_338, ad ad_46, event unique_confirmed_ai_factory_guide_download: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1666",
-    "outcome-report_1669"
-   ],
-   "message": "scope scope_340, ad ad_102, event fulfilled_paid_featured_tiramisu_drink_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1679",
-    "outcome-report_1682"
-   ],
-   "message": "scope scope_345, ad ad_28, event four_distinct_lines_active_and_ports_complete: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1686",
-    "outcome-report_1689"
-   ],
-   "message": "scope scope_347, ad ad_58, event first_confirmed_two_channel_cross_post: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1693",
-    "outcome-report_1696"
-   ],
-   "message": "scope scope_349, ad ad_123, event retained_eligible_coastal_collection_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1702",
-    "outcome-report_1703"
-   ],
-   "message": "scope scope_351, ad ad_92, event retained_eligible_air_monarch_iv_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1707",
-    "outcome-report_1708"
-   ],
-   "message": "scope scope_352, ad ad_127, event retained_order_with_featured_creme_bar: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1710",
-    "outcome-report_1713"
-   ],
-   "message": "scope scope_353, ad ad_21, event confirmed_eligible_gift_claim: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1719",
-    "outcome-report_1720"
-   ],
-   "message": "scope scope_355, ad ad_123, event retained_eligible_coastal_collection_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1724",
-    "outcome-report_1725"
-   ],
-   "message": "scope scope_356, ad ad_75, event attended_eligible_kangoo_e_tech_test_drive: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1738",
-    "outcome-report_1739"
-   ],
-   "message": "scope scope_360, ad ad_13, event first_fulfilled_attributed_app_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1743",
-    "outcome-report_1744"
-   ],
-   "message": "scope scope_361, ad ad_13, event first_fulfilled_attributed_app_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1761",
-    "outcome-report_1762"
-   ],
-   "message": "scope scope_366, ad ad_58, event first_confirmed_two_channel_cross_post: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1782",
-    "outcome-report_1783"
-   ],
-   "message": "scope scope_372, ad ad_81, event fulfilled_eligible_first_grocery_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1793",
-    "outcome-report_1794"
-   ],
-   "message": "scope scope_376, ad ad_37, event first_completed_eligible_trade_in_estimate: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1798",
-    "outcome-report_1799"
-   ],
-   "message": "scope scope_377, ad ad_54, event attended_qualified_token_spend_demo: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1812",
-    "outcome-report_1813"
-   ],
-   "message": "scope scope_381, ad ad_113, event verified_first_published_working_project: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1820",
-    "outcome-report_1821"
-   ],
-   "message": "scope scope_383, ad ad_24, event unique_confirmed_intended_guide_download: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1823",
-    "outcome-report_1826"
-   ],
-   "message": "scope scope_384, ad ad_58, event first_confirmed_two_channel_cross_post: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1832",
-    "outcome-report_1833"
-   ],
-   "message": "scope scope_386, ad ad_41, event retained_eligible_fold8_switcher_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1841",
-    "outcome-report_1844"
-   ],
-   "message": "scope scope_389, ad ad_92, event retained_eligible_air_monarch_iv_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1856",
-    "outcome-report_1857"
-   ],
-   "message": "scope scope_393, ad ad_131, event verified_first_sandbox_campaign_published: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1872",
-    "outcome-report_1875"
-   ],
-   "message": "scope scope_398, ad ad_123, event retained_eligible_coastal_collection_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1879",
-    "outcome-report_1882",
-    "outcome-report_5212"
-   ],
-   "message": "scope scope_400, ad ad_01, event confirmed_eligible_kit_request: 3 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1894",
-    "outcome-report_1895"
-   ],
-   "message": "scope scope_404, ad ad_28, event four_distinct_lines_active_and_ports_complete: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1902",
-    "outcome-report_1903"
-   ],
-   "message": "scope scope_406, ad ad_75, event attended_eligible_kangoo_e_tech_test_drive: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1910",
-    "outcome-report_1911"
-   ],
-   "message": "scope scope_408, ad ad_50, event retained_eligible_playset_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1931",
-    "outcome-report_1934"
-   ],
-   "message": "scope scope_415, ad ad_139, event first_verified_assigned_workflow_after_install: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1938",
-    "outcome-report_1941"
-   ],
-   "message": "scope scope_417, ad ad_75, event attended_eligible_kangoo_e_tech_test_drive: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1945",
-    "outcome-report_1948"
-   ],
-   "message": "scope scope_419, ad ad_50, event retained_eligible_playset_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1952",
-    "outcome-report_1955"
-   ],
-   "message": "scope scope_421, ad ad_09, event net_fulfilled_featured_apple_unit: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1966",
-    "outcome-report_1969"
-   ],
-   "message": "scope scope_425, ad ad_54, event attended_qualified_token_spend_demo: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1975",
-    "outcome-report_1976"
-   ],
-   "message": "scope scope_427, ad ad_135, event first_submitted_review_of_passing_agent_change: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_1989",
-    "outcome-report_1990"
-   ],
-   "message": "scope scope_431, ad ad_72, event verified_eligible_in_store_purchase: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2000",
-    "outcome-report_2001"
-   ],
-   "message": "scope scope_435, ad ad_123, event retained_eligible_coastal_collection_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2018",
-    "outcome-report_2019"
-   ],
-   "message": "scope scope_440, ad ad_102, event fulfilled_paid_featured_tiramisu_drink_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2026",
-    "outcome-report_2027"
-   ],
-   "message": "scope scope_442, ad ad_54, event attended_qualified_token_spend_demo: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2034",
-    "outcome-report_2035"
-   ],
-   "message": "scope scope_444, ad ad_97, event fulfilled_first_app_order_from_new_install: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2049",
-    "outcome-report_2052"
-   ],
-   "message": "scope scope_449, ad ad_33, event retained_eligible_stack_case_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2056",
     "outcome-report_2059"
    ],
-   "message": "scope scope_451, ad ad_131, event verified_first_sandbox_campaign_published: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1000 / verified_first_sandbox_campaign_published: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2065",
-    "outcome-report_2066"
-   ],
-   "message": "scope scope_453, ad ad_67, event fulfilled_featured_multipack_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2070",
-    "outcome-report_2071"
-   ],
-   "message": "scope scope_454, ad ad_127, event retained_order_with_featured_creme_bar: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2082",
-    "outcome-report_2083"
-   ],
-   "message": "scope scope_457, ad ad_46, event unique_confirmed_ai_factory_guide_download: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2090",
-    "outcome-report_2091"
-   ],
-   "message": "scope scope_459, ad ad_58, event first_confirmed_two_channel_cross_post: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2102",
     "outcome-report_2105"
    ],
-   "message": "scope scope_463, ad ad_09, event net_fulfilled_featured_apple_unit: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1019 / net_fulfilled_featured_apple_unit: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2124",
-    "outcome-report_2125"
-   ],
-   "message": "scope scope_469, ad ad_135, event first_submitted_review_of_passing_agent_change: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2130",
     "outcome-report_2133"
    ],
-   "message": "scope scope_471, ad ad_33, event retained_eligible_stack_case_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1031 / retained_eligible_stack_case_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2143",
     "outcome-report_2146"
    ],
-   "message": "scope scope_475, ad ad_127, event retained_order_with_featured_creme_bar: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1037 / retained_order_with_featured_creme_bar: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2152",
-    "outcome-report_2153"
-   ],
-   "message": "scope scope_477, ad ad_33, event retained_eligible_stack_case_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2161",
     "outcome-report_2164"
    ],
-   "message": "scope scope_480, ad ad_41, event retained_eligible_fold8_switcher_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1045 / retained_eligible_fold8_switcher_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2168",
     "outcome-report_2171"
    ],
-   "message": "scope scope_482, ad ad_131, event verified_first_sandbox_campaign_published: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1048 / verified_first_sandbox_campaign_published: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2183",
-    "outcome-report_2184"
-   ],
-   "message": "scope scope_486, ad ad_131, event verified_first_sandbox_campaign_published: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2188",
-    "outcome-report_2189"
-   ],
-   "message": "scope scope_487, ad ad_117, event retained_eligible_soundgear_clips_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2197",
-    "outcome-report_2200",
-    "outcome-report_5211"
+    "outcome-report_2200"
    ],
-   "message": "scope scope_490, ad ad_01, event confirmed_eligible_kit_request: 3 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1061 / confirmed_eligible_kit_request: definition 'Signed seven-day reconciliation. One eligible kit ' then 'Signed seven-day reconciliation. One eligible kit ' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2206",
-    "outcome-report_2207"
-   ],
-   "message": "scope scope_492, ad ad_85, event first_paid_delivered_eligible_app_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2209",
     "outcome-report_2212"
    ],
-   "message": "scope scope_493, ad ad_72, event verified_eligible_in_store_purchase: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1066 / verified_eligible_in_store_purchase: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2223",
     "outcome-report_2226"
    ],
-   "message": "scope scope_498, ad ad_50, event retained_eligible_playset_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1072 / retained_eligible_playset_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2230",
     "outcome-report_2233"
    ],
-   "message": "scope scope_500, ad ad_81, event fulfilled_eligible_first_grocery_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1075 / fulfilled_eligible_first_grocery_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2244",
     "outcome-report_2247"
    ],
-   "message": "scope scope_504, ad ad_92, event retained_eligible_air_monarch_iv_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1081 / retained_eligible_air_monarch_iv_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2253",
-    "outcome-report_2254"
-   ],
-   "message": "scope scope_506, ad ad_33, event retained_eligible_stack_case_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2256",
     "outcome-report_2259"
    ],
-   "message": "scope scope_507, ad ad_24, event unique_confirmed_intended_guide_download: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1086 / unique_confirmed_intended_guide_download: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2263",
     "outcome-report_2266"
    ],
-   "message": "scope scope_509, ad ad_139, event first_verified_assigned_workflow_after_install: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1089 / first_verified_assigned_workflow_after_install: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2291",
-    "outcome-report_2292"
-   ],
-   "message": "scope scope_517, ad ad_28, event four_distinct_lines_active_and_ports_complete: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2303",
     "outcome-report_2306"
    ],
-   "message": "scope scope_521, ad ad_21, event confirmed_eligible_gift_claim: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1107 / confirmed_eligible_gift_claim: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2317",
     "outcome-report_2320"
    ],
-   "message": "scope scope_525, ad ad_107, event first_completed_assigned_test_mode_checkout: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1113 / first_completed_assigned_test_mode_checkout: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2324",
     "outcome-report_2327"
    ],
-   "message": "scope scope_527, ad ad_54, event attended_qualified_token_spend_demo: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1116 / attended_qualified_token_spend_demo: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2333",
-    "outcome-report_2334"
-   ],
-   "message": "scope scope_529, ad ad_117, event retained_eligible_soundgear_clips_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2350",
-    "outcome-report_2351"
-   ],
-   "message": "scope scope_534, ad ad_113, event verified_first_published_working_project: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2376",
-    "outcome-report_2377"
-   ],
-   "message": "scope scope_542, ad ad_72, event verified_eligible_in_store_purchase: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2387",
-    "outcome-report_2388"
-   ],
-   "message": "scope scope_546, ad ad_24, event unique_confirmed_intended_guide_download: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2392",
-    "outcome-report_2393"
-   ],
-   "message": "scope scope_547, ad ad_01, event confirmed_eligible_kit_request: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2395",
     "outcome-report_2398"
    ],
-   "message": "scope scope_548, ad ad_107, event first_completed_assigned_test_mode_checkout: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1148 / first_completed_assigned_test_mode_checkout: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2402",
     "outcome-report_2405"
    ],
-   "message": "scope scope_550, ad ad_24, event unique_confirmed_intended_guide_download: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1151 / unique_confirmed_intended_guide_download: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2411",
-    "outcome-report_2412"
-   ],
-   "message": "scope scope_552, ad ad_21, event confirmed_eligible_gift_claim: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2424",
     "outcome-report_2427"
    ],
-   "message": "scope scope_556, ad ad_28, event four_distinct_lines_active_and_ports_complete: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1160 / four_distinct_lines_active_and_ports_complete: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2449",
     "outcome-report_2452"
    ],
-   "message": "scope scope_564, ad ad_102, event fulfilled_paid_featured_tiramisu_drink_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1172 / fulfilled_paid_featured_tiramisu_drink_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2462",
     "outcome-report_2465"
    ],
-   "message": "scope scope_568, ad ad_13, event first_fulfilled_attributed_app_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1178 / first_fulfilled_attributed_app_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2483",
-    "outcome-report_2484"
-   ],
-   "message": "scope scope_574, ad ad_102, event fulfilled_paid_featured_tiramisu_drink_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2491",
-    "outcome-report_2492"
-   ],
-   "message": "scope scope_576, ad ad_01, event confirmed_eligible_kit_request: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2514",
-    "outcome-report_2515"
-   ],
-   "message": "scope scope_583, ad ad_67, event fulfilled_featured_multipack_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2548",
     "outcome-report_2551"
    ],
-   "message": "scope scope_594, ad ad_127, event retained_order_with_featured_creme_bar: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1218 / retained_order_with_featured_creme_bar: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2555",
     "outcome-report_2558"
    ],
-   "message": "scope scope_596, ad ad_13, event first_fulfilled_attributed_app_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1221 / first_fulfilled_attributed_app_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2570",
-    "outcome-report_2571"
-   ],
-   "message": "scope scope_600, ad ad_92, event retained_eligible_air_monarch_iv_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2575",
-    "outcome-report_2576"
-   ],
-   "message": "scope scope_601, ad ad_107, event first_completed_assigned_test_mode_checkout: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2590",
-    "outcome-report_2591"
-   ],
-   "message": "scope scope_605, ad ad_63, event eligible_attributed_first_app_open: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2601",
-    "outcome-report_2602"
-   ],
-   "message": "scope scope_608, ad ad_97, event fulfilled_first_app_order_from_new_install: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2604",
     "outcome-report_2607"
    ],
-   "message": "scope scope_609, ad ad_113, event verified_first_published_working_project: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1242 / verified_first_published_working_project: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2630",
     "outcome-report_2633"
    ],
-   "message": "scope scope_617, ad ad_113, event verified_first_published_working_project: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1254 / verified_first_published_working_project: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2639",
-    "outcome-report_2640"
-   ],
-   "message": "scope scope_619, ad ad_63, event eligible_attributed_first_app_open: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2651",
-    "outcome-report_2652"
-   ],
-   "message": "scope scope_622, ad ad_50, event retained_eligible_playset_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2668",
-    "outcome-report_2669"
-   ],
-   "message": "scope scope_627, ad ad_09, event net_fulfilled_featured_apple_unit: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2673",
-    "outcome-report_2674"
-   ],
-   "message": "scope scope_628, ad ad_21, event confirmed_eligible_gift_claim: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2687",
-    "outcome-report_2688"
-   ],
-   "message": "scope scope_632, ad ad_107, event first_completed_assigned_test_mode_checkout: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2705",
     "outcome-report_2708"
    ],
-   "message": "scope scope_638, ad ad_75, event attended_eligible_kangoo_e_tech_test_drive: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1287 / attended_eligible_kangoo_e_tech_test_drive: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2720",
-    "outcome-report_2721"
-   ],
-   "message": "scope scope_642, ad ad_09, event net_fulfilled_featured_apple_unit: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2723",
     "outcome-report_2726"
    ],
-   "message": "scope scope_643, ad ad_72, event verified_eligible_in_store_purchase: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1295 / verified_eligible_in_store_purchase: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2732",
-    "outcome-report_2733"
-   ],
-   "message": "scope scope_646, ad ad_139, event first_verified_assigned_workflow_after_install: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2737",
-    "outcome-report_2738"
-   ],
-   "message": "scope scope_647, ad ad_81, event fulfilled_eligible_first_grocery_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2742",
-    "outcome-report_2743"
-   ],
-   "message": "scope scope_648, ad ad_85, event first_paid_delivered_eligible_app_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_2745",
     "outcome-report_2748"
    ],
-   "message": "scope scope_649, ad ad_81, event fulfilled_eligible_first_grocery_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1304 / fulfilled_eligible_first_grocery_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2760",
-    "outcome-report_2761"
-   ],
-   "message": "scope scope_653, ad ad_37, event first_completed_eligible_trade_in_estimate: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
-   "entity": "outcome",
-   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
-   "ids": [
-    "outcome-report_2765",
-    "outcome-report_2766"
-   ],
-   "message": "scope scope_654, ad ad_139, event first_verified_assigned_workflow_after_install: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
-   "request": null,
-   "severity": "warning"
-  },
-  {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_3220",
     "outcome-report_5218"
    ],
-   "message": "scope scope_792, ad ad_192, event first_fulfilled_attributed_app_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1531 / first_fulfilled_attributed_app_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_3222",
     "outcome-report_5219"
    ],
-   "message": "scope scope_792, ad ad_193, event first_fulfilled_attributed_app_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1532 / first_fulfilled_attributed_app_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_3550",
     "outcome-report_5220"
    ],
-   "message": "scope scope_896, ad ad_192, event first_fulfilled_attributed_app_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1689 / first_fulfilled_attributed_app_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
   },
   {
-   "code": "definition_change",
+   "code": "definition_restatement",
    "entity": "outcome",
    "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
    "ids": [
     "outcome-report_3552",
     "outcome-report_5221"
    ],
-   "message": "scope scope_896, ad ad_193, event first_fulfilled_attributed_app_order: 2 measurement definitions; definitions matching patterns.exclude_definition are excluded, the others are pooled",
+   "message": "delivery_1690 / first_fulfilled_attributed_app_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
    "request": null,
-   "severity": "warning"
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4157",
+    "outcome-report_5234"
+   ],
+   "message": "delivery_1978 / retained_eligible_soundgear_clips_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4159",
+    "outcome-report_5235"
+   ],
+   "message": "delivery_1979 / retained_eligible_soundgear_clips_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4186",
+    "outcome-report_5270"
+   ],
+   "message": "delivery_1992 / retained_eligible_air_monarch_iv_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4188",
+    "outcome-report_5271"
+   ],
+   "message": "delivery_1993 / retained_eligible_air_monarch_iv_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4192",
+    "outcome-report_5250"
+   ],
+   "message": "delivery_1995 / retained_order_with_featured_creme_bar: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4194",
+    "outcome-report_5251"
+   ],
+   "message": "delivery_1996 / retained_order_with_featured_creme_bar: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4198",
+    "outcome-report_5262"
+   ],
+   "message": "delivery_1998 / first_completed_eligible_trade_in_estimate: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4200",
+    "outcome-report_5263"
+   ],
+   "message": "delivery_1999 / first_completed_eligible_trade_in_estimate: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4234",
+    "outcome-report_5230"
+   ],
+   "message": "delivery_2015 / verified_first_published_working_project: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4236",
+    "outcome-report_5231"
+   ],
+   "message": "delivery_2016 / verified_first_published_working_project: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4240",
+    "outcome-report_5226"
+   ],
+   "message": "delivery_2018 / four_distinct_lines_active_and_ports_complete: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4242",
+    "outcome-report_5227"
+   ],
+   "message": "delivery_2019 / four_distinct_lines_active_and_ports_complete: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4354",
+    "outcome-report_5236"
+   ],
+   "message": "delivery_2072 / retained_eligible_soundgear_clips_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4356",
+    "outcome-report_5237"
+   ],
+   "message": "delivery_2073 / retained_eligible_soundgear_clips_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4377",
+    "outcome-report_5222"
+   ],
+   "message": "delivery_2083 / retained_eligible_fold8_switcher_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4379",
+    "outcome-report_5223"
+   ],
+   "message": "delivery_2084 / retained_eligible_fold8_switcher_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4391",
+    "outcome-report_5232"
+   ],
+   "message": "delivery_2090 / verified_first_published_working_project: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4393",
+    "outcome-report_5233"
+   ],
+   "message": "delivery_2091 / verified_first_published_working_project: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4427",
+    "outcome-report_5254"
+   ],
+   "message": "delivery_2107 / unique_confirmed_intended_guide_download: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4429",
+    "outcome-report_5255"
+   ],
+   "message": "delivery_2108 / unique_confirmed_intended_guide_download: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4439",
+    "outcome-report_5246"
+   ],
+   "message": "delivery_2113 / first_submitted_review_of_passing_agent_change: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4441",
+    "outcome-report_5247"
+   ],
+   "message": "delivery_2114 / first_submitted_review_of_passing_agent_change: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4457",
+    "outcome-report_5238"
+   ],
+   "message": "delivery_2122 / first_verified_assigned_workflow_after_install: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4459",
+    "outcome-report_5239"
+   ],
+   "message": "delivery_2123 / first_verified_assigned_workflow_after_install: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4550",
+    "outcome-report_5258"
+   ],
+   "message": "delivery_2166 / confirmed_eligible_kit_request: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4552",
+    "outcome-report_5259"
+   ],
+   "message": "delivery_2167 / confirmed_eligible_kit_request: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4649",
+    "outcome-report_5242"
+   ],
+   "message": "delivery_2212 / first_completed_assigned_test_mode_checkout: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4651",
+    "outcome-report_5243"
+   ],
+   "message": "delivery_2213 / first_completed_assigned_test_mode_checkout: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4664",
+    "outcome-report_5248"
+   ],
+   "message": "delivery_2219 / first_submitted_review_of_passing_agent_change: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4666",
+    "outcome-report_5249"
+   ],
+   "message": "delivery_2220 / first_submitted_review_of_passing_agent_change: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4679",
+    "outcome-report_5266"
+   ],
+   "message": "delivery_2226 / first_paid_delivered_eligible_app_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4681",
+    "outcome-report_5267"
+   ],
+   "message": "delivery_2227 / first_paid_delivered_eligible_app_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4685",
+    "outcome-report_5274"
+   ],
+   "message": "delivery_2229 / fulfilled_eligible_first_grocery_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4687",
+    "outcome-report_5275"
+   ],
+   "message": "delivery_2230 / fulfilled_eligible_first_grocery_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4691",
+    "outcome-report_5252"
+   ],
+   "message": "delivery_2232 / retained_order_with_featured_creme_bar: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4693",
+    "outcome-report_5253"
+   ],
+   "message": "delivery_2233 / retained_order_with_featured_creme_bar: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4703",
+    "outcome-report_5260"
+   ],
+   "message": "delivery_2238 / confirmed_eligible_kit_request: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4705",
+    "outcome-report_5261"
+   ],
+   "message": "delivery_2239 / confirmed_eligible_kit_request: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4727",
+    "outcome-report_5276"
+   ],
+   "message": "delivery_2249 / fulfilled_eligible_first_grocery_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4729",
+    "outcome-report_5277"
+   ],
+   "message": "delivery_2250 / fulfilled_eligible_first_grocery_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4753",
+    "outcome-report_5264"
+   ],
+   "message": "delivery_2262 / first_completed_eligible_trade_in_estimate: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4755",
+    "outcome-report_5265"
+   ],
+   "message": "delivery_2263 / first_completed_eligible_trade_in_estimate: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4759",
+    "outcome-report_5268"
+   ],
+   "message": "delivery_2265 / first_paid_delivered_eligible_app_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4761",
+    "outcome-report_5269"
+   ],
+   "message": "delivery_2266 / first_paid_delivered_eligible_app_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4765",
+    "outcome-report_5224"
+   ],
+   "message": "delivery_2268 / retained_eligible_fold8_switcher_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4767",
+    "outcome-report_5225"
+   ],
+   "message": "delivery_2269 / retained_eligible_fold8_switcher_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4851",
+    "outcome-report_5244"
+   ],
+   "message": "delivery_2309 / first_completed_assigned_test_mode_checkout: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4853",
+    "outcome-report_5245"
+   ],
+   "message": "delivery_2310 / first_completed_assigned_test_mode_checkout: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4877",
+    "outcome-report_5256"
+   ],
+   "message": "delivery_2322 / unique_confirmed_intended_guide_download: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4879",
+    "outcome-report_5257"
+   ],
+   "message": "delivery_2323 / unique_confirmed_intended_guide_download: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4906",
+    "outcome-report_5272"
+   ],
+   "message": "delivery_2336 / retained_eligible_air_monarch_iv_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4908",
+    "outcome-report_5273"
+   ],
+   "message": "delivery_2337 / retained_eligible_air_monarch_iv_order: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4956",
+    "outcome-report_5228"
+   ],
+   "message": "delivery_2360 / four_distinct_lines_active_and_ports_complete: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4958",
+    "outcome-report_5229"
+   ],
+   "message": "delivery_2361 / four_distinct_lines_active_and_ports_complete: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4974",
+    "outcome-report_5240"
+   ],
+   "message": "delivery_2369 / first_verified_assigned_workflow_after_install: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_4976",
+    "outcome-report_5241"
+   ],
+   "message": "delivery_2370 / first_verified_assigned_workflow_after_install: definition 'None' then 'Final attributed outcome for the randomized placem' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1354",
+    "outcome-report_5217"
+   ],
+   "message": "delivery_649 / retained_eligible_air_monarch_iv_order: definition 'None' then 'Signed return reconciliation. Seven of the 90 orig' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1651",
+    "outcome-report_1654"
+   ],
+   "message": "delivery_825 / retained_eligible_fold8_switcher_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1666",
+    "outcome-report_1669"
+   ],
+   "message": "delivery_831 / fulfilled_paid_featured_tiramisu_drink_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1679",
+    "outcome-report_1682"
+   ],
+   "message": "delivery_837 / four_distinct_lines_active_and_ports_complete: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1686",
+    "outcome-report_1689"
+   ],
+   "message": "delivery_840 / first_confirmed_two_channel_cross_post: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1693",
+    "outcome-report_1696"
+   ],
+   "message": "delivery_843 / retained_eligible_coastal_collection_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1710",
+    "outcome-report_1713"
+   ],
+   "message": "delivery_850 / confirmed_eligible_gift_claim: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1823",
+    "outcome-report_1826"
+   ],
+   "message": "delivery_898 / first_confirmed_two_channel_cross_post: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1841",
+    "outcome-report_1844"
+   ],
+   "message": "delivery_906 / retained_eligible_air_monarch_iv_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1872",
+    "outcome-report_1875"
+   ],
+   "message": "delivery_920 / retained_eligible_coastal_collection_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1879",
+    "outcome-report_1882"
+   ],
+   "message": "delivery_923 / confirmed_eligible_kit_request: definition 'Signed seven-day reconciliation. One eligible kit ' then 'Signed seven-day reconciliation. One eligible kit ' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1931",
+    "outcome-report_1934"
+   ],
+   "message": "delivery_946 / first_verified_assigned_workflow_after_install: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1938",
+    "outcome-report_1941"
+   ],
+   "message": "delivery_949 / attended_eligible_kangoo_e_tech_test_drive: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1945",
+    "outcome-report_1948"
+   ],
+   "message": "delivery_952 / retained_eligible_playset_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1952",
+    "outcome-report_1955"
+   ],
+   "message": "delivery_955 / net_fulfilled_featured_apple_unit: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_1966",
+    "outcome-report_1969"
+   ],
+   "message": "delivery_961 / attended_qualified_token_spend_demo: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
+  },
+  {
+   "code": "definition_restatement",
+   "entity": "outcome",
+   "file": "D:\\hackerrank-orchestrate-december26\\dataset\\outcome_reports.sqlite",
+   "ids": [
+    "outcome-report_2049",
+    "outcome-report_2052"
+   ],
+   "message": "delivery_997 / retained_eligible_stack_case_order: definition 'None' then 'Signed review replacing the cumulative snapshot. E' (declared restatement; the later report replaces the earlier)",
+   "request": null,
+   "severity": "info"
   },
   {
    "code": "future_record",

@@ -78,7 +78,7 @@ def peer_benchmarks(ev: Any, ctx: Any) -> tuple[list[Benchmark], list[dict[str, 
                         continue  # keep the trace small: audience mismatches are the common case
                     rejected.append({"client_scope": s.id, "peer_delivery": d.id, "reason": why})
                     continue
-                p = pool(store, req, [d], ctx.exclude, ctx.rules)
+                p = pool(store, req, [d], ctx.exclude, ctx.rules, ctx.grains)
                 if p.outcome_status != "confirmed" or not p.outcomes:
                     rejected.append({"client_scope": s.id, "peer_delivery": d.id, "reason": "peer outcome not confirmed"})
                     continue

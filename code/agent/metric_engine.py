@@ -133,28 +133,35 @@ def aggregate(op: str, obs: Iterable[Obs]) -> Result:
     return Result(sum(v * o.denominator for v, o in zip(vals, obs)) / w, unit, ids)  # type: ignore[operator]
 
 
-# What the decision engine implements for each declared value: (entity, field) -> (grain, op)
-ENGINE = {("delivery", "spend"): ("event", "sum"),
-          ("outcome", "count"): ("snapshot", "latest_then_sum"),
-          ("secondary", "rate"): ("snapshot", "ratio_of_sums")}
+# What the decision engine implements for each declared value: (entity, field) -> allowed (grain, op)
+# snapshot / cumulative: the latest report per delivery is the running value (restatements replace it);
+# incremental: every visible report adds to the delivery's value (rates: numerators and denominators add).
+ENGINE: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
+    ("delivery", "spend"): (("event", "sum"),),
+    ("outcome", "count"): (("snapshot", "latest_then_sum"), ("cumulative", "latest_then_sum"),
+                           ("incremental", "incremental_sum")),
+    ("secondary", "rate"): (("snapshot", "ratio_of_sums"), ("cumulative", "ratio_of_sums"),
+                            ("incremental", "ratio_of_sums")),
+}
 
 
 def check_semantics(sem: dict[str, Any]) -> list[str]:
     """Declared [semantics] must cover every engine value and match what the engine implements."""
     errs: list[str] = []
-    for (ent, fld), (grain, op) in ENGINE.items():
+    for (ent, fld), allowed in ENGINE.items():
         d = sem.get(ent, {})
         g, a = d.get("grain"), d.get("aggregation", {}).get(fld)
+        alts = " or ".join(f"{x} / {y}" for x, y in allowed)
         if g is None or a is None:
-            errs.append(f"semantics.{ent}: declare grain and aggregation.{fld} (the engine needs {grain} / {op})")
+            errs.append(f"semantics.{ent}: declare grain and aggregation.{fld} (the engine supports {alts})")
             continue
         if g not in GRAINS:
             errs.append(f"semantics.{ent}.grain: {g!r} is not one of {', '.join(GRAINS)}")
         if a not in OPS:
             errs.append(f"semantics.{ent}.aggregation.{fld}: {a!r} is not one of {', '.join(OPS)}")
-        if (g, a) != (grain, op) and g in GRAINS and a in OPS:
+        if (g, a) not in allowed and g in GRAINS and a in OPS:
             errs.append(f"semantics.{ent}: declared {g} / {a} for {fld}, but the decision engine only implements "
-                        f"{grain} / {op}; the data cannot be used as declared (no decision is made)")
+                        f"{alts}; the data cannot be used as declared (no decision is made)")
     for ent in sem:
         if ent not in {e for e, _ in ENGINE}:
             errs.append(f"semantics.{ent}: no engine value is defined for this entity")
