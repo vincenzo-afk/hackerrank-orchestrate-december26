@@ -21,6 +21,6 @@ Each item was checked by reading the code and by running it. Audit tool: `python
 
 ## Known risks not fixed
 
-- **Vision access.** The configured vision model (Mistral via UnoRouter) needs a one-time provider consent on the account. Until a cached description exists, runs with `vision.enabled = true` stop with a clear `VisionError`; they never skip silently.
+- **Vision access.** No live vision API was usable in development: Mistral returned 402 (no API plan) and UnoRouter returned 403 `consent_required`. The shipped descriptions were made offline by Claude Haiku (`claude-haiku-5-5`) subagents of the development session from the exact images and ffmpeg frames that `tools/vision_offline.py collect` listed, then imported into `code/cache/vision_cache.json` (provider `claude_code`). They were checked by schema validation and two hand spot checks, not by a second model. Any media not in that cache stops the run with `VisionError` (provider `claude_code` has no live route); switch `[vision] provider` to `openai_compatible` or `mistral` with a working key to describe new media.
 - **Peer benchmarks are never usable in this dataset.** Peer outcome events never match the client's success event. The code path is tested on synthetic data only.
 - **Exhaustive search limit.** Cases with more than 6 fundable candidates and indivisible caps still use greedy. None exist in the December data (`skipped_more_than_6_fundable = 0`).

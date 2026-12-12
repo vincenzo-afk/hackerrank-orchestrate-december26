@@ -6,5 +6,13 @@
   "descriptions": 107,
   "tokens": "301533 total (input+output, as reported by the session; no split available)",
   "cost_usd": 0.0
+ },
+ {
+  "label": "Extra media descriptions for the 37-request sample comparison (T8 step 2), kept in a scratch cache only: not shipped in vision_cache.json",
+  "provider": "claude_code",
+  "model": "claude-haiku-5-5",
+  "descriptions": 42,
+  "tokens": "133118 total (66429 + 66689 from 2 subagents; no input/output split available)",
+  "cost_usd": 0.0
  }
 ]

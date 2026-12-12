@@ -9,5 +9,16 @@
   "retries": 470,
   "failed": 0,
   "rejected": 0
+ },
+ {
+  "label": "v2 full Groq run on 2026-12-12 (this code; created the narration and brief cache entries the shipped output replays)",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "calls": 166,
+  "input_tokens": 51828,
+  "output_tokens": 23745,
+  "retries": 155,
+  "failed": 0,
+  "rejected": 11
  }
 ]

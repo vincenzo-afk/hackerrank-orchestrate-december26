@@ -1,5 +1,5 @@
 {
- "cache_hits": 500,
+ "cache_hits": 522,
  "calls": 0,
  "capped": 0,
  "failed": 0,
@@ -7,8 +7,19 @@
  "model": "openai/gpt-oss-120b",
  "output_tokens": 0,
  "provider": "groq",
- "rejected": 0,
+ "rejected": 11,
  "requests": 500,
  "retries": 0,
- "seed": 0
+ "seed": 0,
+ "vision": {
+  "cache_hits": 385,
+  "calls": 0,
+  "input_tokens": 0,
+  "invalid": 0,
+  "model": "claude-haiku-5-5",
+  "output_tokens": 0,
+  "provider": "claude_code",
+  "retries": 0,
+  "unavailable": 0
+ }
 }
