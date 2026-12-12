@@ -2,22 +2,27 @@ from datetime import date
 
 from agent.metrics import Pooled, fmt_primary, meets_limit, pool, primary_value, worst_status
 from agent.question import any_match, extract_terms, first_match, parse_loose_date, to_int
+from agent.vocab import MetricKind, Op
+
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+WORDS = {"two": 2, "three": 3}
 
 PATS = {"per_arm_cost": [r"\$(\d+) per arm"], "setup_fee": [r"setup is \$(\d+)"],
         "per_arm_needed": [r"book (\d+) distinct"], "per_arm_per_day": [r"(\d+) assigned per arm per day"],
         "review_days": [r"(?i)allow (\w+) days"], "test_start": [r"test slot is (\w+ \d+)"],
-        "result_deadline": [r"report by (\w+ \d+)"], "unit_value_question": [r"\$(\d+) for (\w+)"],
+        "result_deadline": [r"report by (\w+ \d+)"], "unit_value_question": [r"\$(?P<value>\d+) for (?P<ad>\w+)"],
+        "number_words": WORDS, "month_names": MONTHS,
         "creative_trigger": ["copy"], "test_trigger": [r"(?i)\btest\b"]}
 
 
 def test_to_int():
-    assert to_int("two") == 2 and to_int("7") == 7 and to_int("many") is None
+    assert to_int("two", WORDS) == 2 and to_int("7", WORDS) == 7 and to_int("many", WORDS) is None
 
 
 def test_parse_loose_date():
-    assert parse_loose_date("January 31", date(2026, 1, 20)) == date(2026, 1, 31)
-    assert parse_loose_date("2026-02-03", date(2026, 1, 1)) == date(2026, 2, 3)
-    assert parse_loose_date("Jan 5", date(2026, 12, 20)) == date(2027, 1, 5)
+    assert parse_loose_date("January 31", date(2026, 1, 20), MONTHS) == date(2026, 1, 31)
+    assert parse_loose_date("2026-02-03", date(2026, 1, 1), MONTHS) == date(2026, 2, 3)
+    assert parse_loose_date("Jan 5", date(2026, 12, 20), MONTHS) == date(2027, 1, 5)
 
 
 def test_first_match_and_any_match():
@@ -53,29 +58,29 @@ def test_worst_status():
 
 
 def test_meets_limit_equality_passes():
-    assert meets_limit(92.0, ">=", 92) is True
-    assert meets_limit(6.01, "<=", 6) is False
-    assert meets_limit(None, "<=", 6) is None
+    assert meets_limit(92.0, Op.GE, 92) is True
+    assert meets_limit(6.01, Op.LE, 6) is False
+    assert meets_limit(None, Op.LE, 6) is None
 
 
 def test_primary_value_directions():
     p = _pooled()
-    assert primary_value("minimize_cost_per_outcome", p, None, None) == (10.0, -10.0)
-    assert primary_value("maximize_outcomes", p, None, None) == (10.0, 0.1)
-    assert primary_value("maximize_net_value", p, 20.0, 2.0) == (80.0, 0.8)
-    assert primary_value("maximize_net_value", p, None, None) == (None, None)
-    assert primary_value("minimize_cost_per_outcome", _pooled(outcomes=0), None, None) == (None, None)
+    assert primary_value(MetricKind.COST, p, None, None) == (10.0, -10.0)
+    assert primary_value(MetricKind.COUNT, p, None, None) == (10.0, 0.1)
+    assert primary_value(MetricKind.VALUE, p, 20.0, 2.0) == (80.0, 0.8)
+    assert primary_value(MetricKind.VALUE, p, None, None) == (None, None)
+    assert primary_value(MetricKind.COST, _pooled(outcomes=0), None, None) == (None, None)
 
 
 def test_fmt_primary():
-    assert fmt_primary("minimize_cost_per_outcome", 3.5) == "$3.50 per qualifying outcome"
-    assert fmt_primary("maximize_outcomes", None) == "no settled primary value"
+    assert fmt_primary(MetricKind.COST, 3.5) == "$3.50 per qualifying outcome"
+    assert fmt_primary(MetricKind.COUNT, None) == "no settled primary value"
 
 
-def test_pool(store, request0):
+def test_pool(store, request0, rules):
     s = store.scopes_by_request[request0.id][0]
     dels = store.deliveries_by_scope[s.id]
-    p = pool(store, request0, dels, ["(?i)placeholder"])
+    p = pool(store, request0, dels, ["(?i)placeholder"], rules)
     assert p.spend == round(sum(d.spend for d in dels), 2)
     assert p.delivery_ids == [d.id for d in dels]
 
@@ -84,3 +89,12 @@ def test_extract_terms_named_groups():
     pats = {"unit_value_question": [r"(?P<ad>\w+) nets \$(?P<value>\d+)"]}
     t = extract_terms("v_1 nets $13 and v_2 nets $9", "r", [], pats, ["v_1", "v_2"], date(2026, 1, 1))
     assert t.unit_values == {"v_1": 13.0, "v_2": 9.0}
+
+
+def test_expand_id_placeholder_handles_any_id_shape():
+    from agent.question import expand_id_placeholder
+    pats = {"unit_value_question": [r"\$(?P<value>\d+) for (?P<ad>{ad_id})"]}
+    q = "$22 for cr-1a.b and $9 for v_1"
+    t = extract_terms(q, "r", [], pats, ["cr-1a.b", "v_1", "v_10"], date(2026, 1, 1))
+    assert t.unit_values == {"cr-1a.b": 22.0, "v_1": 9.0}
+    assert expand_id_placeholder("x", ["a"]) == "x"

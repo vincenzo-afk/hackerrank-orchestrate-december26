@@ -1,12 +1,12 @@
 from agent.compare import (analyze_comparisons, find_segment_idea, ms_to_clock, parse_design, propose_test,
                            split_list)
 from agent.question import Terms
-from agent.reason import TemplateNarrator, allocate, build_candidates, metric_entry, plan_request
+from agent.reason import Blocker, TemplateNarrator, allocate, build_candidates, metric_entry, plan_request
 from agent.retrieve import evidence_for
 
 
 def _req_with(store, pred):
-    for r in sorted(store.requests.values(), key=lambda r: int(r.id.split("_")[1])):
+    for r in sorted(store.requests.values(), key=lambda r: r.order):
         if pred(r):
             return r
     raise AssertionError("no request")
@@ -27,10 +27,10 @@ def test_parse_design():
     assert v == ["headline changed from A to B"] and h == ["audience", "spend"]
 
 
-def test_analyze_comparisons(store, cfg):
+def test_analyze_comparisons(store, ctx):
     arm = store.arms[0]
     req = store.requests[store.scopes[store.deliveries[arm.delivery].scope].request]
-    comps, refs = analyze_comparisons(evidence_for(store, req), cfg.patterns)
+    comps, refs = analyze_comparisons(evidence_for(store, req), ctx)
     assert comps[0]["status"] == "analyzed" and comps[0]["isolates_element"] is True
     assert refs[0]["source_id"] == arm.comparison
 
@@ -54,17 +54,17 @@ def test_template_narrator():
     assert TemplateNarrator().narrate("r", "f", "draft") == "draft"
 
 
-def test_build_candidates_blockers(store, cfg):
+def test_build_candidates_blockers(store, ctx):
     req = store.requests["request_1"]
-    cands = build_candidates(evidence_for(store, req), Terms(), cfg.patterns)
+    cands = build_candidates(evidence_for(store, req), Terms(), ctx)
     inel = [c for c in cands if not c.scope.eligible]
-    assert inel and all("scope not eligible" in c.blockers for c in inel)
+    assert inel and all(Blocker.SCOPE_INELIGIBLE in c.blockers for c in inel)
     assert all(c.fundable == (not c.blockers) for c in cands)
 
 
-def test_allocate_respects_caps(store, cfg):
+def test_allocate_respects_caps(store, ctx):
     for req in store.requests.values():
-        cands = build_candidates(evidence_for(store, req), Terms(), cfg.patterns)
+        cands = build_candidates(evidence_for(store, req), Terms(), ctx)
         picks = allocate(cands, req.budget)
         assert sum(a for _, a in picks) <= req.budget
         used = {}
@@ -72,20 +72,19 @@ def test_allocate_respects_caps(store, cfg):
             used[c.scope.id] = used.get(c.scope.id, 0) + a
             assert c.cap is None or a <= c.cap
         for sid, amt in used.items():
-            cap = store.scopes[sid].max_spend
-            assert cap is None or amt <= cap
+            assert amt <= store.scopes[sid].cap.room()
 
 
-def test_metric_entry(store, cfg, request0):
+def test_metric_entry(store, ctx, request0):
     ev = evidence_for(store, request0)
-    c = build_candidates(ev, Terms(), cfg.patterns)[0]
+    c = build_candidates(ev, Terms(), ctx)[0]
     m = metric_entry(c, ev)
-    assert m["secondary"]["operator"] == request0.secondary_operator and m["primary"]["unit"] in ("USD", "count")
+    assert m["secondary"]["operator"] == request0.secondary_op.value and m["primary"]["unit"] in ("money", "count")
 
 
-def test_plan_request(store, cfg):
+def test_plan_request(store, ctx):
     req = _req_with(store, lambda r: "test" in r.question)
-    plan = plan_request(evidence_for(store, req), cfg.patterns)
+    plan = plan_request(evidence_for(store, req), ctx)
     assert any(c["status"] == "proposed" for c in plan.comparisons)
     assert plan.evidence_refs[0]["source_id"] == req.id
     assert plan.unallocated == round(req.budget - sum(a["allocation_usd"] for a in plan.allocations), 2)

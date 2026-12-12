@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from agent.config import load_config  # noqa: E402
-from agent.normalize import build_store  # noqa: E402
+from agent.contract import build_store  # noqa: E402
 from tools.synth import SynthSpec, default_files, generate  # noqa: E402
 
 
@@ -37,3 +37,16 @@ def store(cfg):
 def request0(store):
     """First synthetic request."""
     return store.requests["request_1"]
+
+
+@pytest.fixture(scope="session")
+def ctx(cfg):
+    """Run context for the synthetic dataset."""
+    from agent.context import RunContext
+    return RunContext.from_config(cfg)
+
+
+@pytest.fixture(scope="session")
+def rules(cfg):
+    """Configured status rules."""
+    return cfg.status_rule

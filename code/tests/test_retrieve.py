@@ -19,21 +19,21 @@ def test_matches_any():
     assert not matches_any(["x"], None)
 
 
-def test_outcome_state_ignores_post_cutoff_and_excluded(store):
+def test_outcome_state_ignores_post_cutoff_and_excluded(store, rules):
     for req in store.requests.values():
         for d in _own_deliveries(store, req):
-            st = outcome_state(store, d.id, req.success_event, req.cutoff, ["(?i)placeholder"])
+            st = outcome_state(store, d.id, req.success_event, req.cutoff, rules, ["(?i)placeholder"])
             if st.report_id:
                 o = store.outcomes[st.report_id]
                 assert o.reported_on <= req.cutoff
                 assert st.status == "pending" or "placeholder" not in (o.definition or "").lower()
 
 
-def test_secondary_state(store, request0):
+def test_secondary_state(store, request0, rules):
     d = _own_deliveries(store, request0)[0]
-    st = secondary_state(store, d.id, request0.secondary_metric, request0.cutoff)
+    st = secondary_state(store, d.id, request0.secondary_metric, request0.cutoff, rules)
     assert st.status in ("confirmed", "pending", "unavailable")
-    assert secondary_state(store, d.id, "nope", request0.cutoff).status == "unavailable"
+    assert secondary_state(store, d.id, "nope", request0.cutoff, rules).status == "unavailable"
 
 
 def test_active_limits_excludes_future(store):
