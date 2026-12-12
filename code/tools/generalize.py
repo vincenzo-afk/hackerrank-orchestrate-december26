@@ -104,10 +104,10 @@ def specs() -> list[SynthSpec]:
     ]
 
 
-def run(out_dir: Path) -> list[dict]:
+def run(out_dir: Path, spec_list: list[SynthSpec] | None = None) -> list[dict]:
     """Generate, run and evaluate every dataset; return a summary row per dataset."""
     summary = []
-    for spec in specs():
+    for spec in spec_list if spec_list is not None else specs():
         d = out_dir / spec.name
         cfg_path = generate(d, spec)
         code = agent_main(["--config", str(cfg_path), "--no-log"])
