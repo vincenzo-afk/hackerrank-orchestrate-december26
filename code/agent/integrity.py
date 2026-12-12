@@ -41,6 +41,7 @@ CHECKS = {
     "settles_before_report": "settles_on is before reported_on",
     "unused_parent": "an ad or scope that no delivery references",
     "stale_evidence": "the latest visible snapshot used for a request is older than quality.stale_after_days",
+    "constraint_unknown_id": "a configured constraint names a request or ad id that the data does not contain",
 }
 
 
@@ -167,6 +168,10 @@ def profile(store: Store, cfg: Config) -> Profile:
             late = [r.id for r in recs if r.reported_on > last_cut]
             if late:
                 add("future_record", ent, late, f"{len(late)} record(s) reported after the latest cutoff {last_cut}")
+
+    from .policy import lint_against_store  # local import: policy imports reason
+    for msg in lint_against_store(list(cfg.constraints), store):
+        add("constraint_unknown_id", "request", [], msg + "; the constraint never applies")
 
     used_ads = {d.ad for d in store.deliveries.values()}
     used_scopes = {d.scope for d in store.deliveries.values()}

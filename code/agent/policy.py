@@ -63,12 +63,10 @@ def lint(constraints: list[dict[str, Any]]) -> list[str]:
         k = c.get("kind")
         if k in ("min_spend", "max_test_budget") and float(c.get("amount", 0)) <= 0:
             errs.append(f"constraints[{i}] ({k}): amount must be > 0")
-        if k == "min_outcomes" and int(c.get("n", 0)) < 1:
-            errs.append(f"constraints[{i}] (min_outcomes): n must be >= 1")
+        if k == "min_outcomes" and int(c.get("n", 0)) < 0:
+            errs.append(f"constraints[{i}] (min_outcomes): n must be >= 0 (0 is a no-op)")
         if k == "exclusive" and len(set(c.get("members", []))) < 2:
             errs.append(f"constraints[{i}] (exclusive): needs at least 2 distinct members")
-        if k == "requires" and c.get("ad") in c.get("needs", []):
-            errs.append(f"constraints[{i}] (requires): ad {c.get('ad')!r} cannot need itself")
     # conflict: A requires B while A and B are mutually exclusive for the same request -> A can never be funded
     for i, r in enumerate(constraints):
         if r.get("kind") != "requires":
@@ -78,7 +76,7 @@ def lint(constraints: list[dict[str, Any]]) -> list[str]:
             if x.get("kind") != "exclusive" or (rq_r and rq_x and rq_r != rq_x):
                 continue
             members = set(x.get("members", []))
-            clash = [n for n in r.get("needs", []) if r.get("ad") in members and n in members]
+            clash = [n for n in r.get("needs", []) if n != r.get("ad") and r.get("ad") in members and n in members]
             if clash:
                 errs.append(f"constraints[{i}] (requires) and constraints[{j}] (exclusive) conflict: ad "
                             f"{r.get('ad')!r} needs {clash} but they are mutually exclusive, so it can never be funded")
@@ -94,7 +92,8 @@ def lint(constraints: list[dict[str, Any]]) -> list[str]:
 
 
 def lint_against_store(constraints: list[dict[str, Any]], store: Store) -> list[str]:
-    """Constraints naming request or ad ids that the data does not contain (they would silently never apply)."""
+    """Constraints naming request or ad ids the data does not contain (reported as data-quality warnings:
+    such a constraint never applies, which may be intended or a typo)."""
     errs: list[str] = []
     for i, c in enumerate(constraints):
         if "request" in c and c["request"] not in store.requests:

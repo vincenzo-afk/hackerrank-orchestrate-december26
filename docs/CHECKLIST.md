@@ -155,7 +155,7 @@ All N/A by Rule 6. Outputs report historical results, and rationales avoid causa
 | Configurable eligibility, caps, constraints, hold policy | IMPLEMENTED | `[caps]`, `[[constraints]]`, `[policy]`. |
 | One evaluation interface with provenance | PARTIAL → IMPLEMENTED (Phase 7) | `agent/policy.py` lists every rule with its source and checks conflicts. Evaluation stays in `reason.build_candidates` (behavior unchanged). |
 | Policy versioning | MISSING → IMPLEMENTED (Phase 7) | `policy.version` is written to every trace. |
-| Conflict detection | MISSING → IMPLEMENTED (Phase 7) | `policy.lint` (duplicates, invalid amounts, requires-vs-exclusive conflicts, inconsistent `min_outcomes`) and `policy.lint_against_store` (unknown ids); `tests/test_policy.py`. |
+| Conflict detection | MISSING → IMPLEMENTED (Phase 7) | `policy.lint` (duplicates, invalid amounts, requires-vs-exclusive conflicts, inconsistent `min_outcomes`) and `policy.lint_against_store` (unknown ids, reported as data-quality warning `constraint_unknown_id`; vacuous constraints such as `n = 0` or an ad requiring itself are valid no-ops); `tests/test_policy.py`. |
 
 ## 15–16. Robustness and verification
 

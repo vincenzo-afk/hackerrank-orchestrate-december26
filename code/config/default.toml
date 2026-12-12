@@ -569,6 +569,7 @@ out_of_order = "info"
 future_record = "info"
 unused_parent = "info"
 stale_evidence = "info"
+constraint_unknown_id = "warning"
 
 # ---------------------------------------------------------------- declared semantics (agent/metric_engine.py)
 # What each value means and how it combines. The run stops if a declaration differs from what the

@@ -29,9 +29,8 @@ def test_version_and_priority_are_checked():
 
 @pytest.mark.parametrize("cons,msg", [
     ([{"kind": "min_spend", "amount": 0}], "amount must be > 0"),
-    ([{"kind": "min_outcomes", "n": 0}], "n must be >= 1"),
+    ([{"kind": "min_outcomes", "n": -1}], "n must be >= 0"),
     ([{"kind": "exclusive", "members": ["a", "a"]}], "at least 2 distinct members"),
-    ([{"kind": "requires", "ad": "a", "needs": ["a"]}], "cannot need itself"),
     ([{"kind": "exclusive", "members": ["a", "b"]}, {"kind": "exclusive", "members": ["a", "b"]}], "duplicates"),
     ([{"kind": "requires", "ad": "a", "needs": ["b"]}, {"kind": "exclusive", "members": ["a", "b"]}],
      "can never be funded"),
@@ -45,7 +44,9 @@ def test_lint_accepts_consistent_constraints():
     cons = [{"kind": "requires", "ad": "a", "needs": ["b"]}, {"kind": "exclusive", "members": ["a", "c"]},
             {"kind": "requires", "ad": "x", "needs": ["y"], "request": "r1"},
             {"kind": "exclusive", "members": ["x", "y"], "request": "r2"},  # other request: no conflict
-            {"kind": "min_spend", "amount": 50}, {"kind": "min_outcomes", "n": 2}]
+            {"kind": "min_spend", "amount": 50}, {"kind": "min_outcomes", "n": 2},
+            {"kind": "requires", "ad": "z", "needs": ["z"]}, {"kind": "exclusive", "members": ["z", "q"]},
+            {"kind": "min_outcomes", "n": 0, "request": "r9"}]  # vacuous constraints are valid no-ops
     assert policy.lint(cons) == []
 
 
@@ -71,3 +72,11 @@ def test_trace_carries_policy_version(store, ctx, request0):
     from agent.retrieve import evidence_for
     plan = plan_request(evidence_for(store, request0), ctx, TemplateNarrator())
     assert plan.trace["policy_version"] == ctx.policy["version"]
+
+
+def test_unknown_constraint_ids_are_data_quality_warnings(store, cfg):
+    import dataclasses
+    from agent import integrity
+    c2 = dataclasses.replace(cfg, constraints=({"kind": "exclusive", "members": ["ghost-ad", "other-ghost"]},))
+    f = [x for x in integrity.profile(store, c2).findings if x.code == "constraint_unknown_id"]
+    assert len(f) == 2 and all(x.severity == "warning" for x in f)
