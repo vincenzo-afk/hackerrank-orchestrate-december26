@@ -1,0 +1,13 @@
+{
+ "cache_hits": 0,
+ "calls": 500,
+ "failed": 0,
+ "input_tokens": 96009,
+ "model": "openai/gpt-oss-120b",
+ "output_tokens": 52415,
+ "provider": "groq",
+ "rejected": 0,
+ "requests": 500,
+ "retries": 470,
+ "seed": 0
+}
